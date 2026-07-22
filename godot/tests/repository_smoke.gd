@@ -50,7 +50,9 @@ func _initialize() -> void:
 			smart_query, int(smart_result.get("total", 0)), smart_summary,
 		])
 
-	var related: Dictionary = repository.search_recipes("lax blåbär", 0, 4)
+	# Pair one real term with a deliberately absent token so the exact AND search
+	# cannot become valid merely because the source catalogue gains a new recipe.
+	var related: Dictionary = repository.search_recipes("lax codextermdoesnotexist", 0, 4)
 	if int(related.get("total", 0)) <= 0 or not bool(related.get("relaxed_text", false)):
 		push_error("Related-result fallback failed: " + str(related))
 		quit(1)
