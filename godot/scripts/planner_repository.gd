@@ -283,12 +283,15 @@ func _aggregate_ingredient(
 	var section: String = _clean_nullable(ingredient.get("preparation_note", null))
 	if not section.is_empty() and original.begins_with("[" + section + "]"):
 		original = original.trim_prefix("[" + section + "]").strip_edges()
-	var unit: String = str(ingredient.get("unit", "")).strip_edges()
-	var base_key: String = "id:%d" % ingredient_id if ingredient_id > 0 else "text:" + original.to_lower()
-	var key: String = base_key + "|unit:" + unit.to_lower()
+	var unit: String = _clean_nullable(ingredient.get("unit", null)).to_lower()
 	var quantity_value: Variant = ingredient.get("quantity", null)
 	var has_quantity: bool = quantity_value != null and str(quantity_value) != "<null>"
 	var quantity: float = _numeric(quantity_value, 0.0) * scale if has_quantity else 0.0
+	var canonical: Dictionary = _canonical_measure(quantity, unit)
+	quantity = float(canonical.get("quantity", quantity))
+	unit = str(canonical.get("unit", unit))
+	var base_key: String = "id:%d" % ingredient_id if ingredient_id > 0 else "text:" + original.to_lower()
+	var key: String = base_key + "|unit:" + unit
 	if not aggregated.has(key):
 		var display_name: String = str(ingredient.get("supermarket_label_sv", "")).strip_edges()
 		if display_name.is_empty() or display_name == "<null>":
@@ -374,6 +377,28 @@ func _department(category: String) -> String:
 		"CONDIMENTS": "调味料", "SPICES": "调味料",
 	}
 	return str(departments.get(category, "其他"))
+
+
+func _canonical_measure(quantity: float, unit: String) -> Dictionary:
+	var conversions: Dictionary = {
+		"kg": {"unit": "g", "factor": 1000.0},
+		"hg": {"unit": "g", "factor": 100.0},
+		"g": {"unit": "g", "factor": 1.0},
+		"l": {"unit": "ml", "factor": 1000.0},
+		"dl": {"unit": "ml", "factor": 100.0},
+		"cl": {"unit": "ml", "factor": 10.0},
+		"ml": {"unit": "ml", "factor": 1.0},
+		"msk": {"unit": "ml", "factor": 15.0},
+		"tsk": {"unit": "ml", "factor": 5.0},
+		"krm": {"unit": "ml", "factor": 1.0},
+	}
+	if not conversions.has(unit):
+		return {"quantity": quantity, "unit": unit}
+	var conversion: Dictionary = conversions[unit]
+	return {
+		"quantity": quantity * float(conversion.get("factor", 1.0)),
+		"unit": str(conversion.get("unit", unit)),
+	}
 
 
 func _substitution_text(ingredient: Dictionary) -> String:

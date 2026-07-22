@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — 2026-07-22
+
+- Added a rate-limited, retryable and resumable ICA recipe-detail crawler with structured gzip caching and per-recipe coverage.
+- Added local recipe details with servings, complete ingredient lines, ordered source instructions and safety adjustments.
+- Added a persistent personal weekly recipe database with seven days and breakfast/lunch/dinner slots.
+- Connected search results, dashboard recipes and DeepSeek recommendations to local details and add-to-week actions.
+- Added per-slot search/replace/remove editing and serving counts.
+- Added one-click, serving-aware shopping-list aggregation with departments, ICA search terms and persisted check-off state.
+- Added Python parser/persistence tests plus Godot planner repository and end-to-end UI tests.
+
 ## 0.2.1 — 2026-07-22
 
 - Made the repository root the single Godot project root.

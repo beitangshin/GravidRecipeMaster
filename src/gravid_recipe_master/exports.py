@@ -362,6 +362,9 @@ def export_app_summary(database_path: Path = DEFAULT_DATABASE) -> dict[str, obje
         exact_protein_count = int(connection.execute(
             "SELECT COUNT(*) FROM nutrition_estimates WHERE protein_g IS NOT NULL"
         ).fetchone()[0])
+        detail_count = int(connection.execute(
+            "SELECT COUNT(*) FROM recipe_detail_crawls WHERE status = 'COMPLETED'"
+        ).fetchone()[0])
     featured = dict(featured_row) if featured_row else None
     summary: dict[str, object] = {
         "total_recipes": total,
@@ -369,6 +372,7 @@ def export_app_summary(database_path: Path = DEFAULT_DATABASE) -> dict[str, obje
         "status_counts": statuses,
         "ingredient_dictionary_count": dictionary_count,
         "exact_protein_count": exact_protein_count,
+        "recipe_detail_count": detail_count,
         "featured_recipe": featured,
         "safety_note": "Automatic ICA assessments are LOW confidence and not human reviewed.",
     }
@@ -395,6 +399,8 @@ def database_counts(database_path: Path = DEFAULT_DATABASE) -> dict[str, int]:
         "recipes_crawled": "SELECT COUNT(*) FROM recipes WHERE crawled_at IS NOT NULL",
         "recipes_normalized": "SELECT COUNT(*) FROM recipes",
         "recipes_with_ingredients": "SELECT COUNT(DISTINCT recipe_id) FROM recipe_ingredients",
+        "recipes_with_steps": "SELECT COUNT(DISTINCT recipe_id) FROM recipe_steps",
+        "recipes_with_servings": "SELECT COUNT(*) FROM recipes WHERE servings IS NOT NULL",
         "recipes_safety_classified": "SELECT COUNT(*) FROM recipes WHERE pregnancy_status IS NOT NULL",
         "review_required": "SELECT COUNT(*) FROM recipes WHERE pregnancy_status = 'REVIEW_REQUIRED'",
         "duplicates": "SELECT COUNT(*) FROM review_queue WHERE review_type = 'DUPLICATE' AND status != 'RESOLVED'",
@@ -402,6 +408,7 @@ def database_counts(database_path: Path = DEFAULT_DATABASE) -> dict[str, int]:
         "nutrition_estimates": "SELECT COUNT(*) FROM nutrition_estimates",
         "exact_protein_values": "SELECT COUNT(*) FROM nutrition_estimates WHERE protein_g IS NOT NULL",
         "recipe_ingredient_rows": "SELECT COUNT(*) FROM recipe_ingredients",
+        "recipe_step_rows": "SELECT COUNT(*) FROM recipe_steps",
         "normalized_ingredient_links": "SELECT COUNT(*) FROM recipe_ingredients WHERE ingredient_id IS NOT NULL",
         "ingredient_dictionary": "SELECT COUNT(*) FROM ingredients",
         "pregnancy_rules": "SELECT COUNT(*) FROM pregnancy_rules WHERE active = 1",
@@ -409,6 +416,8 @@ def database_counts(database_path: Path = DEFAULT_DATABASE) -> dict[str, int]:
         "source_assessments": "SELECT COUNT(*) FROM source_recipe_assessments",
         "ranked_lists": "SELECT COUNT(*) FROM ranked_lists",
         "ranked_list_memberships": "SELECT COUNT(*) FROM recipe_ranked_lists",
+        "ica_detail_crawl_completed": "SELECT COUNT(*) FROM recipe_detail_crawls WHERE status = 'COMPLETED'",
+        "ica_detail_crawl_failed": "SELECT COUNT(*) FROM recipe_detail_crawls WHERE status = 'FAILED'",
     }
     with connect(database_path) as connection:
         return {

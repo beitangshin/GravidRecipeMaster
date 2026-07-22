@@ -34,6 +34,13 @@ func _initialize() -> void:
 	if not bool(shopping.get("ok", false)) or shopping_items.is_empty():
 		_fail("Shopping list was not generated from real recipe ingredients")
 		return
+	var olive_oil_rows: int = 0
+	for shopping_item_value: Variant in shopping_items:
+		if shopping_item_value is Dictionary and str(shopping_item_value.get("display_name", "")).to_lower().contains("olivolja"):
+			olive_oil_rows += 1
+	if olive_oil_rows > 1:
+		_fail("Convertible oil units were not merged into one shopping row")
+		return
 	var first_item: Dictionary = shopping_items[0]
 	if not bool(planner.toggle_shopping_item(int(first_item.get("id", 0)), true).get("ok", false)):
 		_fail("Shopping item could not be checked")
