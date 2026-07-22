@@ -16,4 +16,5 @@ exports/*.import
 .godot/
 godot/.godot/
 godot/export/
+addons/godot-sqlite/bin/~*
 /android/

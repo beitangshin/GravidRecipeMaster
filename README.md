@@ -66,6 +66,9 @@ Visible conversation history and extracted stable preferences are stored in
 `新会话` action asks for confirmation and then deletes the conversation, preferences,
 and assistant log. User messages and the minimum recipe snippets needed for tool
 answers are sent to DeepSeek; API keys are never written into the state or log.
+Assistant Markdown is rendered as safe Godot BBCode with headings, emphasis,
+lists, quotes, code, tables and clickable HTTP(S) links. Raw model-supplied BBCode
+and local-file URL schemes are escaped.
 
 ## Safety boundary
 

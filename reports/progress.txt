@@ -85,3 +85,14 @@ DEEPSEEK RECIPE AGENT — 2026-07-22
 NEXT STEP
 
 Add streaming response rendering and an editable preference-memory panel, then implement the standalone recipe-detail screen.
+
+AI MARKDOWN RENDERING — 2026-07-22
+
+- Replaced raw Markdown display in the assistant transcript with a dedicated Markdown-to-Godot-BBCode renderer.
+- Added headings, bold/italic/strike text, ordered/unordered lists, quotes, fenced/inline code, horizontal rules, tables and clickable HTTP(S) links.
+- Escaped raw model-supplied BBCode and rejected non-HTTP(S) Markdown links to prevent local URL or BBCode injection.
+- Added renderer and full assistant transcript regression tests using the same heading/table/link structure seen in the UI bug report.
+
+NEXT STEP
+
+Add streaming response rendering and an editable preference-memory panel, then implement the standalone recipe-detail screen.

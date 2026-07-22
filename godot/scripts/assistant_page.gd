@@ -10,6 +10,7 @@ extends PanelContainer
 @onready var activity_label: Label = %AssistantActivity
 
 var agent: DeepSeekRecipeAgent
+var markdown_renderer: MarkdownRenderer = MarkdownRenderer.new()
 var _sending: bool = false
 var _transient_error: String = ""
 
@@ -80,13 +81,13 @@ func _render_history() -> void:
 	else:
 		for message: Dictionary in messages:
 			var role: String = str(message.get("role", ""))
-			var content: String = _escape_bbcode(str(message.get("content", "")))
+			var raw_content: String = str(message.get("content", ""))
 			if role == "user":
-				transcript.append_text("[color=#d05d48][b]你[/b][/color]\n%s\n\n" % content)
+				transcript.append_text("[color=#d05d48][b]你[/b][/color]\n%s\n\n" % markdown_renderer.plain_text(raw_content))
 			else:
-				transcript.append_text("[color=#16503e][b]DeepSeek 菜谱助手[/b][/color]\n%s\n\n" % content)
+				transcript.append_text("[color=#16503e][b]DeepSeek 菜谱助手[/b][/color]\n%s\n\n" % markdown_renderer.to_bbcode(raw_content))
 	if not _transient_error.is_empty():
-		transcript.append_text("[color=#b83f32][b]错误[/b]\n%s[/color]" % _escape_bbcode(_transient_error))
+		transcript.append_text("[color=#b83f32][b]错误[/b]\n%s[/color]" % markdown_renderer.plain_text(_transient_error))
 	call_deferred("_scroll_to_bottom")
 
 
@@ -118,5 +119,7 @@ func _update_availability() -> void:
 	_set_sending(false)
 
 
-func _escape_bbcode(text: String) -> String:
-	return text.replace("[", "[lb]")
+func _open_meta(meta: Variant) -> void:
+	var url: String = str(meta)
+	if url.begins_with("https://") or url.begins_with("http://"):
+		OS.shell_open(url)

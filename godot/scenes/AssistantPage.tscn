@@ -178,6 +178,7 @@ ok_button_text = "清除并新建"
 cancel_button_text = "取消"
 
 [connection signal="pressed" from="PagePadding/Content/Top/NewConversation" to="." method="_request_new_conversation"]
+[connection signal="meta_clicked" from="PagePadding/Content/Transcript" to="." method="_open_meta"]
 [connection signal="text_submitted" from="PagePadding/Content/Composer/AssistantInput" to="." method="_input_submitted"]
 [connection signal="pressed" from="PagePadding/Content/Composer/AssistantSend" to="." method="_send_message"]
 [connection signal="confirmed" from="ClearConfirmation" to="." method="_confirm_new_conversation"]

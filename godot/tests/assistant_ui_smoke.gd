@@ -16,6 +16,7 @@ func _run() -> void:
 		return
 	var page: AssistantPage = page_value
 	root.add_child(page)
+	page.visible = true
 	await process_frame
 	page.agent.configure_storage("user://tests/assistant_ui_smoke")
 	page.agent.clear_conversation()
@@ -40,7 +41,16 @@ func _run() -> void:
 		{
 			"choices": [{
 				"finish_reason": "stop",
-				"message": {"role": "assistant", "content": "已从真实数据库找到补铁牛肉菜谱。"},
+				"message": {"role": "assistant", "content": """## 🥇 推荐：真实补铁牛肉菜谱
+
+| 项目 | 评分 |
+|---|---|
+| 补铁评分 | **100分** |
+| 通便评分 | ⭐ 100分 |
+
+**来源**：[ICA 食谱](https://www.ica.se/recept/example-123/)
+
+> ⚠ 安全调整：所有肉类须彻底加热熟。"""},
 			}],
 		},
 	])
@@ -51,9 +61,16 @@ func _run() -> void:
 	if page.agent.history().size() != 2:
 		_fail("Assistant send action did not persist both messages")
 		return
-	if not transcript.get_parsed_text().contains("真实数据库找到补铁牛肉菜谱"):
+	var parsed_transcript: String = transcript.get_parsed_text()
+	if not parsed_transcript.contains("推荐：真实补铁牛肉菜谱") or not parsed_transcript.contains("补铁评分"):
 		_fail("Assistant response was not rendered in the transcript")
 		return
+	for raw_marker: String in ["## ", "**", "|---|---|"]:
+		if parsed_transcript.contains(raw_marker):
+			_fail("Assistant transcript still shows raw Markdown: " + raw_marker)
+			return
+	await process_frame
+	await process_frame
 	page._confirm_new_conversation()
 	if not page.agent.history().is_empty() or not page.agent.long_term_memory().is_empty():
 		_fail("Assistant UI reset did not clear state")

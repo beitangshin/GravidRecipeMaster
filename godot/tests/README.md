@@ -7,6 +7,7 @@ $godot = "C:\path\to\Godot.exe"
 & $godot --headless --path . --script res://godot/tests/sqlite_smoke.gd
 & $godot --headless --path . --script res://godot/tests/repository_smoke.gd
 & $godot --headless --path . --script res://godot/tests/assistant_agent_smoke.gd
+& $godot --headless --path . --script res://godot/tests/markdown_renderer_smoke.gd
 & $godot --headless --path . --script res://godot/tests/assistant_ui_smoke.gd
 & $godot --headless --path . --script res://godot/tests/navigation_smoke.gd
 ```
@@ -18,3 +19,5 @@ navigation, real result pagination, and combined smart-search rendering in the U
 The assistant test uses deterministic mocked completion responses: no API key,
 network request or usage charge is required. It verifies multi-round database tool
 calls, durable history/preferences, secret-memory rejection and manual reset.
+The Markdown test covers headings, emphasis, tables, lists, quotes, code, safe
+clickable HTTP(S) links, and escaping of model-supplied BBCode/local URLs.
