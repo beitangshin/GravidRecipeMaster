@@ -3,7 +3,7 @@ extends Control
 @onready var screen_title: Label = %ScreenTitle
 @onready var status_text: Label = %StatusText
 
-var database := DatabaseService.new()
+var database: DatabaseService = DatabaseService.new()
 func _ready() -> void:
 	var summary: Variant = database.load_json("app_summary.json")
 	if summary is not Dictionary:

@@ -9,6 +9,5 @@ func _init(database: DatabaseService) -> void:
 
 
 func latest_menu() -> Dictionary:
-	var data := _database.load_json("weekly_menu_latest.json")
+	var data: Variant = _database.load_json("weekly_menu_latest.json")
 	return data if data is Dictionary else {"status": "NOT_AVAILABLE"}
-
