@@ -53,3 +53,20 @@ GODOT MAIN-SCENE FIX — 2026-07-22
 - Added .gdignore boundaries for data, exports, Python source and Python tests.
 - Godot 4.7 editor import: passed with no errors.
 - Godot 4.7 headless main-scene startup: passed with no errors.
+
+REAL SQLITE SEARCH — 2026-07-22
+
+- Replaced all recipe/dictionary/review preview arrays with direct, query-only SQLite access.
+- Bundled the official Godot-SQLite v4.7 Windows debug/release GDExtension.
+- Added parameterized recipe, ingredient-dictionary and review-queue repositories.
+- Added Chinese-English-Swedish ingredient/alias translation and combined intent parsing for nutrition, time, protein, dietary exclusions, ease, budget, meal prep and freezer suitability.
+- Added arbitrary ingredient exclusions such as `不要洋葱`, `without onion` and `utan lök`.
+- Added relevance ranking plus clearly labeled keyword/score relaxation when exact combinations return no rows.
+- Removed fake preview payloads from `app_summary.json`; JSON now supplies dashboard summary data only.
+- Marked planner and shopping workflows as not implemented instead of showing fabricated content.
+- Verified real searches: `补铁牛肉` 1,048; `番茄牛肉` 402; `30分钟内 高纤维 无乳糖 鸡肉` 155; `不要洋葱的鸡肉 30分钟内` 751.
+- Godot SQLite, repository and six-screen UI smoke tests passed; all 19 Python regression tests passed.
+
+NEXT STEP
+
+Implement a real recipe-detail screen, then weekly-plan and shopping-list workflows backed by their existing SQLite tables.

@@ -719,14 +719,14 @@ text = "浏览经过孕期安全初筛的 ICA 食谱"
 autowrap_mode = 2
 
 [node name="ModuleControls" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro"]
-custom_minimum_size = Vector2(350, 0)
+custom_minimum_size = Vector2(430, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 2
 
 [node name="ModuleInput" type="LineEdit" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 42)
+custom_minimum_size = Vector2(300, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "在当前精选中搜索"
@@ -840,6 +840,7 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
+mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("StyleBox_stat_green")
 
 [node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1"]
@@ -875,6 +876,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
+mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("StyleBox_stat_gold")
 
 [node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2"]
@@ -910,6 +912,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
+mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("StyleBox_stat_blue")
 
 [node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3"]
@@ -945,6 +948,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
+mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("StyleBox_stat_coral")
 
 [node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4"]
@@ -976,6 +980,34 @@ theme_override_font_sizes/font_size = 11
 text = "可用"
 vertical_alignment = 1
 
+[node name="Pagination" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="PreviousPage" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 36)
+layout_mode = 2
+text = "‹ 上一页"
+
+[node name="PageLabel" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
+theme_override_font_sizes/font_size = 11
+text = "第 1 / 1 页"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextPage" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 36)
+layout_mode = 2
+text = "下一页 ›"
+
 [node name="ModuleFooter" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -998,3 +1030,9 @@ text = "数据来自本地导出；自动初筛结果仍需核对原始来源。
 [connection signal="pressed" from="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters/Freezer" to="." method="_apply_quick_filter" binds=["可冷冻"]]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls/ModuleAction" to="." method="_module_action"]
 [connection signal="text_submitted" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls/ModuleInput" to="." method="_module_search_submitted"]
+[connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1" to="." method="_row_gui_input" binds=[0]]
+[connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2" to="." method="_row_gui_input" binds=[1]]
+[connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3" to="." method="_row_gui_input" binds=[2]]
+[connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4" to="." method="_row_gui_input" binds=[3]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination/PreviousPage" to="." method="_previous_page"]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination/NextPage" to="." method="_next_page"]

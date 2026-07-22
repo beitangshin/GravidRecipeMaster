@@ -2,7 +2,7 @@
 
 A resumable Swedish pregnancy-aware recipe data pipeline with a Godot 4 meal-planner front end. The household profile defaults to two adults in Solna, lactose-free dairy, warm fully cooked meals, and practical high-protein/high-iron choices.
 
-This repository is under active construction. The current database contains 23,399 imported ICA recipe records, 113 Chinese–English–Swedish ingredient mappings, 27 honest household recipe reconstruction records, versioned safety rules, exports, reports, and a Godot UI skeleton. The ICA count is verified against the supplied 2026-07-22 curated sitemap export; the application has not independently reproduced that crawl, and household recipe shells are not yet ready to cook.
+This repository is under active construction. The current database contains 23,399 imported ICA recipe records, 113 Chinese–English–Swedish ingredient mappings, 27 honest household recipe reconstruction records, versioned safety rules, exports, reports, and a Godot UI with real SQLite recipe/dictionary/review search. The ICA count is verified against the supplied 2026-07-22 curated sitemap export; the application has not independently reproduced that crawl, and household recipe shells are not yet ready to cook.
 
 ## Quick start
 
@@ -27,7 +27,19 @@ python -m gravid_recipe_master search nötfärs --list-code 01 --limit 10
 
 The main database is `data/pregnancy_recipe_database.sqlite`. Generated, reviewable interchange files are in `exports/`; operational reports are in `reports/`.
 
-To run the Godot UI, import/open the repository-root `project.godot` in Godot 4.x and press F6 or F5. The configured main scene is `godot/scenes/Main.tscn`.
+The Godot desktop UI queries that SQLite database directly through the bundled
+Godot-SQLite v4.7 Windows GDExtension. Recipe search is parameterized and runs
+against all database rows; JSON exports are only used for the home-page summary.
+The search box accepts combined Chinese, English, or Swedish requests, for example
+`30分钟内、高纤维、无乳糖、不要洋葱的鸡肉`,
+`Pregnancy-safe fish recipes under 30 minutes`, or
+`Visa laktosfria ICA-recept med lax`. It translates known
+ingredient aliases, filters safety/time/allergen/protein constraints, ranks title
+and ingredient matches, and labels any related-result fallback instead of silently
+pretending every condition matched.
+
+To run the Godot UI, import/open the repository-root `project.godot` in Godot 4.5+
+and press F6 or F5. The configured main scene is `godot/scenes/Main.tscn`.
 
 ## Safety boundary
 
@@ -40,6 +52,6 @@ This project is a recipe curation aid, not medical advice. `REVIEW_REQUIRED` is 
 - Phase 3 ICA data: 23,399 supplied curated records imported; an independently runnable crawler is not yet implemented.
 - Phase 4 safety/scoring: baseline rule engine and scoring formula implemented.
 - Phase 5 menu/shopping: schema only.
-- Phase 6 Godot: root project and main scene configured; project import and headless startup verified with Godot 4.7.
+- Phase 6 Godot: main scene, direct SQLite recipe/dictionary/review search, pagination and source-link opening work; recipe detail, planner and shopping workflows remain pending.
 
 See [TODO.md](TODO.md), [RULES.md](RULES.md), and [reports/progress.txt](reports/progress.txt).

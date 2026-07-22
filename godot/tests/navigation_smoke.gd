@@ -37,7 +37,36 @@ func _run() -> void:
 			_fail("Module content was not configured for: " + screen)
 			return
 
-	print("Navigation smoke test passed for 6 screens.")
+	main.call("_show_screen", "食谱浏览")
+	var search_input: LineEdit = main.get_node("%ModuleInput")
+	var result_count: Label = main.get_node("%ModuleResultCount")
+	var first_title: Label = main.get_node("%Row1Title")
+	var next_button: Button = main.get_node("%NextPage")
+	var page_label: Label = main.get_node("%PageLabel")
+	search_input.text = "补铁牛肉"
+	main.call("_module_action")
+	await process_frame
+	if result_count.text != "共 1,048 条" or next_button.disabled:
+		_fail("Real SQLite UI search did not return the expected 1,048 results")
+		return
+	if first_title.text == "<null>" or first_title.text.is_empty():
+		_fail("SQLite result title was not rendered")
+		return
+	main.call("_next_page")
+	await process_frame
+	if not page_label.text.begins_with("第 2 /"):
+		_fail("Recipe pagination did not advance to page 2")
+		return
+
+	search_input.text = "30分钟内、高纤维、无乳糖的鸡肉"
+	main.call("_module_action")
+	await process_frame
+	var module_footer: Label = main.get_node("%ModuleFooter")
+	if result_count.text != "共 155 条" or not module_footer.text.contains("纤维评分"):
+		_fail("Combined intelligent search was not reflected in the UI")
+		return
+
+	print("Navigation and intelligent SQLite UI search passed for 6 screens.")
 	quit(0)
 
 

@@ -3,6 +3,7 @@ extends Control
 const SCREEN_NAMES: Array[String] = [
 	"今日概览", "食谱浏览", "每周计划", "购物清单", "食材词典", "审核队列"
 ]
+const PAGE_SIZE: int = 4
 
 @onready var screen_title: Label = %ScreenTitle
 @onready var header_subtitle: Label = %HeaderSubtitle
@@ -45,6 +46,10 @@ const SCREEN_NAMES: Array[String] = [
 @onready var metric_3_value: Label = %Metric3Value
 @onready var metric_3_label: Label = %Metric3Label
 @onready var module_result_count: Label = %ModuleResultCount
+@onready var pagination: HBoxContainer = %Pagination
+@onready var previous_page: Button = %PreviousPage
+@onready var next_page: Button = %NextPage
+@onready var page_label: Label = %PageLabel
 @onready var module_footer: Label = %ModuleFooter
 
 @onready var row_1: PanelContainer = %Row1
@@ -64,12 +69,15 @@ const SCREEN_NAMES: Array[String] = [
 @onready var row_3_badge: Label = %Row3Badge
 @onready var row_4_badge: Label = %Row4Badge
 
-var database: DatabaseService = DatabaseService.new()
+var export_database: DatabaseService = DatabaseService.new()
+var repository: SqliteRepository = SqliteRepository.new()
 var featured_url: String = ""
 var summary_data: Dictionary = {}
 var current_screen: String = "今日概览"
-var module_rows: Array[Dictionary] = []
-var module_default_footer: String = ""
+var current_page: int = 0
+var current_page_count: int = 1
+var current_total: int = 0
+var current_rows: Array[Dictionary] = []
 var navigation_buttons: Array[Button] = []
 var row_panels: Array[PanelContainer] = []
 var row_titles: Array[Label] = []
@@ -94,7 +102,7 @@ func _ready() -> void:
 	nav_hover_style = recipes_button.get_theme_stylebox("hover")
 	date_label.text = _format_today()
 
-	var summary_value: Variant = database.load_json("app_summary.json")
+	var summary_value: Variant = export_database.load_json("app_summary.json")
 	if summary_value is Dictionary:
 		summary_data = summary_value
 		_populate_dashboard(summary_data)
@@ -127,9 +135,6 @@ func _populate_dashboard(summary: Dictionary) -> void:
 	coverage_bar.value = 100.0 if total_recipes > 0 else 0.0
 	protein_bar.value = 100.0 * float(exact_protein_count) / maxf(float(total_recipes), 1.0)
 	dictionary_bar.value = minf(100.0, 100.0 * float(dictionary_count) / 250.0)
-	coverage_bar.tooltip_text = "%s / %s 道已分类" % [_format_count(total_recipes), _format_count(total_recipes)]
-	protein_bar.tooltip_text = "%s 道含精确蛋白质数据" % _format_count(exact_protein_count)
-	dictionary_bar.tooltip_text = "%s 个标准化食材词条" % _format_count(dictionary_count)
 
 	var featured_value: Variant = summary.get("featured_recipe", null)
 	if featured_value is Dictionary:
@@ -145,10 +150,8 @@ func _apply_featured_recipe(recipe: Dictionary) -> void:
 	featured_url = str(recipe.get("canonical_url", ""))
 	featured_title.text = str(recipe.get("title_sv", "今日推荐"))
 	featured_meta.text = "%d 分钟 · 蛋白 %.0f · 铁 %.0f · 纤维 %.0f · 综合 %.1f" % [
-		int(recipe.get("total_minutes", 0)),
-		float(recipe.get("protein_score", 0.0)),
-		float(recipe.get("iron_score", 0.0)),
-		float(recipe.get("fiber_score", 0.0)),
+		int(recipe.get("total_minutes", 0)), float(recipe.get("protein_score", 0.0)),
+		float(recipe.get("iron_score", 0.0)), float(recipe.get("fiber_score", 0.0)),
 		float(recipe.get("overall_score", 0.0)),
 	]
 	hero_status.text = "✓ 自动初筛：可食用 · %s 置信度" % str(recipe.get("safety_confidence", "LOW"))
@@ -163,13 +166,11 @@ func _show_screen(name: String) -> void:
 	stats.visible = is_home
 	lower.visible = is_home
 	module_page.visible = not is_home
-
 	if is_home:
 		screen_title.text = "今天也要好好吃饭"
 		var total: int = int(summary_data.get("total_recipes", 0))
 		header_subtitle.text = "本地知识库 · %s 道配方已完成孕期安全初筛" % _format_count(total)
 		return
-
 	screen_title.text = name
 	_configure_module(name)
 	header_subtitle.text = module_description.text
@@ -189,145 +190,88 @@ func _update_navigation_state(name: String) -> void:
 
 
 func _configure_module(name: String) -> void:
-	module_rows.clear()
 	module_input.text = ""
 	match name:
 		"食谱浏览":
 			_configure_recipes()
 		"每周计划":
-			_configure_planner()
+			_configure_unavailable_workflow(true)
 		"购物清单":
-			_configure_shopping()
+			_configure_unavailable_workflow(false)
 		"食材词典":
 			_configure_dictionary()
 		"审核队列":
 			_configure_review()
-		_:
-			_configure_recipes()
-	_render_rows()
 
 
 func _configure_recipes() -> void:
 	_set_module_header(
-		"ICA RECIPE LIBRARY", "安全食谱浏览",
-		"浏览当前评分最高、耗时不超过 45 分钟的孕期友好食谱。",
-		true, "在当前精选中搜索", "筛选",
+		"SMART SQLITE SEARCH", "智能食谱搜索",
+		"可组合菜名、任意食材、中英瑞别名、营养目标、耗时、忌口和烹饪类型；结果来自 23,426 道真实菜谱。",
+		true, "例如：30分钟内、高纤维、无乳糖、不要洋葱的鸡肉", "搜索", true,
 	)
 	_set_metrics(
-		[_format_count(int(summary_data.get("ica_recipes", 0))), _format_count(_status_count("SAFE")), "6"],
-		["ICA 食谱", "直接通过初筛", "当前精选"],
+		[_format_count(int(summary_data.get("ica_recipes", 0))), _format_count(_status_count("SAFE")), "—"],
+		["ICA 食谱", "直接通过初筛", "查询结果"],
 	)
-	var preview: Array = _summary_array("recipe_preview")
-	for item_value: Variant in preview:
-		if item_value is Dictionary:
-			var item: Dictionary = item_value
-			module_rows.append({
-				"title": str(item.get("title_sv", "未命名食谱")),
-				"meta": "%d 分钟 · 综合 %.1f · 蛋白 %.0f" % [
-					int(item.get("total_minutes", 0)),
-					float(item.get("overall_score", 0.0)),
-					float(item.get("protein_score", 0.0)),
-				],
-				"badge": _status_label(str(item.get("pregnancy_status", ""))),
-			})
-	module_default_footer = "当前展示本地导出的 6 道高分候选；完整搜索仍通过查询系统执行。"
-	module_footer.text = module_default_footer
-
-
-func _configure_planner() -> void:
-	_set_module_header(
-		"WEEKLY PLANNER", "一周晚餐草稿",
-		"把高分候选分配到工作日，生成后可继续整理购物清单。",
-		false, "", "生成草稿",
-	)
-	var preview: Array = _summary_array("recipe_preview")
-	_set_metrics(["7", "0", str(preview.size())], ["待规划餐次", "已保存计划", "候选食谱"])
-	var weekdays: Array[String] = ["周一", "周二", "周三", "周四"]
-	for index: int in range(mini(4, preview.size())):
-		var item_value: Variant = preview[index]
-		if item_value is Dictionary:
-			var item: Dictionary = item_value
-			module_rows.append({
-				"title": "%s晚餐 · %s" % [weekdays[index], str(item.get("title_sv", "待安排"))],
-				"meta": "%d 分钟 · 综合 %.1f" % [
-					int(item.get("total_minutes", 0)), float(item.get("overall_score", 0.0))
-				],
-				"badge": "候选",
-			})
-	module_default_footer = "当前周计划尚未写入；点击“生成草稿”先在界面中预览。"
-	module_footer.text = module_default_footer
-
-
-func _configure_shopping() -> void:
-	_set_module_header(
-		"SHOPPING LIST", "按区域整理采购",
-		"购物项目会根据周计划按超市区域合并，避免重复购买。",
-		false, "", "从计划生成",
-	)
-	_set_metrics(["0", "0", "0"], ["待购买", "已勾选", "已归类区域"])
-	module_rows = [
-		{"title": "蔬菜与水果", "meta": "生成周计划后自动合并用量", "badge": "等待计划"},
-		{"title": "鱼、肉与蛋白质", "meta": "自动标记需要彻底加热的食材", "badge": "等待计划"},
-		{"title": "主食、谷物与罐头", "meta": "按常见包装规格整理", "badge": "等待计划"},
-		{"title": "乳品与其他", "meta": "保留无乳糖替代提示", "badge": "等待计划"},
-	]
-	module_default_footer = "尚无已保存的周计划，因此没有生成购物项目。"
-	module_footer.text = module_default_footer
+	_run_current_query(0)
 
 
 func _configure_dictionary() -> void:
 	_set_module_header(
-		"INGREDIENT DICTIONARY", "中英瑞食材词典",
-		"核对瑞典超市标签、中文名称、储存方式与孕期备注。",
-		true, "搜索中文 / English / svenska", "筛选",
+		"SQLITE INGREDIENT SEARCH", "中英瑞食材词典",
+		"直接查询食材表、别名表、超市标签和孕期备注。",
+		true, "搜索中文 / English / svenska", "查询", true,
 	)
-	var preview: Array = _summary_array("dictionary_preview")
 	_set_metrics(
-		[_format_count(int(summary_data.get("ingredient_dictionary_count", 0))), "3", str(preview.size())],
-		["标准食材", "语言字段", "当前预览"],
+		[_format_count(int(summary_data.get("ingredient_dictionary_count", 0))), "3", "—"],
+		["标准食材", "语言字段", "查询结果"],
 	)
-	for item_value: Variant in preview:
-		if item_value is Dictionary:
-			var item: Dictionary = item_value
-			module_rows.append({
-				"title": str(item.get("chinese_simplified", "未命名食材")),
-				"meta": "%s · %s · %s" % [
-					str(item.get("english", "—")), str(item.get("swedish", "—")),
-					_status_storage(str(item.get("storage_type", ""))),
-				],
-				"badge": _category_label(str(item.get("category", ""))),
-			})
-	module_default_footer = "当前显示词典预览；导出文件中包含全部 113 个标准食材词条。"
-	module_footer.text = module_default_footer
+	_run_current_query(0)
 
 
 func _configure_review() -> void:
 	_set_module_header(
-		"REVIEW QUEUE", "需要人工确认的条目",
-		"集中处理资料不完整、来源不清楚或需要重新核对的家庭菜谱。",
-		true, "按标题筛选待复核条目", "筛选",
+		"SQLITE REVIEW QUEUE", "未解决审核队列",
+		"直接读取 review_queue 表中的真实未解决条目和原因。",
+		true, "按标题或审核原因查询", "查询", true,
 	)
-	var preview: Array = _summary_array("review_preview")
-	_set_metrics(
-		[_format_count(_status_count("REVIEW_REQUIRED")), str(preview.size()), "LOW"],
-		["待复核", "当前预览", "默认置信度"],
-	)
-	for item_value: Variant in preview:
-		if item_value is Dictionary:
-			var item: Dictionary = item_value
-			var chinese_title: String = str(item.get("title_zh", ""))
-			var title: String = chinese_title if not chinese_title.is_empty() else str(item.get("title_sv", "未命名条目"))
-			module_rows.append({
-				"title": title,
-				"meta": "%s · %s · %s" % [
-					str(item.get("source", "未知来源")),
-					str(item.get("source_recipe_id", "无编号")),
-					str(item.get("reconstruction_status", "待核对")),
-				],
-				"badge": "待人工复核",
-			})
-	module_default_footer = "自动规则不会替代人工医学审核；处理前请检查原始来源和最新官方建议。"
-	module_footer.text = module_default_footer
+	_set_metrics(["27", "OPEN", "—"], ["数据库条目", "队列状态", "查询结果"])
+	_run_current_query(0)
+
+
+func _configure_unavailable_workflow(is_planner: bool) -> void:
+	var counts: Dictionary = repository.workflow_counts()
+	if is_planner:
+		_set_module_header(
+			"NOT IMPLEMENTED", "每周计划尚未实现",
+			"数据库表已经存在，但生成、保存和编辑逻辑尚未开发。",
+			false, "", "尚未实现", false,
+		)
+		_set_metrics(
+			[_format_count(int(counts.get("menu_plans", 0))), _format_count(int(counts.get("menu_items", 0))), "0"],
+			["数据库计划", "计划餐次", "可用操作"],
+		)
+		_show_static_state(
+			"数据库中没有周计划",
+			"menu_plans 和 menu_plan_items 当前均为空；本页不会伪造计划。",
+			"未实现",
+		)
+	else:
+		_set_module_header(
+			"NOT IMPLEMENTED", "购物清单尚未实现",
+			"数据库表已经存在，但从周计划汇总、勾选和保存的逻辑尚未开发。",
+			false, "", "尚未实现", false,
+		)
+		_set_metrics(
+			[_format_count(int(counts.get("shopping_lists", 0))), _format_count(int(counts.get("shopping_items", 0))), "0"],
+			["数据库清单", "购物条目", "可用操作"],
+		)
+		_show_static_state(
+			"数据库中没有购物清单",
+			"shopping_lists 和 shopping_list_items 当前均为空；本页不会伪造条目。",
+			"未实现",
+		)
 
 
 func _set_module_header(
@@ -337,6 +281,7 @@ func _set_module_header(
 	show_input: bool,
 	placeholder: String,
 	action_text: String,
+	action_enabled: bool,
 ) -> void:
 	module_eyebrow.text = eyebrow
 	module_title.text = title
@@ -344,6 +289,7 @@ func _set_module_header(
 	module_input.visible = show_input
 	module_input.placeholder_text = placeholder
 	module_action.text = action_text
+	module_action.disabled = not action_enabled
 
 
 func _set_metrics(values: Array[String], labels: Array[String]) -> void:
@@ -355,50 +301,150 @@ func _set_metrics(values: Array[String], labels: Array[String]) -> void:
 	metric_3_label.text = labels[2]
 
 
-func _render_rows(query: String = "") -> void:
+func _run_current_query(page: int) -> void:
+	var result: Dictionary = {}
+	match current_screen:
+		"食谱浏览":
+			result = repository.search_recipes(module_input.text, page, PAGE_SIZE)
+		"食材词典":
+			result = repository.search_dictionary(module_input.text, page, PAGE_SIZE)
+		"审核队列":
+			result = repository.search_review_queue(module_input.text, page, PAGE_SIZE)
+		_:
+			return
+	_apply_query_result(result)
+
+
+func _apply_query_result(result: Dictionary) -> void:
+	var ok: bool = bool(result.get("ok", false))
+	var rows_value: Variant = result.get("items", [])
+	var rows: Array = rows_value if rows_value is Array else []
+	current_rows.clear()
+	for row_value: Variant in rows:
+		if row_value is Dictionary:
+			current_rows.append(row_value)
+	current_total = int(result.get("total", 0))
+	current_page = int(result.get("page", 0))
+	current_page_count = int(result.get("page_count", 1))
+	metric_3_value.text = _format_count(current_total)
+	module_result_count.text = "共 %s 条" % _format_count(current_total)
+	_render_database_rows()
+	_update_pagination()
+	if not ok:
+		module_footer.text = "数据库查询失败：%s" % str(result.get("summary", repository.last_error()))
+	elif current_total == 0:
+		module_footer.text = "数据库中没有匹配“%s”的条目。" % module_input.text
+	else:
+		var click_hint: String = " · 点击结果打开 ICA 原页面" if current_screen == "食谱浏览" else ""
+		module_footer.text = "SQLite 实时查询 · %s · 第 %d/%d 页%s" % [
+			str(result.get("summary", "")), current_page + 1, current_page_count, click_hint,
+		]
+
+
+func _render_database_rows() -> void:
 	for panel: PanelContainer in row_panels:
 		panel.visible = false
-	var normalized_query: String = query.strip_edges().to_lower()
-	var shown: int = 0
-	for row: Dictionary in module_rows:
-		var haystack: String = "%s %s %s" % [
-			str(row.get("title", "")), str(row.get("meta", "")), str(row.get("badge", ""))
-		]
-		if not normalized_query.is_empty() and not haystack.to_lower().contains(normalized_query):
-			continue
-		if shown >= row_panels.size():
-			break
-		row_panels[shown].visible = true
-		row_titles[shown].text = str(row.get("title", ""))
-		row_metas[shown].text = str(row.get("meta", ""))
-		row_badges[shown].text = str(row.get("badge", ""))
-		shown += 1
-	module_result_count.text = "显示 %d 条" % shown
-	if shown == 0:
-		module_footer.text = "当前预览里没有匹配“%s”的条目。" % query
-	elif normalized_query.is_empty():
-		module_footer.text = module_default_footer
-	else:
-		module_footer.text = "已在当前预览中筛选“%s”。" % query
+	for index: int in range(mini(current_rows.size(), row_panels.size())):
+		var row: Dictionary = current_rows[index]
+		var presentation: Dictionary = _row_presentation(row)
+		row_panels[index].visible = true
+		row_titles[index].text = str(presentation.get("title", ""))
+		row_metas[index].text = str(presentation.get("meta", ""))
+		row_badges[index].text = str(presentation.get("badge", ""))
+
+
+func _row_presentation(row: Dictionary) -> Dictionary:
+	if current_screen == "食谱浏览":
+		var chinese_title: String = _nullable_text(row.get("title_zh", null))
+		var swedish_title: String = _nullable_text(row.get("title_sv", null))
+		var title: String = chinese_title if not chinese_title.is_empty() else swedish_title
+		if title.is_empty():
+			title = "未命名食谱"
+		var minutes_value: Variant = row.get("total_minutes", null)
+		var minutes: String = "%d 分钟" % int(minutes_value) if minutes_value != null else "时间未知"
+		return {
+			"title": title,
+			"meta": "%s · %s · %s" % [
+				str(row.get("source", "")), minutes, _recipe_score_summary(row),
+			],
+			"badge": _status_label(str(row.get("pregnancy_status", ""))) + "  ↗",
+		}
+	if current_screen == "食材词典":
+		return {
+			"title": str(row.get("chinese_simplified", "未命名食材")),
+			"meta": "%s · %s · 超市标签：%s" % [
+				str(row.get("english", "—")), str(row.get("swedish", "—")),
+				str(row.get("supermarket_label_sv", "—")),
+			],
+			"badge": _category_label(str(row.get("category", ""))),
+		}
+	var review_title: String = _nullable_text(row.get("title_zh", null))
+	if review_title.is_empty():
+		review_title = _nullable_text(row.get("title_sv", null))
+	if review_title.is_empty():
+		review_title = "未命名条目"
+	return {
+		"title": review_title,
+		"meta": "%s · 优先级 %d · %s" % [
+			str(row.get("review_type", "REVIEW")), int(row.get("priority", 0)),
+			str(row.get("reason", "")),
+		],
+		"badge": str(row.get("queue_status", "OPEN")),
+	}
+
+
+func _show_static_state(title: String, meta: String, badge: String) -> void:
+	current_rows = [{"title": title, "meta": meta, "badge": badge}]
+	current_total = 0
+	current_page = 0
+	current_page_count = 1
+	for panel: PanelContainer in row_panels:
+		panel.visible = false
+	row_panels[0].visible = true
+	row_titles[0].text = title
+	row_metas[0].text = meta
+	row_badges[0].text = badge
+	module_result_count.text = "真实数据：0 条"
+	pagination.visible = false
+	module_footer.text = "此模块未完成；当前页面只报告数据库真实状态。"
+
+
+func _update_pagination() -> void:
+	pagination.visible = true
+	page_label.text = "第 %d / %d 页" % [current_page + 1, current_page_count]
+	previous_page.disabled = current_page <= 0
+	next_page.disabled = current_page >= current_page_count - 1
 
 
 func _module_action() -> void:
-	match current_screen:
-		"食谱浏览", "食材词典", "审核队列":
-			_render_rows(module_input.text)
-		"每周计划":
-			for index: int in range(module_rows.size()):
-				var row: Dictionary = module_rows[index]
-				row["badge"] = "已加入草稿"
-				module_rows[index] = row
-			_render_rows()
-			module_footer.text = "本周草稿已在当前界面生成；持久化保存功能尚未接入。"
-		"购物清单":
-			module_footer.text = "没有可用的已保存周计划，请先到“每周计划”生成并保存菜单。"
+	_run_current_query(0)
 
 
 func _module_search_submitted(_new_text: String) -> void:
-	_module_action()
+	_run_current_query(0)
+
+
+func _previous_page() -> void:
+	if current_page > 0:
+		_run_current_query(current_page - 1)
+
+
+func _next_page() -> void:
+	if current_page < current_page_count - 1:
+		_run_current_query(current_page + 1)
+
+
+func _row_gui_input(event: InputEvent, row_index: int) -> void:
+	if event is not InputEventMouseButton:
+		return
+	var mouse_event: InputEventMouseButton = event
+	if not mouse_event.pressed or mouse_event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if row_index < 0 or row_index >= current_rows.size():
+		return
+	var url: String = str(current_rows[row_index].get("canonical_url", ""))
+	if not url.is_empty():
+		OS.shell_open(url)
 
 
 func _open_featured_recipe() -> void:
@@ -409,12 +455,7 @@ func _open_featured_recipe() -> void:
 func _apply_quick_filter(filter_name: String) -> void:
 	_show_screen("食谱浏览")
 	module_input.text = filter_name
-	module_footer.text = "已带入快捷条件“%s”；当前精选仍可继续按标题搜索。" % filter_name
-
-
-func _summary_array(key: String) -> Array:
-	var value: Variant = summary_data.get(key, [])
-	return value if value is Array else []
+	_run_current_query(0)
 
 
 func _status_count(key: String) -> int:
@@ -441,14 +482,43 @@ func _category_label(category: String) -> String:
 	return str(labels.get(category, category.capitalize()))
 
 
-func _status_storage(storage: String) -> String:
-	var labels: Dictionary = {
-		"PANTRY": "常温储存",
-		"REFRIGERATED": "冷藏",
-		"FROZEN": "冷冻",
-		"COOL_DRY_OR_REFRIGERATED": "阴凉处或冷藏",
-	}
-	return str(labels.get(storage, "按包装说明储存"))
+func _recipe_score_summary(row: Dictionary) -> String:
+	var query: String = module_input.text.to_lower()
+	var parts: Array[String] = ["综合 %.1f" % float(row.get("overall_score", 0.0))]
+	if _contains_query_term(query, ["高蛋白", "protein", "proteinrik"]):
+		parts.append("蛋白 %.0f" % float(row.get("protein_score", 0.0)))
+	if _contains_query_term(query, ["补铁", "高铁", "iron", "järn"]):
+		parts.append("铁 %.0f" % float(row.get("iron_score", 0.0)))
+	if _contains_query_term(query, ["高纤维", "便秘", "通便", "fiber", "fibre"]):
+		parts.append("纤维 %.0f" % float(row.get("fiber_score", 0.0)))
+	if _contains_query_term(query, ["补钙", "高钙", "calcium", "kalcium"]):
+		parts.append("钙 %.0f" % float(row.get("calcium_score", 0.0)))
+	if _contains_query_term(query, ["omega", "欧米伽", "奥米加"]):
+		parts.append("Omega-3 %.0f" % float(row.get("omega3_score", 0.0)))
+	if _contains_query_term(query, ["简单", "容易", "易做", "easy", "lättlagad"]):
+		parts.append("易做 %.0f" % float(row.get("ease_score", 0.0)))
+	if _contains_query_term(query, ["省钱", "便宜", "预算", "budget", "billig"]):
+		parts.append("预算 %.0f" % float(row.get("budget_score", 0.0)))
+	if _contains_query_term(query, ["低胀气", "少胀气", "bloating"]):
+		parts.append("低胀气 %.0f" % float(row.get("low_bloating_score", 0.0)))
+	if parts.size() == 1:
+		parts.append("铁 %.0f" % float(row.get("iron_score", 0.0)))
+		parts.append("纤维 %.0f" % float(row.get("fiber_score", 0.0)))
+	return " · ".join(parts)
+
+
+func _contains_query_term(query: String, terms: Array[String]) -> bool:
+	for term: String in terms:
+		if query.contains(term):
+			return true
+	return false
+
+
+func _nullable_text(value: Variant) -> String:
+	if value == null:
+		return ""
+	var text: String = str(value)
+	return "" if text == "<null>" or text == "Null" else text
 
 
 func _format_count(value: int) -> String:
