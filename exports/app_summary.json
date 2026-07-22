@@ -7,5 +7,20 @@
     "SAFE": 8733,
     "SAFE_WITH_MODIFICATION": 14156
   },
+  "ingredient_dictionary_count": 113,
+  "exact_protein_count": 14530,
+  "featured_recipe": {
+    "source_recipe_id": "716367",
+    "title_sv": "Pasta med lax och mynta",
+    "canonical_url": "https://www.ica.se/recept/pasta-med-lax-och-mynta-716367/",
+    "total_minutes": 30,
+    "pregnancy_status": "SAFE",
+    "safety_confidence": "LOW",
+    "protein_score": 100.0,
+    "iron_score": 80.0,
+    "fiber_score": 80.0,
+    "constipation_score": 100.0,
+    "overall_score": 93.6
+  },
   "safety_note": "Automatic ICA assessments are LOW confidence and not human reviewed."
 }

@@ -339,10 +339,37 @@ def export_app_summary(database_path: Path = DEFAULT_DATABASE) -> dict[str, obje
                 """
             )
         }
+        featured_row = connection.execute(
+            """
+            SELECT r.source_recipe_id, r.title_sv, r.canonical_url,
+                   r.total_minutes, r.pregnancy_status, r.safety_confidence,
+                   rs.protein_score, rs.iron_score, rs.fiber_score,
+                   rs.constipation_score, rs.overall_score
+            FROM recipes r
+            JOIN recipe_sources source ON source.id = r.source_id
+            JOIN recipe_scores rs ON rs.recipe_id = r.id
+            WHERE source.source_code = 'ICA'
+              AND r.pregnancy_status = 'SAFE'
+              AND r.total_minutes <= 30
+              AND lower(r.title_sv) LIKE '%lax%'
+            ORDER BY rs.overall_score DESC, r.id
+            LIMIT 1
+            """
+        ).fetchone()
+        dictionary_count = int(
+            connection.execute("SELECT COUNT(*) FROM ingredients").fetchone()[0]
+        )
+        exact_protein_count = int(connection.execute(
+            "SELECT COUNT(*) FROM nutrition_estimates WHERE protein_g IS NOT NULL"
+        ).fetchone()[0])
+    featured = dict(featured_row) if featured_row else None
     summary: dict[str, object] = {
         "total_recipes": total,
         "ica_recipes": ica,
         "status_counts": statuses,
+        "ingredient_dictionary_count": dictionary_count,
+        "exact_protein_count": exact_protein_count,
+        "featured_recipe": featured,
         "safety_note": "Automatic ICA assessments are LOW confidence and not human reviewed.",
     }
     _write_utf8(
