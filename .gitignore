@@ -17,11 +17,8 @@ raw/
 reports/*.log
 exports/*.translation
 exports/*.import
-exports/recipes.json
 .godot/
 godot/.godot/
 godot/export/
 addons/godot-sqlite/bin/~*
 /android/
-data
-data.zip
