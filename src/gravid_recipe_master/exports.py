@@ -431,6 +431,17 @@ def database_counts(database_path: Path = DEFAULT_DATABASE) -> dict[str, int]:
         "ranked_list_memberships": "SELECT COUNT(*) FROM recipe_ranked_lists",
         "ica_detail_crawl_completed": "SELECT COUNT(*) FROM recipe_detail_crawls WHERE status = 'COMPLETED'",
         "ica_detail_crawl_failed": "SELECT COUNT(*) FROM recipe_detail_crawls WHERE status = 'FAILED'",
+        "ica_completed_without_ingredients": "SELECT COUNT(*) FROM recipe_detail_crawls WHERE status = 'COMPLETED' AND ingredient_count = 0",
+        "ica_completed_without_steps": "SELECT COUNT(*) FROM recipe_detail_crawls WHERE status = 'COMPLETED' AND step_count = 0",
+        "ica_ingredient_count_mismatches": """
+            SELECT COUNT(*) FROM recipe_detail_crawls details
+            WHERE details.status = 'COMPLETED'
+              AND details.ingredient_count != (
+                SELECT COUNT(*) FROM recipe_ingredients ingredients
+                WHERE ingredients.recipe_id = details.recipe_id
+              )
+        """,
+        "empty_recipe_step_rows": "SELECT COUNT(*) FROM recipe_steps WHERE trim(instruction) = ''",
     }
     with connect(database_path) as connection:
         return {

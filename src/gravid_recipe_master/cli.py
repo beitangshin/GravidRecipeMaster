@@ -53,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     crawl_parser = subparsers.add_parser(
         "crawl-ica-details",
-        help="Fetch complete servings and instructions from public ICA recipe pages",
+        help="Fetch complete ingredients/instructions and published servings from public ICA recipe pages",
     )
     crawl_parser.add_argument("--workers", type=int, default=6)
     crawl_parser.add_argument("--rate", type=float, default=8.0, help="Maximum requests per second")
