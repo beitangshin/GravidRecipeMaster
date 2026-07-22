@@ -8,6 +8,7 @@ from pathlib import Path
 from .database import apply_migrations, verify_database
 from .exports import export_all, write_quality_reports
 from .ica_import import import_ica_curated_txt
+from .ica_detail_crawl import crawl_ica_recipe_details
 from .paths import DEFAULT_DATABASE
 from .database import connect
 from .queries import search_recipes
@@ -50,6 +51,17 @@ def build_parser() -> argparse.ArgumentParser:
     import_parser.add_argument(
         "--force", action="store_true", help="Rebuild a previously completed batch"
     )
+    crawl_parser = subparsers.add_parser(
+        "crawl-ica-details",
+        help="Fetch complete servings and instructions from public ICA recipe pages",
+    )
+    crawl_parser.add_argument("--workers", type=int, default=6)
+    crawl_parser.add_argument("--rate", type=float, default=8.0, help="Maximum requests per second")
+    crawl_parser.add_argument("--timeout", type=float, default=30.0)
+    crawl_parser.add_argument("--retries", type=int, default=3)
+    crawl_parser.add_argument("--limit", type=int)
+    crawl_parser.add_argument("--refresh", action="store_true")
+    crawl_parser.add_argument("--progress-every", type=int, default=100)
     search_parser = subparsers.add_parser(
         "search", help="Search normalized recipe titles, ingredients and tags"
     )
@@ -85,6 +97,18 @@ def main(argv: list[str] | None = None) -> int:
         apply_migrations(database_path)
         summary = import_ica_curated_txt(
             Path(args.input), database_path, force=args.force
+        )
+        result = summary.__dict__
+    elif args.command == "crawl-ica-details":
+        summary = crawl_ica_recipe_details(
+            database_path,
+            workers=max(1, args.workers),
+            requests_per_second=max(0.1, args.rate),
+            timeout=max(1.0, args.timeout),
+            retries=max(0, args.retries),
+            limit=args.limit,
+            refresh=args.refresh,
+            progress_every=max(1, args.progress_every),
         )
         result = summary.__dict__
     else:

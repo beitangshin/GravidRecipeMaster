@@ -8,6 +8,11 @@ from pathlib import Path
 from .paths import DEFAULT_DATABASE, MIGRATION_DIR, ensure_runtime_directories
 
 MIGRATION_PATTERN = re.compile(r"^(\d{3})_[a-z0-9_]+\.sql$")
+LEGACY_MIGRATION_CHECKSUMS: dict[str, set[str]] = {
+    # The first full ICA database was built from the pre-commit 003 draft.
+    # Its schema matches the committed migration, but its recorded source hash differs.
+    "003": {"0e35a3b5da3df730c62eaa064bae0b3b36e8b911635a66cd0ecb0803e00d98ee"},
+}
 
 
 class ClosingConnection(sqlite3.Connection):
@@ -62,6 +67,16 @@ def apply_migrations(
             if version in known:
                 filename, recorded_checksum = known[version]
                 if filename != migration.name or recorded_checksum != checksum:
+                    if (
+                        filename == migration.name
+                        and recorded_checksum in LEGACY_MIGRATION_CHECKSUMS.get(version, set())
+                    ):
+                        connection.execute(
+                            "UPDATE schema_migrations SET checksum = ? WHERE version = ?",
+                            (checksum, version),
+                        )
+                        connection.commit()
+                        continue
                     raise RuntimeError(
                         f"Applied migration {version} was modified: {migration.name}"
                     )
