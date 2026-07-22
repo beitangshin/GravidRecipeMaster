@@ -2,7 +2,13 @@
 
 A resumable Swedish pregnancy-aware recipe data pipeline with a Godot 4 meal-planner front end. The household profile defaults to two adults in Solna, lactose-free dairy, warm fully cooked meals, and practical high-protein/high-iron choices.
 
-This repository is under active construction. The current database contains 23,399 imported ICA recipe records, 113 Chinese–English–Swedish ingredient mappings, 27 honest household recipe reconstruction records, versioned safety rules, exports, reports, and a Godot UI with real SQLite recipe/dictionary/review search. The ICA count is verified against the supplied 2026-07-22 curated sitemap export; the application has not independently reproduced that crawl, and household recipe shells are not yet ready to cook.
+The database contains 23,399 ICA recipes, their original ingredient lines, locally
+stored ordered cooking instructions, 113 Chinese–English–Swedish ingredient
+mappings, 27 honest household recipe reconstruction records, versioned safety
+rules, exports and reports. The Godot UI searches SQLite directly and includes
+local recipe details, an editable 7-day meal plan, a generated shopping list and a
+DeepSeek assistant whose recommendations can be added to the same weekly plan.
+Household recipe shells remain clearly marked as not ready to cook.
 
 ## Quick start
 
@@ -21,11 +27,16 @@ python -m gravid_recipe_master migrate
 python -m gravid_recipe_master seed
 python -m gravid_recipe_master export
 python -m gravid_recipe_master check
+python -m gravid_recipe_master crawl-ica-details --workers 16 --rate 6
 python -m gravid_recipe_master search lax --status SAFE --max-minutes 30
 python -m gravid_recipe_master search nötfärs --list-code 01 --limit 10
 ```
 
-The main database is `data/pregnancy_recipe_database.sqlite`. Generated, reviewable interchange files are in `exports/`; operational reports are in `reports/`.
+The main database is `data/pregnancy_recipe_database.sqlite`. Generated,
+reviewable interchange files are in `exports/`; operational reports are in
+`reports/`. The ICA detail crawler is resumable: it records per-recipe status,
+keeps a local structured cache, retries transient failures and only marks a recipe
+complete after both ingredients and cooking instructions have been parsed.
 
 The Godot desktop UI queries that SQLite database directly through the bundled
 Godot-SQLite v4.7 Windows GDExtension. Recipe search is parameterized and runs
@@ -79,9 +90,9 @@ This project is a recipe curation aid, not medical advice. `REVIEW_REQUIRED` is 
 
 - Phase 1 repository/schema: working baseline.
 - Phase 2 household library: 27 reconstruction records created; exact recipes still pending.
-- Phase 3 ICA data: 23,399 supplied curated records imported; an independently runnable crawler is not yet implemented.
+- Phase 3 ICA data: 23,399 curated records plus public ICA ingredient/instruction details imported by a resumable, rate-limited crawler.
 - Phase 4 safety/scoring: baseline rule engine and scoring formula implemented.
-- Phase 5 menu/shopping: schema only.
-- Phase 6 Godot: main scene, direct SQLite recipe/dictionary/review search, pagination, source-link opening and a persistent DeepSeek database-tool assistant work; standalone recipe detail, planner and shopping workflows remain pending.
+- Phase 5 menu/shopping: durable personal weekly plans, editable meal slots, serving-aware ingredient aggregation, unit conversion and persistent shopping checkboxes implemented.
+- Phase 6 Godot: main scene, direct SQLite search, local full recipe details, editable weekly planner, one-click shopping list and persistent DeepSeek database-tool assistant implemented. Search results and assistant recommendations can be added directly to any meal slot.
 
 See [TODO.md](TODO.md), [RULES.md](RULES.md), and [reports/progress.txt](reports/progress.txt).

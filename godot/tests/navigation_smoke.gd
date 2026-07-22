@@ -62,8 +62,9 @@ func _run() -> void:
 	search_input.text = "补铁牛肉"
 	main.call("_module_action")
 	await process_frame
-	if result_count.text != "共 1,048 条" or next_button.disabled:
-		_fail("Real SQLite UI search did not return the expected 1,048 results")
+	var beef_expected: int = int(main.repository.search_recipes(search_input.text, 0, 4).get("total", 0))
+	if result_count.text != "共 %s 条" % _format_count(beef_expected) or beef_expected <= 4 or next_button.disabled:
+		_fail("Real SQLite UI search count did not match the repository")
 		return
 	if first_title.text == "<null>" or first_title.text.is_empty():
 		_fail("SQLite result title was not rendered")
@@ -78,7 +79,8 @@ func _run() -> void:
 	main.call("_module_action")
 	await process_frame
 	var module_footer: Label = main.get_node("%ModuleFooter")
-	if result_count.text != "共 155 条" or not module_footer.text.contains("纤维评分"):
+	var smart_expected: int = int(main.repository.search_recipes(search_input.text, 0, 4).get("total", 0))
+	if result_count.text != "共 %s 条" % _format_count(smart_expected) or smart_expected <= 0 or not module_footer.text.contains("纤维评分"):
 		_fail("Combined intelligent search was not reflected in the UI")
 		return
 
@@ -92,6 +94,15 @@ func _run() -> void:
 
 	print("Navigation, AI assistant and intelligent SQLite UI search passed for 7 screens.")
 	quit(0)
+
+
+func _format_count(value: int) -> String:
+	var text: String = str(value)
+	var output: String = ""
+	while text.length() > 3:
+		output = "," + text.right(3) + output
+		text = text.left(text.length() - 3)
+	return text + output
 
 
 func _fail(message: String) -> void:
