@@ -48,7 +48,7 @@ func _run() -> void:
 | 补铁评分 | **100分** |
 | 通便评分 | ⭐ 100分 |
 
-**来源**：[ICA 食谱](https://www.ica.se/recept/example-123/)
+**来源**：https://www.ica.se/recept/example-123/
 
 > ⚠ 安全调整：所有肉类须彻底加热熟。"""},
 			}],

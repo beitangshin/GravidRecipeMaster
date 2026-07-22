@@ -20,4 +20,5 @@ The assistant test uses deterministic mocked completion responses: no API key,
 network request or usage charge is required. It verifies multi-round database tool
 calls, durable history/preferences, secret-memory rejection and manual reset.
 The Markdown test covers headings, emphasis, tables, lists, quotes, code, safe
-clickable HTTP(S) links, and escaping of model-supplied BBCode/local URLs.
+clickable Markdown and bare HTTP(S) links, trailing punctuation, and escaping of
+model-supplied BBCode/local URLs.

@@ -2,6 +2,7 @@ class_name MarkdownRenderer
 extends RefCounted
 
 var _link_regex: RegEx = RegEx.new()
+var _bare_link_regex: RegEx = RegEx.new()
 var _code_regex: RegEx = RegEx.new()
 var _bold_regex: RegEx = RegEx.new()
 var _bold_underscore_regex: RegEx = RegEx.new()
@@ -12,6 +13,7 @@ var _ordered_list_regex: RegEx = RegEx.new()
 
 func _init() -> void:
 	_link_regex.compile("\\[([^\\]]+)\\]\\((https?://[^\\s\\)]+)\\)")
+	_bare_link_regex.compile("(https?://[^\\s<>()\\[\\]]+)")
 	_code_regex.compile("`([^`\\n]+)`")
 	_bold_regex.compile("\\*\\*(.+?)\\*\\*")
 	_bold_underscore_regex.compile("__(.+?)__")
@@ -94,6 +96,7 @@ func _render_inline(source: String) -> String:
 	var tokens: Array[String] = []
 	var tokenized: String = _extract_code_tokens(source, tokens)
 	tokenized = _extract_link_tokens(tokenized, tokens)
+	tokenized = _extract_bare_link_tokens(tokenized, tokens)
 	var rendered: String = _escape_bbcode(tokenized)
 	rendered = _bold_regex.sub(rendered, "[b]$1[/b]", true)
 	rendered = _bold_underscore_regex.sub(rendered, "[b]$1[/b]", true)
@@ -130,6 +133,44 @@ func _extract_link_tokens(source: String, tokens: Array[String]) -> String:
 		tokens.append(token)
 		result = result.substr(0, link_match.get_start()) + marker + result.substr(link_match.get_end())
 	return result
+
+
+func _extract_bare_link_tokens(source: String, tokens: Array[String]) -> String:
+	var result: String = source
+	while true:
+		var link_match: RegExMatch = _bare_link_regex.search(result)
+		if link_match == null:
+			break
+		var raw_url: String = link_match.get_string(1)
+		var url: String = _trim_url_suffix(raw_url)
+		if url.is_empty():
+			break
+		var suffix: String = raw_url.substr(url.length())
+		var token: String = "[url=%s][color=#176e55][u]%s[/u][/color][/url]" % [
+			url, _escape_bbcode(url),
+		]
+		var marker: String = _token_marker(tokens.size())
+		tokens.append(token)
+		result = (
+			result.substr(0, link_match.get_start())
+			+ marker
+			+ suffix
+			+ result.substr(link_match.get_end())
+		)
+	return result
+
+
+func _trim_url_suffix(raw_url: String) -> String:
+	var trimmed: String = raw_url
+	var trailing_punctuation: PackedStringArray = [
+		".", ",", ";", ":", "!", "?", "。", "，", "；", "：", "！", "？",
+	]
+	while not trimmed.is_empty():
+		var last_character: String = trimmed.right(1)
+		if not trailing_punctuation.has(last_character):
+			break
+		trimmed = trimmed.left(trimmed.length() - 1)
+	return trimmed
 
 
 func _apply_emphasis(text: String) -> String:

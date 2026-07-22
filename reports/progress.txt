@@ -96,3 +96,14 @@ AI MARKDOWN RENDERING — 2026-07-22
 NEXT STEP
 
 Add streaming response rendering and an editable preference-memory panel, then implement the standalone recipe-detail screen.
+
+BARE ASSISTANT URL LINKING — 2026-07-22
+
+- Added automatic link detection for bare HTTP(S) URLs returned by DeepSeek, so ICA recipe addresses open directly from the assistant transcript.
+- Kept normal Markdown links clickable and preserved punctuation outside detected URLs.
+- Continued to reject local-file and other non-HTTP(S) schemes; model-supplied BBCode remains escaped.
+- Added renderer and end-to-end assistant UI regressions using a bare ICA recipe URL. Persisted history is fixed automatically whenever the transcript is rendered again.
+
+NEXT STEP
+
+Add streaming response rendering and an editable preference-memory panel, then implement the standalone recipe-detail screen.

@@ -16,11 +16,13 @@ func _initialize() -> void:
 
 **来源**：[ICA 食谱](https://www.ica.se/recept/example-123/)
 
+裸地址：https://www.ica.se/recept/bare-example-456/。
+
 > ⚠ 安全调整：所有肉类须彻底加热熟。
 
 使用 `LOW` 置信度。"""
 	var bbcode: String = renderer.to_bbcode(markdown)
-	for required: String in ["[font_size=18]", "[b]100分[/b]", "[table=2]", "[url=https://www.ica.se/recept/example-123/]", "[indent]• 牛肉[/indent]", "▌ ⚠"]:
+	for required: String in ["[font_size=18]", "[b]100分[/b]", "[table=2]", "[url=https://www.ica.se/recept/example-123/]", "[url=https://www.ica.se/recept/bare-example-456/]", "[indent]• 牛肉[/indent]", "▌ ⚠"]:
 		if not bbcode.contains(required):
 			_fail("Markdown renderer missed: " + required + "\n" + bbcode)
 			return
@@ -31,6 +33,9 @@ func _initialize() -> void:
 	var malicious: String = renderer.to_bbcode("[b]not trusted[/b] [local](file:///secret)")
 	if malicious.contains("[b]not trusted[/b]") or malicious.contains("[url=file:"):
 		_fail("Untrusted BBCode or local URL was accepted: " + malicious)
+		return
+	if bbcode.contains("[url=https://www.ica.se/recept/bare-example-456/。]"):
+		_fail("Bare URL swallowed trailing punctuation: " + bbcode)
 		return
 	print("Markdown renderer smoke test passed: headings, emphasis, tables, lists, links, quotes and injection escaping.")
 	quit(0)
