@@ -159,6 +159,43 @@ func clear_week(week_start: String) -> Dictionary:
 	return {"ok": success} if success else _failure(_last_error)
 
 
+func auto_fill_dinners(week_start: String) -> Dictionary:
+	var week: Dictionary = week_plan(week_start)
+	if not bool(week.get("ok", false)):
+		return week
+	var occupied: Dictionary = {}
+	var items_value: Variant = week.get("items", [])
+	var existing_items: Array = items_value if items_value is Array else []
+	for item_value: Variant in existing_items:
+		if item_value is Dictionary and str(item_value.get("meal_slot", "")) == "DINNER":
+			occupied[str(item_value.get("meal_date", ""))] = true
+	var empty_dates: Array[String] = []
+	for day_index: int in range(7):
+		var date: String = date_for_offset(week_start, day_index)
+		if not occupied.has(date):
+			empty_dates.append(date)
+	if empty_dates.is_empty():
+		return {"ok": true, "added": 0, "message": "七天晚餐都已安排"}
+	var search: Dictionary = _core.search_recipes("", 0, 100)
+	var candidates_value: Variant = search.get("items", [])
+	var candidates: Array = candidates_value if candidates_value is Array else []
+	var generated: Dictionary = WeeklyMenuGenerator.new().generate(
+		candidates, {"meal_count": empty_dates.size()}
+	)
+	var selected_value: Variant = generated.get("recipes", [])
+	var selected: Array = selected_value if selected_value is Array else []
+	var added: int = 0
+	for index: int in range(mini(empty_dates.size(), selected.size())):
+		var recipe_value: Variant = selected[index]
+		if recipe_value is not Dictionary:
+			continue
+		var result: Dictionary = set_meal(
+			week_start, empty_dates[index], "DINNER", int(recipe_value.get("id", 0)), 2.0
+		)
+		added += int(bool(result.get("ok", false)))
+	return {"ok": added > 0, "added": added, "requested": empty_dates.size()}
+
+
 func generate_shopping_list(week_start: String) -> Dictionary:
 	var week: Dictionary = week_plan(week_start)
 	if not bool(week.get("ok", false)):

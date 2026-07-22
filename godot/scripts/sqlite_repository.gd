@@ -263,6 +263,7 @@ func recipe_summary(recipe_id: int) -> Dictionary:
 		"""
 		SELECT r.id, r.title_sv, r.title_zh, r.canonical_url, r.servings,
 		       r.total_minutes, r.pregnancy_status, r.safety_confidence,
+		       r.main_protein,
 		       scores.overall_score
 		FROM recipes r
 		LEFT JOIN recipe_scores scores ON scores.recipe_id = r.id

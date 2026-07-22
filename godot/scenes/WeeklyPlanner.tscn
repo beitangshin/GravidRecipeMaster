@@ -113,7 +113,7 @@ text = "›"
 [node name="Create" type="Button" parent="Margin/Layout/Header"]
 custom_minimum_size = Vector2(112, 40)
 layout_mode = 2
-text = "创建周食谱"
+text = "创建并填晚餐"
 
 [node name="Clear" type="Button" parent="Margin/Layout/Header"]
 custom_minimum_size = Vector2(76, 40)

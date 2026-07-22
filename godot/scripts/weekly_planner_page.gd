@@ -126,6 +126,7 @@ func _this_week() -> void:
 
 func _create_week() -> void:
 	store.ensure_week(week_start)
+	store.auto_fill_dinners(week_start)
 	refresh()
 
 

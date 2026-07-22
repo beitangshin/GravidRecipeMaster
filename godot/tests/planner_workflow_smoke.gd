@@ -55,6 +55,35 @@ func _initialize() -> void:
 	if int((planner.week_plan(week_start).get("items", []) as Array).size()) != 1:
 		_fail("Meal removal was not persisted")
 		return
+	var generated_week: String = "2026-07-27"
+	var generated: Dictionary = planner.auto_fill_dinners(generated_week)
+	var generated_items: Array = planner.week_plan(generated_week).get("items", [])
+	if not bool(generated.get("ok", false)) or int(generated.get("added", 0)) != 7 or generated_items.size() != 7:
+		_fail("Create-week action did not fill seven real dinners")
+		return
+	var recipe_ids: Dictionary = {}
+	var last_protein: String = ""
+	var protein_streak: int = 0
+	for generated_item_value: Variant in generated_items:
+		var generated_item: Dictionary = generated_item_value
+		if str(generated_item.get("meal_slot", "")) != "DINNER":
+			_fail("Automatic week creation filled a non-dinner slot")
+			return
+		var generated_recipe: Dictionary = generated_item.get("recipe", {})
+		var generated_id: int = int(generated_item.get("recipe_id", 0))
+		if recipe_ids.has(generated_id):
+			_fail("Automatic week creation repeated an exact recipe")
+			return
+		recipe_ids[generated_id] = true
+		var protein: String = str(generated_recipe.get("main_protein", ""))
+		if not protein.is_empty() and protein == last_protein:
+			protein_streak += 1
+		else:
+			last_protein = protein
+			protein_streak = 1
+		if protein_streak > 2:
+			_fail("Automatic week creation repeated one protein three dinners in a row")
+			return
 	print("Planner workflow smoke test passed: create/edit week, hydrate recipes, aggregate and check shopping list.")
 	quit(0)
 
