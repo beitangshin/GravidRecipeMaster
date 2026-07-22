@@ -49,6 +49,13 @@ func _initialize() -> void:
 	if int((refreshed.get("items", []) as Array)[0].get("checked", 0)) != 1:
 		_fail("Shopping check state was not persisted")
 		return
+	var restarted: PlannerRepository = PlannerRepository.new(storage_path, core)
+	if int((restarted.week_plan(week_start).get("items", []) as Array).size()) != 2:
+		_fail("Weekly meals were not durable across repository restart")
+		return
+	if int((restarted.shopping_list(week_start).get("items", []) as Array)[0].get("checked", 0)) != 1:
+		_fail("Shopping check state was not durable across repository restart")
+		return
 	if not bool(planner.remove_meal(week_start, week_start, "BREAKFAST").get("ok", false)):
 		_fail("Meal could not be removed")
 		return

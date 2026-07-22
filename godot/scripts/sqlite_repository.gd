@@ -279,11 +279,14 @@ func recipe_for_url(url: String) -> Dictionary:
 	if not _available or url.strip_edges().is_empty():
 		return {}
 	var normalized: String = url.strip_edges().trim_suffix(".").trim_suffix("，").trim_suffix("。")
+	if normalized.begins_with("http://www.ica.se/"):
+		normalized = "https://" + normalized.trim_prefix("http://")
 	var rows: Array = _query(
 		"""
 		SELECT r.id, r.title_sv, r.title_zh, r.canonical_url, r.pregnancy_status
 		FROM recipes r
-		WHERE r.canonical_url = ? AND r.pregnancy_status IN ('SAFE', 'SAFE_WITH_MODIFICATION')
+		WHERE rtrim(r.canonical_url, '/') = rtrim(?, '/')
+		  AND r.pregnancy_status IN ('SAFE', 'SAFE_WITH_MODIFICATION')
 		LIMIT 1
 		""",
 		[normalized],
