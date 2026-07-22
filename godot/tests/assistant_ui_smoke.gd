@@ -1,5 +1,7 @@
 extends SceneTree
 
+var _captured_plan_recipe_id: int = 0
+
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -16,6 +18,7 @@ func _run() -> void:
 		return
 	var page: AssistantPage = page_value
 	root.add_child(page)
+	page.recipe_add_requested.connect(_capture_plan_recipe)
 	page.visible = true
 	await process_frame
 	page.agent.configure_storage("user://tests/assistant_ui_smoke")
@@ -68,6 +71,13 @@ func _run() -> void:
 	if not parsed_transcript.contains("可操作推荐") or not parsed_transcript.contains("加入周食谱"):
 		_fail("Assistant ICA recommendation did not expose local detail and planner actions")
 		return
+	var local_recipe: Dictionary = page.recipe_repository.recipe_for_url(
+		"https://www.ica.se/recept/gul-habanerosoppa-med-vitlokskrutonger-3/"
+	)
+	page._open_meta("grm-plan://%d" % int(local_recipe.get("id", 0)))
+	if _captured_plan_recipe_id <= 0:
+		_fail("Assistant add-to-week action did not emit a real recipe ID")
+		return
 	for raw_marker: String in ["## ", "**", "|---|---|"]:
 		if parsed_transcript.contains(raw_marker):
 			_fail("Assistant transcript still shows raw Markdown: " + raw_marker)
@@ -87,3 +97,7 @@ func _run() -> void:
 func _fail(message: String) -> void:
 	push_error(message)
 	quit(1)
+
+
+func _capture_plan_recipe(recipe_id: int) -> void:
+	_captured_plan_recipe_id = recipe_id

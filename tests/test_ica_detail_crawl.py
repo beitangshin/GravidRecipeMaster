@@ -88,6 +88,21 @@ class RecipePageTests(unittest.TestCase):
                 ).fetchone()
                 self.assertEqual(("COMPLETED", 2), tuple(status))
 
+    def test_new_crawl_job_pauses_an_interrupted_job(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "test.sqlite"
+            apply_migrations(database)
+            seed_all(database)
+            with connect(database) as connection:
+                first_job = _create_job(connection, 10)
+                second_job = _create_job(connection, 5)
+                statuses = dict(connection.execute(
+                    "SELECT id, status FROM crawl_jobs WHERE id IN (?, ?)",
+                    (first_job, second_job),
+                ).fetchall())
+            self.assertEqual("PAUSED", statuses[first_job])
+            self.assertEqual("RUNNING", statuses[second_job])
+
 
 if __name__ == "__main__":
     unittest.main()

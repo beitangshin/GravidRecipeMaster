@@ -332,6 +332,14 @@ def _fetch_recipe(
 
 
 def _create_job(connection: sqlite3.Connection, targeted: int) -> int:
+    # A previous process may have been interrupted after its last committed batch.
+    # Preserve that checkpoint as PAUSED before opening a new resumable run.
+    connection.execute(
+        """
+        UPDATE crawl_jobs SET status = 'PAUSED', finished_at = CURRENT_TIMESTAMP
+        WHERE status = 'RUNNING'
+        """
+    )
     source_id = int(connection.execute(
         "SELECT id FROM recipe_sources WHERE source_code = 'ICA'"
     ).fetchone()[0])
