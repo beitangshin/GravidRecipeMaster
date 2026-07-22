@@ -107,3 +107,23 @@ BARE ASSISTANT URL LINKING — 2026-07-22
 NEXT STEP
 
 Add streaming response rendering and an editable preference-memory panel, then implement the standalone recipe-detail screen.
+
+FULL ICA DETAILS AND PERSONAL WEEKLY PLANNING — 2026-07-22
+
+- Crawled and locally stored complete public ICA ingredient lines and ordered cooking instructions for all 23,399 indexed recipes.
+- Stored 254,755 ingredient rows and 126,006 ordered instruction rows; all 23,399 recipes have both.
+- Captured source servings for 23,321 recipes. The 78 ICA pages that publish no serving yield remain explicitly unscaled rather than receiving invented values.
+- Verified zero failed detail records, zero completed records without ingredients or steps, zero ingredient/step count mismatches, zero empty rows and zero duplicate step positions.
+- Verified 23,399 unique canonical ICA URLs, HTTP 200 for every completed detail, 23,399 structured cache files and no broken URLs.
+- SQLite integrity check: ok; foreign-key errors: 0.
+- Added a local recipe-detail screen, including ingredients, full steps, safety adjustments and an optional source reference.
+- Added durable personal weekly plans with seven days, breakfast/lunch/dinner slots, serving counts and per-slot search/replace/remove editing.
+- Connected dashboard recipes, search results and generated DeepSeek recommendation actions to the same add-to-week dialog.
+- Added seven-dinner automatic planning with duplicate/protein-streak constraints.
+- Added one-click, serving-aware shopping-list aggregation with compatible-unit conversion, departments and persistent checkboxes.
+- Rebuilt JSON, CSV, Markdown and TXT exports with the complete instructions.
+- Python regression tests: 23 passed. Godot database, repository, assistant, Markdown, weekly-plan, shopping-list, navigation and main-scene smoke tests passed.
+
+NEXT STEP
+
+Expand structured ingredient normalization and quantity parsing, then manually verify high-ranked pregnancy-safety records against current official guidance.

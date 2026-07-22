@@ -2,9 +2,10 @@
 
 A resumable Swedish pregnancy-aware recipe data pipeline with a Godot 4 meal-planner front end. The household profile defaults to two adults in Solna, lactose-free dairy, warm fully cooked meals, and practical high-protein/high-iron choices.
 
-The database contains 23,399 ICA recipes, their original ingredient lines, locally
-stored ordered cooking instructions, 113 Chinese–English–Swedish ingredient
-mappings, 27 honest household recipe reconstruction records, versioned safety
+The database contains 23,399 ICA recipes, 254,755 original ingredient lines and
+126,006 locally stored ordered cooking instructions. It also contains 113
+Chinese–English–Swedish ingredient mappings, 27 honest household recipe
+reconstruction records, versioned safety
 rules, exports and reports. The Godot UI searches SQLite directly and includes
 local recipe details, an editable 7-day meal plan, a generated shopping list and a
 DeepSeek assistant whose recommendations can be added to the same weekly plan.

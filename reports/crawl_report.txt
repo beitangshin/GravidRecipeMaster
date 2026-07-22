@@ -1,3 +1,17 @@
-CRAWL REPORT
+ICA RECIPE DETAIL CRAWL REPORT
+Generated: 2026-07-22T13:21:10.768928+00:00
+Source: public ICA recipe pages and their Recipe JSON-LD blocks
+Robots: https://www.ica.se/robots.txt (recipe pages are not disallowed for the configured user agent)
 
-No crawl has been started.
+crawl_job_id: 5
+targeted: 16119
+completed: 16119
+failed: 0
+cached: 18
+recipes_with_steps: 23399
+recipes_with_servings: 23321
+total_step_rows: 126006
+elapsed_seconds: 2274.75
+
+The crawler is rate-limited, retryable and resumable from its structured gzip cache.
+Only records with non-empty ingredients and instructions are marked COMPLETED.

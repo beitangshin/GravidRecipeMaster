@@ -3,6 +3,7 @@
 ## 0.3.0 — 2026-07-22
 
 - Added a rate-limited, retryable and resumable ICA recipe-detail crawler with structured gzip caching and per-recipe coverage.
+- Completed and audited all 23,399 ICA details: 254,755 ingredient lines, 126,006 ordered steps and zero failed or incomplete records.
 - Added local recipe details with servings, complete ingredient lines, ordered source instructions and safety adjustments.
 - Added a persistent personal weekly recipe database with seven days and breakfast/lunch/dinner slots.
 - Connected search results, dashboard recipes and DeepSeek recommendations to local details and add-to-week actions.

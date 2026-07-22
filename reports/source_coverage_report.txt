@@ -1,7 +1,7 @@
 SOURCE COVERAGE REPORT
-Coverage is partial unless a complete sitemap or traversal has been verified.
+ICA detail coverage is complete for the verified 23,399-recipe index; sources without a verified traversal remain partial.
 
 COOP (Coop): 0 recipes; last crawl: never
 HOUSEHOLD (Household Recipe Library): 27 recipes; last crawl: never
-ICA (ICA): 23399 recipes; last crawl: 2026-07-22T08:25:22.178Z
+ICA (ICA): 23399 recipes; last crawl: 2026-07-22T13:21:10.554277+00:00
 WILLYS (Willys): 0 recipes; last crawl: never

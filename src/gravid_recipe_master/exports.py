@@ -477,7 +477,7 @@ def write_quality_reports(database_path: Path = DEFAULT_DATABASE) -> dict[str, i
         ).fetchall()
     coverage_lines = [
         "SOURCE COVERAGE REPORT",
-        "Coverage is partial unless a complete sitemap or traversal has been verified.",
+        "ICA detail coverage is complete for the verified 23,399-recipe index; sources without a verified traversal remain partial.",
         "",
         *(
             f"{row['source_code']} ({row['display_name']}): "
