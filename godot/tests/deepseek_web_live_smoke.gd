@@ -23,7 +23,12 @@ func _run() -> void:
 		+ "必须先搜索并读取官方页面，在回答中附上实际读取的完整 HTTPS URL；不要凭训练记忆回答。"
 	)
 	if not bool(result.get("ok", false)):
-		_fail("Live DeepSeek web tool loop failed: " + str(result.get("error", result)))
+		_fail("Live DeepSeek web tool loop failed: %s\nLast rejected answer: %s" % [
+			str(result.get("error", result)), agent.debug_last_rejected_answer(),
+		])
+		return
+	if int(result.get("guide_searches", 0)) < 1:
+		_fail("DeepSeek did not establish a local-guideline baseline before live research: " + str(result))
 		return
 	if int(result.get("web_searches", 0)) < 1 or int(result.get("web_pages", 0)) < 1:
 		_fail("DeepSeek answered without both searching and reading a page: " + str(result))
@@ -42,7 +47,8 @@ func _run() -> void:
 		for source_value: Variant in sources_value:
 			if source_value is Dictionary and bool(source_value.get("read", false)):
 				source_urls.append(str(source_value.get("url", "")))
-	print("Live DeepSeek web loop passed: %d searches, %d pages; cited %s" % [
+	print("Live DeepSeek hybrid loop passed: %d local searches, %d web searches, %d pages; cited %s" % [
+		int(result.get("guide_searches", 0)),
 		int(result.get("web_searches", 0)),
 		int(result.get("web_pages", 0)),
 		", ".join(source_urls),

@@ -9,6 +9,12 @@ from .database import apply_migrations, verify_database
 from .exports import export_all, write_quality_reports
 from .ica_import import import_ica_curated_txt
 from .ica_detail_crawl import crawl_ica_recipe_details
+from .guideline_library import (
+    DEFAULT_GUIDELINE_DATABASE,
+    DEFAULT_MANIFEST,
+    search_guidelines,
+    sync_guidelines,
+)
 from .paths import DEFAULT_DATABASE
 from .database import connect
 from .queries import search_recipes
@@ -74,6 +80,20 @@ def build_parser() -> argparse.ArgumentParser:
     search_parser.add_argument("--max-minutes", type=int)
     search_parser.add_argument("--list-code", help="Ranked-list code, for example 01")
     search_parser.add_argument("--limit", type=int, default=20)
+    guideline_parser = subparsers.add_parser(
+        "sync-guidelines",
+        help="Download official pregnancy/nutrition guidance and rebuild the local evidence index",
+    )
+    guideline_parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
+    guideline_parser.add_argument("--output", default=str(DEFAULT_GUIDELINE_DATABASE))
+    guideline_parser.add_argument("--refresh", action="store_true")
+    guideline_parser.add_argument("--timeout", type=float, default=45.0)
+    guideline_search = subparsers.add_parser(
+        "search-guidelines", help="Search the prepared local guideline evidence index"
+    )
+    guideline_search.add_argument("query")
+    guideline_search.add_argument("--index", default=str(DEFAULT_GUIDELINE_DATABASE))
+    guideline_search.add_argument("--limit", type=int, default=6)
     return parser
 
 
@@ -111,6 +131,20 @@ def main(argv: list[str] | None = None) -> int:
             progress_every=max(1, args.progress_every),
         )
         result = summary.__dict__
+    elif args.command == "sync-guidelines":
+        result = sync_guidelines(
+            Path(args.manifest).resolve(),
+            Path(args.output).resolve(),
+            refresh=args.refresh,
+            timeout=max(1.0, args.timeout),
+        )
+    elif args.command == "search-guidelines":
+        result = {
+            "query": args.query,
+            "results": search_guidelines(
+                Path(args.index).resolve(), args.query, max(1, args.limit)
+            ),
+        }
     else:
         with connect(database_path) as connection:
             result = search_recipes(

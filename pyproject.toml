@@ -7,7 +7,7 @@ name = "gravid-recipe-master"
 version = "0.1.0"
 description = "Pregnancy-aware Swedish recipe data pipeline and Godot meal planner"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["pypdf>=5.0"]
 
 [project.scripts]
 gravid-recipes = "gravid_recipe_master.cli:main"

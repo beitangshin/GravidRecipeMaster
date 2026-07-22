@@ -18,10 +18,12 @@ manual previous/next navigation.
 
 ## Quick start
 
-Python 3.11 or newer is required. No third-party Python packages are needed for the current milestone.
+Python 3.11 or newer is required. Install the project dependencies (including
+`pypdf` for official PDF ingestion) before running the data pipeline.
 
 ```powershell
 $env:PYTHONPATH='src'
+python -m pip install -e .
 python -m gravid_recipe_master init
 python -m unittest discover -s tests -v
 ```
@@ -36,6 +38,8 @@ python -m gravid_recipe_master check
 python -m gravid_recipe_master crawl-ica-details --workers 16 --rate 6
 python -m gravid_recipe_master search lax --status SAFE --max-minutes 30
 python -m gravid_recipe_master search nötfärs --list-code 01 --limit 10
+python -m gravid_recipe_master sync-guidelines
+python -m gravid_recipe_master search-guidelines "孕妇 冷熏三文鱼 李斯特菌"
 ```
 
 The main database is `data/pregnancy_recipe_database.sqlite`. Generated,
@@ -62,20 +66,21 @@ and press F6 or F5. The configured main scene is `godot/scenes/Main.tscn`.
 
 The `AI 助手` screen uses DeepSeek's OpenAI-compatible
 [chat-completions tool calling](https://api-docs.deepseek.com/guides/tool_calls/).
-DeepSeek does not browse by itself: the model requests an allowlisted function and
-the Godot client executes it. Local tools search pregnancy-screened recipes, read
-one recipe's details, search the ingredient dictionary, and save/remove a user
-preference. The live tools search Bing's RSS results and read public HTTPS pages
-returned by that search; arbitrary SQL, filesystem access and arbitrary URL fetches
-are not exposed. Multiple tool rounds are allowed, so the assistant can broaden a
-database or web search, inspect source pages, and then make a sourced recommendation.
+DeepSeek does not browse or read local files by itself: the model requests an
+allowlisted function and the Godot client executes it. Local tools search
+pregnancy-screened recipes, read recipe details, search the ingredient dictionary,
+search/read the prepared official-guideline library, and save/remove a user
+preference. The live fallback searches Bing's RSS results and reads public HTTPS
+pages returned by that search; arbitrary SQL, filesystem access and arbitrary URL
+fetches are not exposed. Multiple tool rounds are allowed.
 
-Pregnancy suitability, food-safety, official-guidance and current-information
-questions have a hard evidence gate. A final answer is rejected unless the current
-turn performed a live search, successfully read at least one result page, and cites
-the exact URL it read. Search snippets alone do not count. Claims such as “完全安全”
-or “保证安全” are also rejected. This verifies that web research actually happened;
-it does not turn the assistant into a medical professional or replace human review.
+Pregnancy suitability, food-safety and nutrition-guidance questions use a local-first
+hybrid evidence gate. The assistant must search and read a current local guideline
+chunk and cite its exact `【LOCAL:...】` key. It goes online only when local evidence
+is missing, expired or conflicting, or when the user explicitly requests current
+web information; then it must read and cite the exact page URL. Search excerpts
+alone do not count. Current Livsmedelsverket guidance outranks cross-jurisdiction
+sources. Claims such as “完全安全” or “保证安全” are rejected.
 
 Configuration is read from process environment variables first, then from the
 ignored repository-root `.env` file:
@@ -91,10 +96,12 @@ Visible conversation history and extracted stable preferences are stored in
 `user://assistant/state.json`; a JSONL long-term log is stored beside it. The last
 60 visible messages plus all saved preferences are sent as context. The UI's
 `新会话` action asks for confirmation and then deletes the conversation, preferences,
-and assistant log. User messages and the minimum recipe snippets needed for tool
-answers are sent to DeepSeek; web-search terms are sent to Bing and selected public
-pages are fetched by the local client. API keys and fetched page bodies are never
-written into assistant state or logs.
+and assistant log. User messages and only the recipe or guideline snippets selected
+by local tools are sent to DeepSeek. Web-search terms are sent to Bing only when the
+fallback is needed, and selected public pages are fetched by the local client. API
+keys and fetched page bodies are never written into assistant state or logs. See
+[`data/guidelines/README.md`](data/guidelines/README.md) for the 18-source library,
+refresh policy and copyright boundary.
 Assistant Markdown is rendered as safe Godot BBCode with headings, emphasis,
 lists, quotes, code, tables and clickable HTTP(S) links, including bare URLs emitted
 without Markdown link syntax. Raw model-supplied BBCode

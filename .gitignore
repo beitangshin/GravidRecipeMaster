@@ -8,6 +8,10 @@ __pycache__/
 !.env.example
 data/*.sqlite-shm
 data/*.sqlite-wal
+data/guidelines/raw/
+data/guidelines/guidelines.sqlite
+data/guidelines/guidelines.sqlite-*
+tmp/
 cache/
 raw/
 reports/*.log

@@ -62,10 +62,57 @@ func _run() -> void:
 		_fail("Visible conversation history was not saved")
 		return
 
+	var local_citation: String = "【LOCAL:se_livs_food_avoid:web:c5】"
+	var local_source_url: String = "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/mat-att-undvika/"
+	var local_item: Dictionary = {
+		"chunk_id": 77,
+		"citation_key": local_citation,
+		"title": "Mat att undvika",
+		"organization": "Livsmedelsverket",
+		"source_url": local_source_url,
+		"evidence_status": "current_official",
+		"refresh_after": "2099-01-01T00:00:00+00:00",
+		"fresh": true,
+		"excerpt": "Listeria can multiply in refrigerated smoked or cured salmon.",
+	}
+	var local_agent: DeepSeekRecipeAgent = DeepSeekRecipeAgent.new()
+	local_agent.configure_storage("user://tests/assistant_local_evidence_smoke")
+	local_agent.clear_conversation()
+	local_agent.configure_mock_guideline_results(
+		[{"ok": true, "items": [local_item]}],
+		[{"ok": true, "item": local_item.merged({
+			"content": "Listeria can multiply in refrigerated smoked or cured salmon.",
+		}, true)}],
+	)
+	local_agent.configure_mock_responses([
+		_tool_response([_tool_call("call_guide_search", "search_local_guides", {
+			"query": "gravid kallrökt lax listeria", "max_results": 6,
+		})]),
+		_tool_response([_tool_call("call_guide_read", "read_local_guide", {"chunk_id": 77})]),
+		_final_response("这并非完全安全；根据已读取的瑞典指南，需注意冷熏鱼的李斯特菌风险。%s 来源：%s" % [
+			local_citation, local_source_url,
+		]),
+	])
+	root.add_child(local_agent)
+	await process_frame
+	var local_result: Dictionary = await local_agent.ask("孕妇可以吃冷熏三文鱼吗？")
+	if not bool(local_result.get("ok", false)):
+		_fail("Local guideline evidence tool loop failed: " + str(local_result))
+		return
+	if int(local_result.get("guide_searches", 0)) != 1 or int(local_result.get("guide_reads", 0)) != 1:
+		_fail("Local guideline tool counts are wrong: " + str(local_result))
+		return
+	if int(local_result.get("web_searches", 0)) != 0 or int(local_result.get("web_pages", 0)) != 0:
+		_fail("Fresh local evidence unexpectedly triggered live web tools: " + str(local_result))
+		return
+
 	var source_url: String = "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/mat-att-undvika"
 	var web_agent: DeepSeekRecipeAgent = DeepSeekRecipeAgent.new()
 	web_agent.configure_storage("user://tests/assistant_web_evidence_smoke")
 	web_agent.clear_conversation()
+	web_agent.configure_mock_guideline_results(
+		[{"ok": true, "items": [], "count": 0}], []
+	)
 	web_agent.configure_mock_web_results(
 		[{"ok": true, "results": [{
 			"title": "Mat att undvika", "url": source_url, "snippet": "Officiella råd",
@@ -73,17 +120,23 @@ func _run() -> void:
 		[{"ok": true, "url": source_url, "title": "Mat att undvika", "content": "Officiell vägledning för gravida om mat och livsmedelssäkerhet."}],
 	)
 	web_agent.configure_mock_responses([
+		_tool_response([_tool_call("call_local_baseline", "search_local_guides", {
+			"query": "gravid mat att undvika", "max_results": 6,
+		})]),
 		_tool_response([_tool_call("call_web_search", "web_search", {
 			"query": "site:livsmedelsverket.se gravid mat att undvika", "max_results": 5,
 		})]),
 		_tool_response([_tool_call("call_web_read", "read_web_page", {"url": source_url})]),
-		_final_response("我已读取官方页面并据此整理，来源：%s" % source_url),
+		_final_response("我已读取官方页面并据此整理；系统会附上实际读取的来源。"),
 	])
 	root.add_child(web_agent)
 	await process_frame
 	var web_result: Dictionary = await web_agent.ask("请联网核实孕妇应该避免哪些食物")
 	if not bool(web_result.get("ok", false)) or int(web_result.get("web_searches", 0)) != 1 or int(web_result.get("web_pages", 0)) != 1:
 		_fail("Evidence-backed web tool loop failed: " + str(web_result))
+		return
+	if not str(web_result.get("answer", "")).contains(source_url):
+		_fail("Verified web source was not appended to the final answer: " + str(web_result))
 		return
 
 	var liar_agent: DeepSeekRecipeAgent = DeepSeekRecipeAgent.new()
@@ -117,12 +170,13 @@ func _run() -> void:
 		return
 
 	agent.queue_free()
+	local_agent.queue_free()
 	web_agent.queue_free()
 	liar_agent.queue_free()
 	reloaded.queue_free()
 	cleared.free()
 	await process_frame
-	print("DeepSeek agent smoke test passed: local tools, live-evidence mocks, unsupported-claim blocking, persistence and reset.")
+	print("DeepSeek agent smoke test passed: recipe tools, local-guide-first evidence, live-web fallback, claim blocking, persistence and reset.")
 	quit(0)
 
 

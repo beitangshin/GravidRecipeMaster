@@ -7,6 +7,7 @@ $godot = "C:\path\to\Godot.exe"
 & $godot --headless --path . --script res://godot/tests/sqlite_smoke.gd
 & $godot --headless --path . --script res://godot/tests/repository_smoke.gd
 & $godot --headless --path . --script res://godot/tests/assistant_agent_smoke.gd
+& $godot --headless --path . --script res://godot/tests/guideline_service_smoke.gd
 & $godot --headless --path . --script res://godot/tests/web_research_live_smoke.gd
 & $godot --headless --path . --script res://godot/tests/markdown_renderer_smoke.gd
 & $godot --headless --path . --script res://godot/tests/assistant_ui_smoke.gd
@@ -21,8 +22,11 @@ related-result fallback, dictionary and review-queue queries, seven-screen
 navigation, real result pagination, and combined smart-search rendering in the UI.
 The assistant test uses deterministic mocked completion responses: no API key,
 network request or usage charge is required. It verifies multi-round database tool
-calls, live-evidence enforcement, unsupported-authority-claim blocking, durable
-history/preferences, secret-memory rejection and manual reset. The web-research
+calls, local-guideline-first evidence, live-web fallback, unsupported-authority-claim
+blocking, durable history/preferences, secret-memory rejection and manual reset.
+The guideline-service test queries the real 18-document local library and verifies
+Swedish-source priority, freshness metadata, full chunk reads and stable citations.
+The web-research
 smoke test performs a real Bing search and reads one public Livsmedelsverket page.
 An additional opt-in end-to-end test uses the configured DeepSeek API and may incur
 API usage:

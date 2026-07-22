@@ -42,16 +42,18 @@ func _send_message() -> void:
 	_transient_error = ""
 	input.text = ""
 	_set_sending(true)
-	activity_label.text = "DeepSeek 正在查询本地数据库和实时网页来源…"
+	activity_label.text = "DeepSeek 正在查询菜谱与本地官方指南；资料不足时才联网…"
 	var result: Dictionary = await agent.ask(message)
 	if not bool(result.get("ok", false)):
 		_transient_error = str(result.get("error", "未知错误"))
 	else:
 		var rounds: int = int(result.get("tool_rounds", 0))
+		var guide_searches: int = int(result.get("guide_searches", 0))
+		var guide_reads: int = int(result.get("guide_reads", 0))
 		var web_searches: int = int(result.get("web_searches", 0))
 		var web_pages: int = int(result.get("web_pages", 0))
-		activity_label.text = "已完成 · %d 轮工具调用 · 联网搜索 %d 次 / 读取 %d 页 · 历史已保存" % [
-			rounds, web_searches, web_pages,
+		activity_label.text = "已完成 · %d 轮 · 本地指南 %d 次检索 / %d 次读取 · 联网 %d 次搜索 / %d 页 · 历史已保存" % [
+			rounds, guide_searches, guide_reads, web_searches, web_pages,
 		]
 	_render_history()
 	_set_sending(false)
@@ -124,9 +126,11 @@ func _update_availability() -> void:
 		status_label.add_theme_color_override("font_color", Color("b26b25"))
 		activity_label.text = "请配置 OPEN_CLAUDE_AGENT_DEEPSEEK_API_KEY"
 	else:
-		status_label.text = "%s · SQLite + 联网检索已就绪" % agent.model_name() if agent.is_web_search_enabled() else "%s · 仅 SQLite（联网关闭）" % agent.model_name()
+		var guide_summary: String = "本地指南 %d 份" % agent.guideline_document_count() if agent.is_guideline_library_available() else "本地指南不可用"
+		var web_summary: String = "联网兜底已开启" if agent.is_web_search_enabled() else "联网兜底已关闭"
+		status_label.text = "%s · SQLite + %s + %s" % [agent.model_name(), guide_summary, web_summary]
 		status_label.add_theme_color_override("font_color", Color("327a55"))
-		activity_label.text = "对话与偏好保存在 user://assistant；点击“新会话”才会清除。"
+		activity_label.text = "本地先检索；仅命中的指南片段发送给 DeepSeek，必要时才把搜索词发送到 Bing。"
 	_set_sending(false)
 
 
