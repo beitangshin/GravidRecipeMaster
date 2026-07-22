@@ -1,24 +1,4 @@
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.venv/
-.env
-.env.local
-.env.*
-!.env.example
-data/*.sqlite-shm
-data/*.sqlite-wal
-data/guidelines/raw/
-data/guidelines/guidelines.sqlite
-data/guidelines/guidelines.sqlite-*
-tmp/
-cache/
-raw/
-reports/*.log
-exports/*.translation
-exports/*.import
+# Godot 4+ specific ignores
 .godot/
-godot/.godot/
-godot/export/
-addons/godot-sqlite/bin/~*
 /android/
+/build/
