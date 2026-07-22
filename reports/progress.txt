@@ -138,3 +138,13 @@ DAILY FEATURED CAROUSEL AND SHOPPING TREE FIX — 2026-07-22
 - The card loads the selected recipe's source image and keeps the bundled local cover as an offline/error fallback.
 - Added regressions for deterministic same-day selection, different next-day selection, uniqueness, automatic carousel advancement and repeated large shopping-list rendering.
 - Python tests: 23 passed. All Godot database, repository, assistant, planner, shopping, carousel, navigation and startup smoke tests passed.
+
+EVIDENCE-GATED DEEPSEEK WEB RESEARCH — 2026-07-22
+
+- Implemented DeepSeek function-calling tools for live Bing web search and public HTTPS page extraction; the model itself is not represented as having native browser access.
+- Limited page reads to URLs returned by the current turn's search and rejected non-HTTPS, local and obvious private-network targets.
+- Required live search, successful full-page extraction and citation of an actually read URL for pregnancy-safety, official-guidance and current-information answers.
+- Blocked unsupported authority claims and absolute claims such as “完全安全” before they can be saved or displayed.
+- Added visible search/page counts and an explicit disclosure that search terms go to Bing.
+- Deterministic agent/UI regressions passed. A real web probe read Livsmedelsverket successfully.
+- A real DeepSeek end-to-end probe passed with 4 searches, 2 successfully read official Livsmedelsverket pages and citations to those exact URLs.

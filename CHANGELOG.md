@@ -2,6 +2,9 @@
 
 ## 0.3.0 — 2026-07-22
 
+- Added real DeepSeek tool-driven web research: Bing live search plus public HTTPS page reading, with no arbitrary URL access.
+- Added a hard evidence gate for pregnancy-safety, official-guidance and current-information answers: search, successful page read and an exact cited URL are all required before an answer is shown.
+- Added visible per-answer web search/page counts, explicit UI privacy disclosure and deterministic plus live end-to-end web regressions.
 - Fixed shopping-list checkbox re-entry that could clear the active Tree root while it was rendering.
 - Replaced the fixed dashboard recipe with eight date-seeded, pregnancy-screened daily picks, matching source images, seven-second autoplay and manual previous/next controls.
 - Added a rate-limited, retryable and resumable ICA recipe-detail crawler with structured gzip caching and per-recipe coverage.

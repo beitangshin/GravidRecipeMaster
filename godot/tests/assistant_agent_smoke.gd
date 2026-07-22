@@ -62,6 +62,44 @@ func _run() -> void:
 		_fail("Visible conversation history was not saved")
 		return
 
+	var source_url: String = "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/mat-att-undvika"
+	var web_agent: DeepSeekRecipeAgent = DeepSeekRecipeAgent.new()
+	web_agent.configure_storage("user://tests/assistant_web_evidence_smoke")
+	web_agent.clear_conversation()
+	web_agent.configure_mock_web_results(
+		[{"ok": true, "results": [{
+			"title": "Mat att undvika", "url": source_url, "snippet": "Officiella råd",
+		}]}],
+		[{"ok": true, "url": source_url, "title": "Mat att undvika", "content": "Officiell vägledning för gravida om mat och livsmedelssäkerhet."}],
+	)
+	web_agent.configure_mock_responses([
+		_tool_response([_tool_call("call_web_search", "web_search", {
+			"query": "site:livsmedelsverket.se gravid mat att undvika", "max_results": 5,
+		})]),
+		_tool_response([_tool_call("call_web_read", "read_web_page", {"url": source_url})]),
+		_final_response("我已读取官方页面并据此整理，来源：%s" % source_url),
+	])
+	root.add_child(web_agent)
+	await process_frame
+	var web_result: Dictionary = await web_agent.ask("请联网核实孕妇应该避免哪些食物")
+	if not bool(web_result.get("ok", false)) or int(web_result.get("web_searches", 0)) != 1 or int(web_result.get("web_pages", 0)) != 1:
+		_fail("Evidence-backed web tool loop failed: " + str(web_result))
+		return
+
+	var liar_agent: DeepSeekRecipeAgent = DeepSeekRecipeAgent.new()
+	liar_agent.configure_storage("user://tests/assistant_evidence_gate_smoke")
+	liar_agent.clear_conversation()
+	var unsupported_answers: Array[Dictionary] = []
+	for attempt: int in range(DeepSeekRecipeAgent.MAX_TOOL_ROUNDS):
+		unsupported_answers.append(_final_response("根据 FDA、ACOG 和 Livsmedelsverket 指南，这完全安全。"))
+	liar_agent.configure_mock_responses(unsupported_answers)
+	root.add_child(liar_agent)
+	await process_frame
+	var blocked_result: Dictionary = await liar_agent.ask("不看数据库，按官方标准判断孕妇吃这个是否安全")
+	if bool(blocked_result.get("ok", false)) or liar_agent.history().size() != 1:
+		_fail("Unsupported authority claims were not blocked: " + str(blocked_result))
+		return
+
 	var reloaded: DeepSeekRecipeAgent = DeepSeekRecipeAgent.new()
 	reloaded.configure_storage(test_root)
 	root.add_child(reloaded)
@@ -79,10 +117,12 @@ func _run() -> void:
 		return
 
 	agent.queue_free()
+	web_agent.queue_free()
+	liar_agent.queue_free()
 	reloaded.queue_free()
 	cleared.free()
 	await process_frame
-	print("DeepSeek agent smoke test passed: 3 completions, 4 tool calls, persistent history, secret rejection and manual reset.")
+	print("DeepSeek agent smoke test passed: local tools, live-evidence mocks, unsupported-claim blocking, persistence and reset.")
 	quit(0)
 
 

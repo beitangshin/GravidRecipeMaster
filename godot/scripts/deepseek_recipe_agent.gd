@@ -6,6 +6,7 @@ const DEFAULT_MODEL: String = "deepseek-chat"
 const MAX_TOOL_ROUNDS: int = 8
 const MAX_CONTEXT_MESSAGES: int = 60
 const SEARCH_PAGE_SIZE: int = 6
+const WEB_RESEARCH_SERVICE: Script = preload("res://godot/scripts/web_research_service.gd")
 
 var _repository: SqliteRepository = SqliteRepository.new()
 var _store: AssistantMemoryStore
@@ -13,14 +14,24 @@ var _storage_root: String = AssistantMemoryStore.DEFAULT_ROOT
 var _history: Array[Dictionary] = []
 var _memory: Dictionary = {}
 var _http: HTTPRequest
+var _web: Node
 var _busy: bool = false
 var _api_key: String = ""
 var _base_url: String = DEFAULT_BASE_URL
 var _model: String = DEFAULT_MODEL
 var _dotenv: Dictionary = {}
 var _mock_responses: Array[Dictionary] = []
+var _mock_web_searches: Array[Dictionary] = []
+var _mock_web_pages: Array[Dictionary] = []
 var _completion_request_count: int = 0
 var _tool_call_count: int = 0
+var _web_search_count: int = 0
+var _web_page_count: int = 0
+var _turn_web_searches: int = 0
+var _turn_web_pages: int = 0
+var _web_enabled: bool = true
+var _turn_sources: Dictionary = {}
+var _last_evidence_issue: String = ""
 
 
 func _init() -> void:
@@ -32,6 +43,9 @@ func _ready() -> void:
 	_http = HTTPRequest.new()
 	_http.timeout = 60.0
 	add_child(_http)
+	if _web_enabled:
+		_web = WEB_RESEARCH_SERVICE.new()
+		add_child(_web)
 
 
 func is_configured() -> bool:
@@ -40,6 +54,10 @@ func is_configured() -> bool:
 
 func is_database_available() -> bool:
 	return _repository.is_available()
+
+
+func is_web_search_enabled() -> bool:
+	return _web_enabled
 
 
 func is_busy() -> bool:
@@ -81,10 +99,17 @@ func configure_mock_responses(responses: Array[Dictionary]) -> void:
 	_mock_responses = responses.duplicate(true)
 
 
+func configure_mock_web_results(searches: Array[Dictionary], pages: Array[Dictionary]) -> void:
+	_mock_web_searches = searches.duplicate(true)
+	_mock_web_pages = pages.duplicate(true)
+
+
 func debug_counts() -> Dictionary:
 	return {
 		"completion_requests": _completion_request_count,
 		"tool_calls": _tool_call_count,
+		"web_searches": _web_search_count,
+		"web_pages": _web_page_count,
 	}
 
 
@@ -101,8 +126,14 @@ func ask(user_text: String) -> Dictionary:
 			"ok": false,
 			"error": "未配置 OPEN_CLAUDE_AGENT_DEEPSEEK_API_KEY。请使用已轮换的新密钥。",
 		}
+	if _needs_web_evidence(clean_text) and not _web_enabled:
+		return {"ok": false, "error": "这个问题需要联网核实，但联网搜索当前被配置为关闭。"}
 
 	_busy = true
+	_turn_web_searches = 0
+	_turn_web_pages = 0
+	_turn_sources.clear()
+	_last_evidence_issue = ""
 	_append_history("user", clean_text)
 	_store.append_log("message", {"role": "user", "content": clean_text})
 	_save_state()
@@ -140,7 +171,7 @@ func ask(user_text: String) -> Dictionary:
 				if tool_call_value is not Dictionary:
 					continue
 				var tool_call: Dictionary = tool_call_value
-				var tool_result: Dictionary = _execute_tool_call(tool_call)
+				var tool_result: Dictionary = await _execute_tool_call(tool_call)
 				working_messages.append({
 					"role": "tool",
 					"tool_call_id": str(tool_call.get("id", "missing_tool_call_id")),
@@ -152,6 +183,15 @@ func ask(user_text: String) -> Dictionary:
 		if content.is_empty():
 			_busy = false
 			return {"ok": false, "error": "DeepSeek 没有生成可显示的回答。"}
+		var evidence_issue: String = _evidence_issue(clean_text, content)
+		if not evidence_issue.is_empty():
+			_last_evidence_issue = evidence_issue
+			working_messages.append({"role": "assistant", "content": content})
+			working_messages.append({
+				"role": "user",
+				"content": "系统证据校验失败：%s 请先调用 web_search，再用 read_web_page 读取来源，最后用实际 URL 引用；不得声称已查询未读取的指南。" % evidence_issue,
+			})
+			continue
 		_append_history("assistant", content)
 		_store.append_log("message", {"role": "assistant", "content": content})
 		_save_state()
@@ -161,9 +201,17 @@ func ask(user_text: String) -> Dictionary:
 			"answer": content,
 			"tool_rounds": round_index,
 			"model": _model,
+			"web_searches": _turn_web_searches,
+			"web_pages": _turn_web_pages,
+			"sources": _turn_sources.values(),
 		}
 
 	_busy = false
+	if not _last_evidence_issue.is_empty():
+		return {
+			"ok": false,
+			"error": "DeepSeek 的回答未通过联网证据校验，已阻止显示：" + _last_evidence_issue,
+		}
 	return {"ok": false, "error": "数据库查询轮次超过上限，请缩小问题范围后重试。"}
 
 
@@ -240,6 +288,44 @@ func _execute_tool_call(tool_call: Dictionary) -> Dictionary:
 			if ingredient_query.is_empty():
 				return {"ok": false, "error": "query is required"}
 			return _repository.search_dictionary(ingredient_query, 0, SEARCH_PAGE_SIZE)
+		"web_search":
+			if not _web_enabled:
+				return {"ok": false, "error": "联网搜索已关闭。"}
+			var web_query: String = str(arguments.get("query", "")).strip_edges()
+			if web_query.is_empty():
+				return {"ok": false, "error": "query is required"}
+			var search_result: Dictionary
+			if not _mock_web_searches.is_empty():
+				search_result = _mock_web_searches.pop_front()
+			elif _web != null:
+				search_result = await _web.search(web_query, clampi(int(arguments.get("max_results", 5)), 1, 8))
+			else:
+				search_result = {"ok": false, "error": "联网搜索服务尚未初始化。"}
+			_web_search_count += 1
+			_turn_web_searches += 1
+			_register_search_sources(search_result)
+			return search_result
+		"read_web_page":
+			if not _web_enabled:
+				return {"ok": false, "error": "联网读取已关闭。"}
+			var page_url: String = str(arguments.get("url", "")).strip_edges()
+			if not _turn_sources.has(page_url):
+				return {"ok": false, "error": "只能读取本轮 web_search 实际返回的 URL；请先搜索。"}
+			var page_result: Dictionary
+			if not _mock_web_pages.is_empty():
+				page_result = _mock_web_pages.pop_front()
+			elif _web != null:
+				page_result = await _web.read_page(page_url)
+			else:
+				page_result = {"ok": false, "error": "联网读取服务尚未初始化。"}
+			_web_page_count += 1
+			if bool(page_result.get("ok", false)):
+				_turn_web_pages += 1
+				var source: Dictionary = _turn_sources[page_url]
+				source["read"] = true
+				source["title"] = str(page_result.get("title", source.get("title", "")))
+				_turn_sources[page_url] = source
+			return page_result
 		"remember_preference":
 			return _remember_preference(
 				str(arguments.get("key", "")).strip_edges(),
@@ -276,6 +362,68 @@ func _forget_preference(key: String) -> Dictionary:
 	return {"ok": true, "removed": key, "existed": existed}
 
 
+func _register_search_sources(result: Dictionary) -> void:
+	if not bool(result.get("ok", false)):
+		return
+	var results_value: Variant = result.get("results", [])
+	if results_value is not Array:
+		return
+	for item_value: Variant in results_value:
+		if item_value is not Dictionary:
+			continue
+		var item: Dictionary = item_value
+		var url: String = str(item.get("url", "")).strip_edges()
+		if url.begins_with("https://"):
+			_turn_sources[url] = {
+				"url": url,
+				"title": str(item.get("title", "")),
+				"snippet": str(item.get("snippet", "")),
+				"read": false,
+			}
+
+
+func _needs_web_evidence(text: String) -> bool:
+	var normalized: String = text.to_lower()
+	for marker: String in [
+		"孕妇", "怀孕", "孕期", "能不能吃", "可以吃吗", "安全吗", "是否安全",
+		"适合孕", "适合吗", "合适吗", "有没有风险", "食品安全", "官方", "指南", "标准",
+		"报告", "研究", "最新", "联网", "查一下",
+		"gravid", "pregnan", "food safety", "official guidance", "guideline",
+	]:
+		if normalized.contains(marker):
+			return true
+	return false
+
+
+func _evidence_issue(user_text: String, answer: String) -> String:
+	var lower_answer: String = answer.to_lower()
+	for absolute_claim: String in [
+		"完全安全", "保证安全", "绝对安全", "零风险", "100% safe", "completely safe",
+	]:
+		if lower_answer.contains(absolute_claim):
+			return "回答使用了禁止的绝对安全表述。"
+	var names_external_authority: bool = false
+	for marker: String in [
+		"livsmedelsverket", "fda", "acog", "nhs", "who", "efsa", "官方指南",
+		"根据指南", "研究报告", "最新规定", "联网查询", "网上查询", "官方资料", "国际公认",
+	]:
+		if lower_answer.contains(marker):
+			names_external_authority = true
+			break
+	var evidence_required: bool = _needs_web_evidence(user_text) or names_external_authority
+	if not evidence_required:
+		return ""
+	if _turn_web_searches == 0:
+		return "回答涉及食品安全或外部权威信息，但没有执行联网搜索。"
+	if _turn_web_pages == 0:
+		return "只拿到了搜索结果，没有成功读取任何来源正文。"
+	for source_url: Variant in _turn_sources:
+		var source: Dictionary = _turn_sources[source_url]
+		if bool(source.get("read", false)) and answer.contains(str(source_url)):
+			return ""
+	return "回答没有引用本轮成功读取的来源 URL。"
+
+
 func _build_context_messages() -> Array[Dictionary]:
 	var messages: Array[Dictionary] = [{"role": "system", "content": _system_prompt()}]
 	var start_index: int = maxi(0, _history.size() - MAX_CONTEXT_MESSAGES)
@@ -285,16 +433,19 @@ func _build_context_messages() -> Array[Dictionary]:
 
 
 func _system_prompt() -> String:
-	return """你是“孕味”的孕期菜谱推荐助手。你只能基于本地 SQLite 工具返回的真实数据推荐菜谱。
+	return """你是“孕味”的孕期菜谱与食品安全研究助手。菜谱事实只能来自本地 SQLite；外部标准、最新信息和官方指南只能来自本轮联网工具实际返回的证据。
 
 必须遵守：
 1. 推荐前至少调用一次 search_recipes；需要核对配料、安全调整或营养时再调用 get_recipe_details。可以连续多轮、换关键词或翻页查询。
 2. 不得编造数据库中不存在的菜名、分数、配料、步骤或 URL。引用食谱时给出原始来源链接。
 3. 只推荐 SAFE 或 SAFE_WITH_MODIFICATION。后者必须明确写出 required_modifications；LOW 置信度与自动初筛必须如实说明。
-4. 这是菜谱筛选，不是医疗建议；遇到医学判断应建议用户咨询助产士或医生。
-5. 用户表达稳定偏好、过敏/忌口、家庭人数或常用时间预算时，调用 remember_preference。不得保存密码、令牌、密钥等秘密。用户要求遗忘某项时调用 forget_preference。
-6. 如果精确结果不足，要说明放宽了什么条件，不要假装完全匹配。
-7. 用用户当前使用的语言回答，默认简洁中文。
+4. 用户询问孕妇是否适合、食品安全、官方标准、最新规定或研究报告时，必须先调用 web_search，再对至少一个搜索结果调用 read_web_page。优先政府、公共卫生机构和原始研究；搜索摘要不能冒充已阅读全文。
+5. 只有本轮 read_web_page 成功读取过的来源才能称为“已查询/已核对”。相关结论必须附该工具返回的完整 HTTPS URL。未成功读取时明确说“未能联网核实”，不得凭训练记忆引用 FDA、ACOG、Livsmedelsverket、NHS、WHO 等机构。
+6. 不得使用“完全安全”“保证安全”等绝对表述。区分数据库 LOW 自动初筛、模型推理、联网证据和人工/医学确认。
+7. 这是菜谱筛选与证据整理，不是医疗诊断；存在个体病史、过敏或高风险情况时建议咨询助产士或医生。
+8. 用户表达稳定偏好、过敏/忌口、家庭人数或常用时间预算时，调用 remember_preference。不得保存密码、令牌、密钥等秘密。用户要求遗忘某项时调用 forget_preference。
+9. 如果精确结果不足，要说明放宽了什么条件，不要假装完全匹配。
+10. 用用户当前使用的语言回答，默认简洁中文。
 
 长期偏好记忆：
 %s
@@ -339,6 +490,33 @@ func _tool_definitions() -> Array[Dictionary]:
 					"type": "object",
 					"properties": {"query": {"type": "string"}},
 					"required": ["query"],
+				},
+			},
+		},
+		{
+			"type": "function",
+			"function": {
+				"name": "web_search",
+				"description": "Search the live public web. Use this for current facts, official guidance, safety standards and research. Results include titles, snippets and real URLs; follow with read_web_page before claiming a source was checked.",
+				"parameters": {
+					"type": "object",
+					"properties": {
+						"query": {"type": "string", "description": "Precise web query; use site: filters for authoritative domains"},
+						"max_results": {"type": "integer", "minimum": 1, "maximum": 8},
+					},
+					"required": ["query"],
+				},
+			},
+		},
+		{
+			"type": "function",
+			"function": {
+				"name": "read_web_page",
+				"description": "Read and extract text from one HTTPS URL returned by web_search in the current turn. A successful result is required before citing an official page as checked.",
+				"parameters": {
+					"type": "object",
+					"properties": {"url": {"type": "string"}},
+					"required": ["url"],
 				},
 			},
 		},
@@ -407,6 +585,9 @@ func _load_configuration() -> void:
 	_api_key = _config_value("OPEN_CLAUDE_AGENT_DEEPSEEK_API_KEY", "")
 	_base_url = _config_value("OPEN_CLAUDE_AGENT_DEEPSEEK_BASE_URL", DEFAULT_BASE_URL)
 	_model = _config_value("OPEN_CLAUDE_AGENT_DEEPSEEK_MODEL", DEFAULT_MODEL)
+	_web_enabled = _config_value("OPEN_CLAUDE_AGENT_ENABLE_WEB_SEARCH", "true").to_lower() in [
+		"1", "true", "yes", "on",
+	]
 
 
 func _load_dotenv() -> void:

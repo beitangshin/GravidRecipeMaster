@@ -97,7 +97,7 @@ theme_override_constants/separation = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.812, 0.345, 0.247, 1)
 theme_override_font_sizes/font_size = 11
-text = "DEEPSEEK + LOCAL SQLITE TOOLS"
+text = "DEEPSEEK + SQLITE + LIVE WEB"
 
 [node name="Title" type="Label" parent="PagePadding/Content/Top/Copy"]
 layout_mode = 2
@@ -122,7 +122,7 @@ text = "↻  新会话"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.46, 0.39, 0.29, 1)
 theme_override_font_sizes/font_size = 11
-text = "提示：你的问题及工具返回的菜谱片段会发送给 DeepSeek；API 密钥不会写入对话或日志。"
+text = "提示：菜谱片段会发送给 DeepSeek；联网问题会把搜索词发送给 Bing 并读取公开网页。未实际读取来源时禁止声称已核实。"
 autowrap_mode = 2
 
 [node name="Transcript" type="RichTextLabel" parent="PagePadding/Content"]

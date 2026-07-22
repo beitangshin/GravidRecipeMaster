@@ -42,13 +42,17 @@ func _send_message() -> void:
 	_transient_error = ""
 	input.text = ""
 	_set_sending(true)
-	activity_label.text = "DeepSeek 正在多轮查询本地数据库…"
+	activity_label.text = "DeepSeek 正在查询本地数据库和实时网页来源…"
 	var result: Dictionary = await agent.ask(message)
 	if not bool(result.get("ok", false)):
 		_transient_error = str(result.get("error", "未知错误"))
 	else:
 		var rounds: int = int(result.get("tool_rounds", 0))
-		activity_label.text = "已完成 · %d 轮数据库工具查询 · 历史已保存" % rounds
+		var web_searches: int = int(result.get("web_searches", 0))
+		var web_pages: int = int(result.get("web_pages", 0))
+		activity_label.text = "已完成 · %d 轮工具调用 · 联网搜索 %d 次 / 读取 %d 页 · 历史已保存" % [
+			rounds, web_searches, web_pages,
+		]
 	_render_history()
 	_set_sending(false)
 	if not _transient_error.is_empty():
@@ -120,7 +124,7 @@ func _update_availability() -> void:
 		status_label.add_theme_color_override("font_color", Color("b26b25"))
 		activity_label.text = "请配置 OPEN_CLAUDE_AGENT_DEEPSEEK_API_KEY"
 	else:
-		status_label.text = "%s · SQLite 工具已就绪" % agent.model_name()
+		status_label.text = "%s · SQLite + 联网检索已就绪" % agent.model_name() if agent.is_web_search_enabled() else "%s · 仅 SQLite（联网关闭）" % agent.model_name()
 		status_label.add_theme_color_override("font_color", Color("327a55"))
 		activity_label.text = "对话与偏好保存在 user://assistant；点击“新会话”才会清除。"
 	_set_sending(false)

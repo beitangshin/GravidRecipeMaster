@@ -62,11 +62,20 @@ and press F6 or F5. The configured main scene is `godot/scenes/Main.tscn`.
 
 The `AI 助手` screen uses DeepSeek's OpenAI-compatible
 [chat-completions tool calling](https://api-docs.deepseek.com/guides/tool_calls/).
-The model never receives arbitrary SQL or filesystem access. It can only
-call allowlisted functions that search pregnancy-screened recipes, read one recipe's
-details, search the ingredient dictionary, and save/remove a user preference.
-Multiple tool rounds are allowed, so the assistant can broaden a search, inspect
-ingredients and safety modifications, and then make a sourced recommendation.
+DeepSeek does not browse by itself: the model requests an allowlisted function and
+the Godot client executes it. Local tools search pregnancy-screened recipes, read
+one recipe's details, search the ingredient dictionary, and save/remove a user
+preference. The live tools search Bing's RSS results and read public HTTPS pages
+returned by that search; arbitrary SQL, filesystem access and arbitrary URL fetches
+are not exposed. Multiple tool rounds are allowed, so the assistant can broaden a
+database or web search, inspect source pages, and then make a sourced recommendation.
+
+Pregnancy suitability, food-safety, official-guidance and current-information
+questions have a hard evidence gate. A final answer is rejected unless the current
+turn performed a live search, successfully read at least one result page, and cites
+the exact URL it read. Search snippets alone do not count. Claims such as “完全安全”
+or “保证安全” are also rejected. This verifies that web research actually happened;
+it does not turn the assistant into a medical professional or replace human review.
 
 Configuration is read from process environment variables first, then from the
 ignored repository-root `.env` file:
@@ -75,6 +84,7 @@ ignored repository-root `.env` file:
 OPEN_CLAUDE_AGENT_DEEPSEEK_API_KEY=replace-with-a-current-key
 OPEN_CLAUDE_AGENT_DEEPSEEK_BASE_URL=https://api.deepseek.com
 OPEN_CLAUDE_AGENT_DEEPSEEK_MODEL=deepseek-chat
+OPEN_CLAUDE_AGENT_ENABLE_WEB_SEARCH=true
 ```
 
 Visible conversation history and extracted stable preferences are stored in
@@ -82,7 +92,9 @@ Visible conversation history and extracted stable preferences are stored in
 60 visible messages plus all saved preferences are sent as context. The UI's
 `新会话` action asks for confirmation and then deletes the conversation, preferences,
 and assistant log. User messages and the minimum recipe snippets needed for tool
-answers are sent to DeepSeek; API keys are never written into the state or log.
+answers are sent to DeepSeek; web-search terms are sent to Bing and selected public
+pages are fetched by the local client. API keys and fetched page bodies are never
+written into assistant state or logs.
 Assistant Markdown is rendered as safe Godot BBCode with headings, emphasis,
 lists, quotes, code, tables and clickable HTTP(S) links, including bare URLs emitted
 without Markdown link syntax. Raw model-supplied BBCode
