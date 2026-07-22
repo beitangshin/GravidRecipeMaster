@@ -27,6 +27,8 @@ python -m gravid_recipe_master search nötfärs --list-code 01 --limit 10
 
 The main database is `data/pregnancy_recipe_database.sqlite`. Generated, reviewable interchange files are in `exports/`; operational reports are in `reports/`.
 
+To run the Godot UI, import/open the repository-root `project.godot` in Godot 4.x and press F6 or F5. The configured main scene is `godot/scenes/Main.tscn`.
+
 ## Safety boundary
 
 This project is a recipe curation aid, not medical advice. `REVIEW_REQUIRED` is never presented as safe. Official Livsmedelsverket guidance has priority over recipe wording and generic advice. Rules seeded by automation remain `MACHINE_SEEDED` until a human verifies the full official source and records that review.
@@ -38,6 +40,6 @@ This project is a recipe curation aid, not medical advice. `REVIEW_REQUIRED` is 
 - Phase 3 ICA data: 23,399 supplied curated records imported; an independently runnable crawler is not yet implemented.
 - Phase 4 safety/scoring: baseline rule engine and scoring formula implemented.
 - Phase 5 menu/shopping: schema only.
-- Phase 6 Godot: importable UI/data-access skeleton; runtime not tested locally because Godot is not installed.
+- Phase 6 Godot: root project and main scene configured; project import and headless startup verified with Godot 4.7.
 
 See [TODO.md](TODO.md), [RULES.md](RULES.md), and [reports/progress.txt](reports/progress.txt).

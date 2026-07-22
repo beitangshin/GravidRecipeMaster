@@ -8,5 +8,9 @@ data/*.sqlite-wal
 cache/
 raw/
 reports/*.log
+exports/*.translation
+exports/*.import
+.godot/
 godot/.godot/
 godot/export/
+/android/

@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://godot/scripts/main.gd" id="1_main"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -94,4 +94,3 @@ autowrap_mode = 2
 [connection signal="pressed" from="Margin/Rows/Navigation/Recipes" to="." method="_show_screen" binds=["Recipe Browser"]]
 [connection signal="pressed" from="Margin/Rows/Navigation/Planner" to="." method="_show_screen" binds=["Weekly Planner"]]
 [connection signal="pressed" from="Margin/Rows/Navigation/Shopping" to="." method="_show_screen" binds=["Shopping List"]]
-

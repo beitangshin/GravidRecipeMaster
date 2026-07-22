@@ -1,0 +1,11 @@
+{
+  "total_recipes": 23426,
+  "ica_recipes": 23399,
+  "status_counts": {
+    "AVOID": 510,
+    "REVIEW_REQUIRED": 27,
+    "SAFE": 8733,
+    "SAFE_WITH_MODIFICATION": 14156
+  },
+  "safety_note": "Automatic ICA assessments are LOW confidence and not human reviewed."
+}

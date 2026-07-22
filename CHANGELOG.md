@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-07-22
+
+- Made the repository root the single Godot project root.
+- Configured `godot/scenes/Main.tscn` as the main scene.
+- Added a lightweight app summary so startup does not parse the full recipe export.
+- Excluded backend/data directories from Godot resource importing.
+- Verified editor import and main-scene startup with Godot 4.7.
+
 ## 0.2.0 — 2026-07-22
 
 - Added a streaming, checkpointed and idempotent importer for the curated ICA TXT format.

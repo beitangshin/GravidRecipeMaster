@@ -1,0 +1,1 @@
+# Large source and SQLite files are managed by the Python backend, not Godot's importer.

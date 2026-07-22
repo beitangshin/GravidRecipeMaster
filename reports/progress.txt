@@ -45,3 +45,11 @@ NEXT STEP
 
 Expand ingredient normalization coverage, then manually verify high-ranked safety records and reconstruct the three highest-information household recipes.
 
+GODOT MAIN-SCENE FIX — 2026-07-22
+
+- Consolidated the project at repository-root project.godot.
+- Set run/main_scene to res://godot/scenes/Main.tscn.
+- Added lightweight exports/app_summary.json for startup counts.
+- Added .gdignore boundaries for data, exports, Python source and Python tests.
+- Godot 4.7 editor import: passed with no errors.
+- Godot 4.7 headless main-scene startup: passed with no errors.

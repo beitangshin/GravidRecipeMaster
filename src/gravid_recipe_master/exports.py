@@ -320,6 +320,38 @@ def export_empty_latest_files() -> None:
         )
 
 
+def export_app_summary(database_path: Path = DEFAULT_DATABASE) -> dict[str, object]:
+    with connect(database_path) as connection:
+        total = int(connection.execute("SELECT COUNT(*) FROM recipes").fetchone()[0])
+        ica = int(connection.execute(
+            """
+            SELECT COUNT(*) FROM recipes r
+            JOIN recipe_sources s ON s.id = r.source_id
+            WHERE s.source_code = 'ICA'
+            """
+        ).fetchone()[0])
+        statuses = {
+            row["pregnancy_status"]: int(row["recipe_count"])
+            for row in connection.execute(
+                """
+                SELECT pregnancy_status, COUNT(*) AS recipe_count
+                FROM recipes GROUP BY pregnancy_status
+                """
+            )
+        }
+    summary: dict[str, object] = {
+        "total_recipes": total,
+        "ica_recipes": ica,
+        "status_counts": statuses,
+        "safety_note": "Automatic ICA assessments are LOW confidence and not human reviewed.",
+    }
+    _write_utf8(
+        EXPORT_DIR / "app_summary.json",
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+    )
+    return summary
+
+
 def export_all(database_path: Path = DEFAULT_DATABASE) -> dict[str, int]:
     counts = {
         "ingredients": export_ingredients(database_path),
@@ -327,6 +359,7 @@ def export_all(database_path: Path = DEFAULT_DATABASE) -> dict[str, int]:
         "recipes": export_recipes(database_path),
     }
     export_empty_latest_files()
+    export_app_summary(database_path)
     return counts
 
 

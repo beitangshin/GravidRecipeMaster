@@ -10,8 +10,7 @@
 - Add ingredient normalization, unit conversion and duplicate-detection tests before live crawling.
 - Select/test Godot 4 SQLite integration or package a local HTTP backend.
 
-## Environment blockers
+## Environment notes
 
-- Godot executable is not installed, so Godot runtime/UI tests cannot run locally.
 - `pytest` is not installed; current tests use the Python standard-library `unittest` runner.
 - Main Livsmedelsverket pages return HTTP 403 to automated direct retrieval; human browser verification is required.
