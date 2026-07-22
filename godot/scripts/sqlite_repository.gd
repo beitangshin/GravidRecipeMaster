@@ -32,6 +32,40 @@ func last_error() -> String:
 	return _last_error
 
 
+func daily_featured_recipes(day_seed: int, requested_count: int = 8) -> Dictionary:
+	if not _available:
+		return _error_result()
+	var count: int = clampi(requested_count, 1, 12)
+	var items: Array = _query(
+		"""
+		SELECT r.id, source.source_code AS source,
+		       r.source_recipe_id AS source_id, r.canonical_url, r.image_url,
+		       r.title_sv, r.total_minutes, r.pregnancy_status,
+		       r.safety_confidence, scores.protein_score, scores.iron_score,
+		       scores.fiber_score, scores.constipation_score,
+		       scores.overall_score
+		FROM recipes r
+		JOIN recipe_sources source ON source.id = r.source_id
+		JOIN recipe_scores scores ON scores.recipe_id = r.id
+		JOIN recipe_detail_crawls details ON details.recipe_id = r.id
+		WHERE source.source_code = 'ICA'
+		  AND r.pregnancy_status = 'SAFE'
+		  AND r.total_minutes BETWEEN 1 AND 45
+		  AND details.status = 'COMPLETED'
+		  AND details.step_count > 0
+		ORDER BY abs(
+		  ((r.id * 1103515245) + (? * ((r.id % 97) + 1) * 12345))
+		  % 2147483647
+		), r.id
+		LIMIT ?
+		""",
+		[day_seed, count],
+	)
+	if items.is_empty():
+		return _error_result()
+	return {"ok": true, "items": items, "day_seed": day_seed}
+
+
 func search_recipes(query: String, requested_page: int, page_size: int) -> Dictionary:
 	if not _available:
 		return _error_result()

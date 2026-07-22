@@ -11,6 +11,11 @@ local recipe details, an editable 7-day meal plan, a generated shopping list and
 DeepSeek assistant whose recommendations can be added to the same weekly plan.
 Household recipe shells remain clearly marked as not ready to cook.
 
+The home dashboard loads eight random-looking `SAFE` recipes from local SQLite.
+The selection is seeded by the calendar date, so it stays stable during one day,
+changes automatically the next day, advances every seven seconds and also supports
+manual previous/next navigation.
+
 ## Quick start
 
 Python 3.11 or newer is required. No third-party Python packages are needed for the current milestone.

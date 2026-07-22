@@ -23,6 +23,26 @@ func _run() -> void:
 	var shopping_page: Control = main.get_node("Shell/MainMargin/MainContent/ShoppingList")
 	var screen_title: Label = main.get_node("%ScreenTitle")
 	var module_title: Label = main.get_node("%ModuleTitle")
+	var featured_position: Label = main.get_node("%FeaturedPosition")
+	var featured_timer: Timer = main.get_node("%FeaturedTimer")
+	if main.featured_recipes.size() != 8 or featured_position.text != "1 / 8" or featured_timer.is_stopped():
+		_fail("Daily featured carousel did not load eight autoplay recipes")
+		return
+	var first_featured_id: int = main.featured_recipe_id
+	featured_timer.wait_time = 0.05
+	featured_timer.start()
+	await featured_timer.timeout
+	featured_timer.stop()
+	featured_timer.wait_time = 7.0
+	await process_frame
+	if main.featured_recipe_id == first_featured_id or featured_position.text != "2 / 8":
+		_fail("Daily featured carousel did not advance automatically")
+		return
+	main.call("_previous_featured")
+	await process_frame
+	if main.featured_recipe_id != first_featured_id or featured_position.text != "1 / 8":
+		_fail("Daily featured carousel did not return to the previous recipe")
+		return
 	var screens: Array[String] = [
 		"今日概览", "食谱浏览", "AI 助手", "每周计划", "购物清单", "食材词典", "审核队列"
 	]

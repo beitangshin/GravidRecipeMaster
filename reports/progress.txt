@@ -127,3 +127,14 @@ FULL ICA DETAILS AND PERSONAL WEEKLY PLANNING — 2026-07-22
 NEXT STEP
 
 Expand structured ingredient normalization and quantity parsing, then manually verify high-ranked pregnancy-safety records against current official guidance.
+
+DAILY FEATURED CAROUSEL AND SHOPPING TREE FIX — 2026-07-22
+
+- Fixed the shopping-list `item_edited` re-entry that could clear and free the active Tree root while a large generated list was still rendering.
+- Checkbox edits now persist and update completion counts without rebuilding the Tree inside its own edit signal; rendering also has an explicit re-entry guard.
+- Replaced the single export-time salmon recommendation with eight live SQLite picks restricted to complete `SAFE` recipes taking at most 45 minutes.
+- Seeded selection by local calendar date: the order is stable within a day and changes on the next date.
+- Added seven-second automatic playback, previous/next controls, position display and a short fade transition.
+- The card loads the selected recipe's source image and keeps the bundled local cover as an offline/error fallback.
+- Added regressions for deterministic same-day selection, different next-day selection, uniqueness, automatic carousel advancement and repeated large shopping-list rendering.
+- Python tests: 23 passed. All Godot database, repository, assistant, planner, shopping, carousel, navigation and startup smoke tests passed.

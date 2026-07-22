@@ -4,14 +4,23 @@ const SCREEN_NAMES: Array[String] = [
 	"今日概览", "食谱浏览", "AI 助手", "每周计划", "购物清单", "食材词典", "审核队列"
 ]
 const PAGE_SIZE: int = 4
+const DAILY_FEATURED_COUNT: int = 8
 
 @onready var screen_title: Label = %ScreenTitle
 @onready var header_subtitle: Label = %HeaderSubtitle
 @onready var date_label: Label = %Date
+@onready var featured_eyebrow: Label = %Eyebrow
 @onready var featured_title: Label = %FeaturedTitle
 @onready var featured_meta: Label = %FeaturedMeta
 @onready var hero_status: Label = %HeroStatus
 @onready var open_recipe: Button = %OpenRecipe
+@onready var previous_featured: Button = %PreviousFeatured
+@onready var next_featured: Button = %NextFeatured
+@onready var featured_position: Label = %FeaturedPosition
+@onready var featured_timer: Timer = %FeaturedTimer
+@onready var hero_image: TextureRect = %HeroImage
+@onready var featured_image_request: HTTPRequest = %FeaturedImageRequest
+@onready var featured_copy: VBoxContainer = $Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy
 @onready var safe_value: Label = %SafeValue
 @onready var modify_value: Label = %ModifyValue
 @onready var avoid_value: Label = %AvoidValue
@@ -85,6 +94,12 @@ var repository: SqliteRepository = SqliteRepository.new()
 var planner_store: PlannerRepository
 var featured_url: String = ""
 var featured_recipe_id: int = 0
+var featured_recipes: Array[Dictionary] = []
+var featured_index: int = 0
+var featured_tween: Tween
+var default_hero_texture: Texture2D
+var requested_featured_image_id: int = 0
+var featured_image_cache: Dictionary = {}
 var summary_data: Dictionary = {}
 var current_screen: String = "今日概览"
 var current_page: int = 0
@@ -132,6 +147,7 @@ func _ready() -> void:
 	nav_normal_style = recipes_button.get_theme_stylebox("normal")
 	nav_hover_style = recipes_button.get_theme_stylebox("hover")
 	date_label.text = _format_today()
+	default_hero_texture = hero_image.texture
 
 	var summary_value: Variant = export_database.load_json("app_summary.json")
 	if summary_value is Dictionary:
@@ -167,20 +183,65 @@ func _populate_dashboard(summary: Dictionary) -> void:
 	protein_bar.value = 100.0 * float(exact_protein_count) / maxf(float(total_recipes), 1.0)
 	dictionary_bar.value = minf(100.0, 100.0 * float(dictionary_count) / 250.0)
 
-	var featured_value: Variant = summary.get("featured_recipe", null)
-	if featured_value is Dictionary:
-		_apply_featured_recipe(featured_value)
-	else:
+	_load_daily_featured(summary, ica_recipes)
+
+
+func _load_daily_featured(summary: Dictionary, ica_recipes: int) -> void:
+	featured_recipes.clear()
+	var result: Dictionary = repository.daily_featured_recipes(_today_seed(), DAILY_FEATURED_COUNT)
+	var items_value: Variant = result.get("items", [])
+	if bool(result.get("ok", false)) and items_value is Array:
+		for item_value: Variant in items_value:
+			if item_value is Dictionary:
+				featured_recipes.append(item_value)
+	if featured_recipes.is_empty():
+		var fallback: Variant = summary.get("featured_recipe", null)
+		if fallback is Dictionary:
+			featured_recipes.append(fallback)
+	if featured_recipes.is_empty():
 		featured_title.text = "今日推荐正在准备中"
 		featured_meta.text = "%s 道 ICA 配方已进入本地知识库" % _format_count(ica_recipes)
 		hero_status.text = "✓ 数据可用 · 推荐卡片待生成"
+		featured_position.text = "0 / 0"
 		open_recipe.disabled = true
+		previous_featured.disabled = true
+		next_featured.disabled = true
+		return
+	featured_index = 0
+	previous_featured.disabled = featured_recipes.size() <= 1
+	next_featured.disabled = featured_recipes.size() <= 1
+	_show_featured(0, false)
+
+
+func _show_featured(index: int, animate: bool = true) -> void:
+	if featured_recipes.is_empty():
+		return
+	featured_index = posmod(index, featured_recipes.size())
+	_apply_featured_recipe(featured_recipes[featured_index])
+	featured_position.text = "%d / %d" % [featured_index + 1, featured_recipes.size()]
+	if animate:
+		if featured_tween != null and featured_tween.is_valid():
+			featured_tween.kill()
+		featured_copy.modulate.a = 0.35
+		featured_tween = create_tween()
+		featured_tween.tween_property(featured_copy, "modulate:a", 1.0, 0.28)
+
+
+func _previous_featured() -> void:
+	_show_featured(featured_index - 1)
+	featured_timer.start()
+
+
+func _next_featured() -> void:
+	_show_featured(featured_index + 1)
+	featured_timer.start()
 
 
 func _apply_featured_recipe(recipe: Dictionary) -> void:
 	featured_recipe_id = int(recipe.get("id", 0))
 	featured_url = str(recipe.get("canonical_url", ""))
 	featured_title.text = str(recipe.get("title_sv", "今日推荐"))
+	featured_eyebrow.text = "今日随机精选 · %d 分钟" % int(recipe.get("total_minutes", 0))
 	featured_meta.text = "%d 分钟 · 蛋白 %.0f · 铁 %.0f · 纤维 %.0f · 综合 %.1f" % [
 		int(recipe.get("total_minutes", 0)), float(recipe.get("protein_score", 0.0)),
 		float(recipe.get("iron_score", 0.0)), float(recipe.get("fiber_score", 0.0)),
@@ -188,6 +249,43 @@ func _apply_featured_recipe(recipe: Dictionary) -> void:
 	]
 	hero_status.text = "✓ 自动初筛：可食用 · %s 置信度" % str(recipe.get("safety_confidence", "LOW"))
 	open_recipe.disabled = featured_recipe_id <= 0 and featured_url.is_empty()
+	_load_featured_image(recipe)
+
+
+func _load_featured_image(recipe: Dictionary) -> void:
+	requested_featured_image_id = int(recipe.get("id", 0))
+	if featured_image_cache.has(requested_featured_image_id):
+		hero_image.texture = featured_image_cache[requested_featured_image_id]
+		return
+	hero_image.texture = default_hero_texture
+	if DisplayServer.get_name() == "headless":
+		return
+	var image_url: String = str(recipe.get("image_url", "")).strip_edges()
+	if not image_url.begins_with("https://"):
+		return
+	if featured_image_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		featured_image_request.cancel_request()
+	var error: Error = featured_image_request.request(image_url)
+	if error != OK:
+		hero_image.texture = default_hero_texture
+
+
+func _featured_image_completed(
+	result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray
+) -> void:
+	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200 or body.is_empty():
+		return
+	var image: Image = Image.new()
+	var loaded: Error = image.load_jpg_from_buffer(body)
+	if loaded != OK:
+		loaded = image.load_png_from_buffer(body)
+	if loaded != OK:
+		loaded = image.load_webp_from_buffer(body)
+	if loaded != OK or image.is_empty() or requested_featured_image_id <= 0:
+		return
+	var texture: ImageTexture = ImageTexture.create_from_image(image)
+	featured_image_cache[requested_featured_image_id] = texture
+	hero_image.texture = texture
 
 
 func _show_screen(name: String) -> void:
@@ -197,6 +295,7 @@ func _show_screen(name: String) -> void:
 	var is_assistant: bool = name == "AI 助手"
 	var is_planner: bool = name == "每周计划"
 	var is_shopping: bool = name == "购物清单"
+	featured_timer.paused = not is_home
 	hero.visible = is_home
 	stats.visible = is_home
 	lower.visible = is_home
@@ -489,6 +588,7 @@ func _show_recipe_detail(recipe_id: int) -> void:
 	if recipe_id <= 0:
 		return
 	detail_return_screen = current_screen
+	featured_timer.paused = true
 	hero.visible = false
 	stats.visible = false
 	lower.visible = false
@@ -622,3 +722,12 @@ func _format_today() -> String:
 		int(today.get("year", 0)), int(today.get("month", 0)),
 		int(today.get("day", 0)), weekdays[weekday_index],
 	]
+
+
+func _today_seed() -> int:
+	var today: Dictionary = Time.get_date_dict_from_system()
+	return (
+		int(today.get("year", 1970)) * 10000
+		+ int(today.get("month", 1)) * 100
+		+ int(today.get("day", 1))
+	)

@@ -63,6 +63,24 @@ func _run() -> void:
 	if not main.shopping_page.visible or shopping_root == null or shopping_root.get_child_count() == 0:
 		_fail("One-click shopping generation did not render grouped real ingredients")
 		return
+
+	# Exercise the larger multi-recipe list that previously re-entered refresh
+	# from Tree.item_edited and freed the root during rendering.
+	var full_week: String = "2026-07-27"
+	var fill_result: Dictionary = store.auto_fill_dinners(full_week)
+	if int(fill_result.get("added", 0)) != 7:
+		_fail("Could not prepare a seven-recipe shopping-list regression case")
+		return
+	main._generate_and_show_shopping(full_week)
+	await process_frame
+	for refresh_index: int in range(3):
+		main.shopping_page.refresh()
+	var full_result: Dictionary = store.shopping_list(full_week)
+	var full_items: Array = full_result.get("items", []) as Array
+	shopping_root = shopping_tree.get_root()
+	if full_items.size() < 20 or shopping_root == null or shopping_root.get_child_count() == 0:
+		_fail("Large shopping list did not survive repeated Tree rendering")
+		return
 	print("Planner UI smoke test passed: local detail, add-to-week, seven-day planner and one-click shopping list.")
 	quit(0)
 

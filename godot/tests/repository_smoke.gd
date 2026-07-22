@@ -7,6 +7,34 @@ func _initialize() -> void:
 		push_error("Repository unavailable: " + repository.last_error())
 		quit(1)
 		return
+	var daily: Dictionary = repository.daily_featured_recipes(20260722, 8)
+	var daily_again: Dictionary = repository.daily_featured_recipes(20260722, 8)
+	var next_day: Dictionary = repository.daily_featured_recipes(20260723, 8)
+	var daily_items: Array = daily.get("items", []) as Array
+	var daily_again_items: Array = daily_again.get("items", []) as Array
+	var next_day_items: Array = next_day.get("items", []) as Array
+	if daily_items.size() != 8 or daily_again_items.size() != 8 or next_day_items.size() != 8:
+		push_error("Daily featured selection did not return eight recipes")
+		quit(1)
+		return
+	var daily_ids: Array[int] = []
+	var daily_again_ids: Array[int] = []
+	var next_day_ids: Array[int] = []
+	var daily_seen: Dictionary = {}
+	for index: int in range(8):
+		var item: Dictionary = daily_items[index]
+		daily_ids.append(int(item.get("id", 0)))
+		daily_seen[daily_ids[index]] = true
+		daily_again_ids.append(int((daily_again_items[index] as Dictionary).get("id", 0)))
+		next_day_ids.append(int((next_day_items[index] as Dictionary).get("id", 0)))
+		if str(item.get("pregnancy_status", "")) != "SAFE" or int(item.get("total_minutes", 0)) > 45:
+			push_error("Daily featured recipe violated the safety/time boundary: " + str(item))
+			quit(1)
+			return
+	if daily_ids != daily_again_ids or daily_ids == next_day_ids or daily_seen.size() != daily_ids.size():
+		push_error("Daily featured selection was not deterministic, rotating or unique")
+		quit(1)
+		return
 
 	var beef: Dictionary = repository.search_recipes("补铁牛肉", 0, 4)
 	var beef_items_value: Variant = beef.get("items", [])

@@ -2,6 +2,8 @@
 
 ## 0.3.0 — 2026-07-22
 
+- Fixed shopping-list checkbox re-entry that could clear the active Tree root while it was rendering.
+- Replaced the fixed dashboard recipe with eight date-seeded, pregnancy-screened daily picks, matching source images, seven-second autoplay and manual previous/next controls.
 - Added a rate-limited, retryable and resumable ICA recipe-detail crawler with structured gzip caching and per-recipe coverage.
 - Completed and audited all 23,399 ICA details: 254,755 ingredient lines, 126,006 ordered steps and zero failed or incomplete records.
 - Added local recipe details with servings, complete ingredient lines, ordered source instructions and safety adjustments.
