@@ -1,5 +1,115 @@
-[gd_scene format=3]
-[node name="RecipeDetail" type="Control"]
-[node name="Label" type="Label" parent="."]
-text = "Recipe Detail"
+[gd_scene load_steps=5 format=3]
 
+[ext_resource type="Script" path="res://godot/scripts/recipe_detail_page.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_page"]
+bg_color = Color(1, 0.996, 0.984, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.91, 0.88, 0.82, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0.12, 0.18, 0.15, 0.08)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_primary"]
+bg_color = Color(0.086, 0.302, 0.231, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_primary_hover"]
+bg_color = Color(0.11, 0.38, 0.29, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="RecipeDetail" type="PanelContainer"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBox_page")
+script = ExtResource("1_script")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Copy" type="VBoxContainer" parent="Margin/Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DetailTitle" type="Label" parent="Margin/Layout/Header/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.075, 0.196, 0.149, 1)
+theme_override_font_sizes/font_size = 22
+text = "菜谱详情"
+
+[node name="DetailSubtitle" type="Label" parent="Margin/Layout/Header/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
+theme_override_font_sizes/font_size = 11
+text = "本地完整配料与做法"
+
+[node name="DetailStatus" type="Label" parent="Margin/Layout/Header/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.196, 0.431, 0.267, 1)
+theme_override_font_sizes/font_size = 11
+text = "初筛状态"
+
+[node name="Back" type="Button" parent="Margin/Layout/Header"]
+custom_minimum_size = Vector2(82, 40)
+layout_mode = 2
+text = "返回"
+
+[node name="DetailSource" type="Button" parent="Margin/Layout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(98, 40)
+layout_mode = 2
+text = "ICA 原页 ↗"
+
+[node name="DetailAdd" type="Button" parent="Margin/Layout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_primary")
+theme_override_styles/hover = SubResource("StyleBox_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
+text = "＋ 加入周食谱"
+
+[node name="DetailContent" type="RichTextLabel" parent="Margin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 430)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.18, 0.25, 0.215, 1)
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+scroll_active = true
+selection_enabled = true
+
+[connection signal="pressed" from="Margin/Layout/Header/Back" to="." method="_back"]
+[connection signal="pressed" from="Margin/Layout/Header/DetailSource" to="." method="_open_source"]
+[connection signal="pressed" from="Margin/Layout/Header/DetailAdd" to="." method="_add"]

@@ -1,0 +1,94 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/meal_slot_dialog.gd" id="1_script"]
+
+[node name="MealSlotDialog" type="ConfirmationDialog"]
+title = "编辑餐次"
+size = Vector2i(680, 530)
+ok_button_text = "保存到周食谱"
+cancel_button_text = "取消"
+script = ExtResource("1_script")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 668.0
+offset_bottom = 475.0
+theme_override_constants/separation = 8
+
+[node name="SlotTitle" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.075, 0.196, 0.149, 1)
+theme_override_font_sizes/font_size = 20
+text = "日期 · 餐次"
+
+[node name="SlotCurrent" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
+text = "当前：未安排"
+
+[node name="SearchRow" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SlotSearch" type="LineEdit" parent="Layout/SearchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "搜索菜名、食材、忌口、时间或营养目标"
+clear_button_enabled = true
+
+[node name="Search" type="Button" parent="Layout/SearchRow"]
+custom_minimum_size = Vector2(90, 38)
+layout_mode = 2
+text = "搜索"
+
+[node name="SlotResults" type="ItemList" parent="Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 280)
+layout_mode = 2
+size_flags_vertical = 3
+allow_reselect = true
+
+[node name="Options" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ServingLabel" type="Label" parent="Layout/Options"]
+layout_mode = 2
+text = "计划份数"
+vertical_alignment = 1
+
+[node name="SlotServings" type="SpinBox" parent="Layout/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 38)
+layout_mode = 2
+min_value = 0.5
+max_value = 12.0
+step = 0.5
+value = 2.0
+
+[node name="Spacer" type="Control" parent="Layout/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SlotRemove" type="Button" parent="Layout/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 38)
+layout_mode = 2
+text = "移除当前餐"
+
+[node name="SlotMessage" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.416, 0.482, 0.447, 1)
+theme_override_font_sizes/font_size = 10
+text = "搜索并选择菜谱"
+
+[connection signal="confirmed" from="." to="." method="_save"]
+[connection signal="text_submitted" from="Layout/SearchRow/SlotSearch" to="." method="_search"]
+[connection signal="pressed" from="Layout/SearchRow/Search" to="." method="_search"]
+[connection signal="item_activated" from="Layout/SlotResults" to="." method="_preview"]
+[connection signal="pressed" from="Layout/Options/SlotRemove" to="." method="_remove"]

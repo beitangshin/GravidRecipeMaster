@@ -280,6 +280,9 @@ func _aggregate_ingredient(
 ) -> void:
 	var ingredient_id: int = _integer(ingredient.get("ingredient_id", null), 0)
 	var original: String = str(ingredient.get("original_text", "")).strip_edges()
+	var section: String = _clean_nullable(ingredient.get("preparation_note", null))
+	if not section.is_empty() and original.begins_with("[" + section + "]"):
+		original = original.trim_prefix("[" + section + "]").strip_edges()
 	var unit: String = str(ingredient.get("unit", "")).strip_edges()
 	var base_key: String = "id:%d" % ingredient_id if ingredient_id > 0 else "text:" + original.to_lower()
 	var key: String = base_key + "|unit:" + unit.to_lower()

@@ -1,5 +1,175 @@
-[gd_scene format=3]
-[node name="WeeklyPlanner" type="Control"]
-[node name="Label" type="Label" parent="."]
-text = "Weekly Planner"
+[gd_scene load_steps=8 format=3]
 
+[ext_resource type="Script" path="res://godot/scripts/weekly_planner_page.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_page"]
+bg_color = Color(1, 0.996, 0.984, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.91, 0.88, 0.82, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0.12, 0.18, 0.15, 0.08)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_primary"]
+bg_color = Color(0.086, 0.302, 0.231, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_primary_hover"]
+bg_color = Color(0.11, 0.38, 0.29, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_tree"]
+bg_color = Color(0.98, 0.975, 0.955, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.89, 0.875, 0.835, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_tree_selected"]
+bg_color = Color(0.902, 0.922, 0.867, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_tree_hover"]
+bg_color = Color(0.95, 0.94, 0.91, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="WeeklyPlanner" type="PanelContainer"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBox_page")
+script = ExtResource("1_script")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Copy" type="VBoxContainer" parent="Margin/Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Margin/Layout/Header/Copy"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.075, 0.196, 0.149, 1)
+theme_override_font_sizes/font_size = 22
+text = "我的周食谱"
+
+[node name="PlannerWeek" type="Label" parent="Margin/Layout/Header/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
+theme_override_font_sizes/font_size = 11
+text = "本周"
+
+[node name="Previous" type="Button" parent="Margin/Layout/Header"]
+custom_minimum_size = Vector2(42, 40)
+layout_mode = 2
+text = "‹"
+
+[node name="Today" type="Button" parent="Margin/Layout/Header"]
+custom_minimum_size = Vector2(76, 40)
+layout_mode = 2
+text = "本周"
+
+[node name="Next" type="Button" parent="Margin/Layout/Header"]
+custom_minimum_size = Vector2(42, 40)
+layout_mode = 2
+text = "›"
+
+[node name="Create" type="Button" parent="Margin/Layout/Header"]
+custom_minimum_size = Vector2(112, 40)
+layout_mode = 2
+text = "创建周食谱"
+
+[node name="Clear" type="Button" parent="Margin/Layout/Header"]
+custom_minimum_size = Vector2(76, 40)
+layout_mode = 2
+text = "清空"
+
+[node name="GenerateShopping" type="Button" parent="Margin/Layout/Header"]
+custom_minimum_size = Vector2(148, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_primary")
+theme_override_styles/hover = SubResource("StyleBox_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
+text = "一键生成采购清单"
+
+[node name="PlannerStats" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
+theme_override_font_sizes/font_size = 11
+text = "点击任意餐格即可编辑"
+
+[node name="PlannerTree" type="Tree" parent="Margin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 430)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.12, 0.224, 0.184, 1)
+theme_override_colors/font_selected_color = Color(0.075, 0.196, 0.149, 1)
+theme_override_colors/font_hovered_color = Color(0.075, 0.196, 0.149, 1)
+theme_override_colors/guide_color = Color(0.82, 0.84, 0.8, 1)
+theme_override_styles/panel = SubResource("StyleBox_tree")
+theme_override_styles/selected = SubResource("StyleBox_tree_selected")
+theme_override_styles/selected_focus = SubResource("StyleBox_tree_selected")
+theme_override_styles/hovered = SubResource("StyleBox_tree_hover")
+allow_reselect = true
+
+[node name="Hint" type="Label" parent="Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.416, 0.482, 0.447, 1)
+theme_override_font_sizes/font_size = 10
+text = "搜索结果、菜谱详情和 AI 推荐都可以指定日期与餐次加入这里；重复添加同一餐次会直接替换。"
+
+[node name="PlannerClearConfirmation" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "清空当前周食谱"
+dialog_text = "确定移除这一周已安排的所有早餐、午餐和晚餐吗？"
+ok_button_text = "清空"
+cancel_button_text = "取消"
+
+[connection signal="pressed" from="Margin/Layout/Header/Previous" to="." method="_previous_week"]
+[connection signal="pressed" from="Margin/Layout/Header/Today" to="." method="_this_week"]
+[connection signal="pressed" from="Margin/Layout/Header/Next" to="." method="_next_week"]
+[connection signal="pressed" from="Margin/Layout/Header/Create" to="." method="_create_week"]
+[connection signal="pressed" from="Margin/Layout/Header/Clear" to="." method="_request_clear"]
+[connection signal="pressed" from="Margin/Layout/Header/GenerateShopping" to="." method="_generate_shopping"]
+[connection signal="cell_selected" from="Margin/Layout/PlannerTree" to="." method="_selected_cell"]
+[connection signal="confirmed" from="PlannerClearConfirmation" to="." method="_confirm_clear"]

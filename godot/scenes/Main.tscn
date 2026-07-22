@@ -1,9 +1,14 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://godot/scripts/main.gd" id="1_main"]
 [ext_resource type="Theme" path="res://godot/themes/app_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://godot/assets/nordic_meal_hero.png" id="3_hero"]
 [ext_resource type="PackedScene" path="res://godot/scenes/AssistantPage.tscn" id="4_assistant"]
+[ext_resource type="PackedScene" path="res://godot/scenes/RecipeDetail.tscn" id="5_detail"]
+[ext_resource type="PackedScene" path="res://godot/scenes/WeeklyPlanner.tscn" id="6_planner"]
+[ext_resource type="PackedScene" path="res://godot/scenes/ShoppingList.tscn" id="7_shopping"]
+[ext_resource type="PackedScene" path="res://godot/scenes/MealSlotDialog.tscn" id="8_slot_dialog"]
+[ext_resource type="PackedScene" path="res://godot/scenes/AddToPlanDialog.tscn" id="9_add_dialog"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_sidebar"]
 bg_color = Color(0.086, 0.192, 0.157, 1)
@@ -698,6 +703,12 @@ size_flags_vertical = 3
 
 [node name="AssistantPage" parent="Shell/MainMargin/MainContent" instance=ExtResource("4_assistant")]
 
+[node name="RecipeDetail" parent="Shell/MainMargin/MainContent" instance=ExtResource("5_detail")]
+
+[node name="WeeklyPlanner" parent="Shell/MainMargin/MainContent" instance=ExtResource("6_planner")]
+
+[node name="ShoppingList" parent="Shell/MainMargin/MainContent" instance=ExtResource("7_shopping")]
+
 [node name="ModuleContent" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage"]
 layout_mode = 2
 theme_override_constants/separation = 13
@@ -887,6 +898,16 @@ theme_override_font_sizes/font_size = 11
 text = "可用"
 vertical_alignment = 1
 
+[node name="Row1Add" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_primary")
+theme_override_styles/hover = SubResource("StyleBox_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
+text = "＋ 加入本周"
+
 [node name="Row2" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
@@ -922,6 +943,16 @@ theme_override_colors/font_color = Color(0.514, 0.4, 0.22, 1)
 theme_override_font_sizes/font_size = 11
 text = "可用"
 vertical_alignment = 1
+
+[node name="Row2Add" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_primary")
+theme_override_styles/hover = SubResource("StyleBox_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
+text = "＋ 加入本周"
 
 [node name="Row3" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows"]
 unique_name_in_owner = true
@@ -959,6 +990,16 @@ theme_override_font_sizes/font_size = 11
 text = "可用"
 vertical_alignment = 1
 
+[node name="Row3Add" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_primary")
+theme_override_styles/hover = SubResource("StyleBox_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
+text = "＋ 加入本周"
+
 [node name="Row4" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
@@ -995,6 +1036,16 @@ theme_override_font_sizes/font_size = 11
 text = "可用"
 vertical_alignment = 1
 
+[node name="Row4Add" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_primary")
+theme_override_styles/hover = SubResource("StyleBox_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
+text = "＋ 加入本周"
+
 [node name="Pagination" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -1030,6 +1081,10 @@ theme_override_colors/font_color = Color(0.416, 0.482, 0.447, 1)
 theme_override_font_sizes/font_size = 10
 text = "数据来自本地导出；自动初筛结果仍需核对原始来源。"
 
+[node name="MealSlotDialog" parent="." instance=ExtResource("8_slot_dialog")]
+
+[node name="AddToPlanDialog" parent="." instance=ExtResource("9_add_dialog")]
+
 [connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Home" to="." method="_show_screen" binds=["今日概览"]]
 [connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Recipes" to="." method="_show_screen" binds=["食谱浏览"]]
 [connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Assistant" to="." method="_show_screen" binds=["AI 助手"]]
@@ -1050,5 +1105,9 @@ text = "数据来自本地导出；自动初筛结果仍需核对原始来源。
 [connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2" to="." method="_row_gui_input" binds=[1]]
 [connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3" to="." method="_row_gui_input" binds=[2]]
 [connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4" to="." method="_row_gui_input" binds=[3]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content/Row1Add" to="." method="_row_add" binds=[0]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content/Row2Add" to="." method="_row_add" binds=[1]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content/Row3Add" to="." method="_row_add" binds=[2]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content/Row4Add" to="." method="_row_add" binds=[3]]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination/PreviousPage" to="." method="_previous_page"]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination/NextPage" to="." method="_next_page"]

@@ -341,7 +341,7 @@ def export_app_summary(database_path: Path = DEFAULT_DATABASE) -> dict[str, obje
         }
         featured_row = connection.execute(
             """
-            SELECT r.source_recipe_id, r.title_sv, r.canonical_url,
+            SELECT r.id, r.source_recipe_id, r.title_sv, r.canonical_url,
                    r.total_minutes, r.pregnancy_status, r.safety_confidence,
                    rs.protein_score, rs.iron_score, rs.fiber_score,
                    rs.constipation_score, rs.overall_score

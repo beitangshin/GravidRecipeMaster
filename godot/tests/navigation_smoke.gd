@@ -18,6 +18,9 @@ func _run() -> void:
 	var hero: Control = main.get_node("%Hero")
 	var module_page: Control = main.get_node("%ModulePage")
 	var assistant_page: Control = main.get_node("Shell/MainMargin/MainContent/AssistantPage")
+	var detail_page: Control = main.get_node("Shell/MainMargin/MainContent/RecipeDetail")
+	var planner_page: Control = main.get_node("Shell/MainMargin/MainContent/WeeklyPlanner")
+	var shopping_page: Control = main.get_node("Shell/MainMargin/MainContent/ShoppingList")
 	var screen_title: Label = main.get_node("%ScreenTitle")
 	var module_title: Label = main.get_node("%ModuleTitle")
 	var screens: Array[String] = [
@@ -29,16 +32,21 @@ func _run() -> void:
 		await process_frame
 		var is_home: bool = screen == "今日概览"
 		var is_assistant: bool = screen == "AI 助手"
+		var is_planner: bool = screen == "每周计划"
+		var is_shopping: bool = screen == "购物清单"
 		if hero.visible != is_home:
 			_fail("Hero visibility is wrong for: " + screen)
 			return
-		if module_page.visible != (not is_home and not is_assistant):
+		if module_page.visible != (not is_home and not is_assistant and not is_planner and not is_shopping):
 			_fail("Module page visibility is wrong for: " + screen)
 			return
 		if assistant_page.visible != is_assistant:
 			_fail("Assistant page visibility is wrong for: " + screen)
 			return
-		if not is_home and not is_assistant and (screen_title.text != screen or module_title.text.is_empty()):
+		if planner_page.visible != is_planner or shopping_page.visible != is_shopping or detail_page.visible:
+			_fail("Workflow page visibility is wrong for: " + screen)
+			return
+		if not is_home and not is_assistant and not is_planner and not is_shopping and (screen_title.text != screen or module_title.text.is_empty()):
 			_fail("Module content was not configured for: " + screen)
 			return
 		if is_assistant and screen_title.text != "AI 菜谱助手":

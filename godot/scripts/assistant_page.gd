@@ -1,6 +1,9 @@
 class_name AssistantPage
 extends PanelContainer
 
+signal recipe_requested(recipe_id: int)
+signal recipe_add_requested(recipe_id: int)
+
 @onready var status_label: Label = %AssistantStatus
 @onready var transcript: RichTextLabel = %Transcript
 @onready var input: LineEdit = %AssistantInput
@@ -11,11 +14,14 @@ extends PanelContainer
 
 var agent: DeepSeekRecipeAgent
 var markdown_renderer: MarkdownRenderer = MarkdownRenderer.new()
+var recipe_repository: SqliteRepository = SqliteRepository.new()
+var _ica_url_regex: RegEx = RegEx.new()
 var _sending: bool = false
 var _transient_error: String = ""
 
 
 func _ready() -> void:
+	_ica_url_regex.compile("https?://www\\.ica\\.se/recept/[^\\s<>()\\[\\]]+")
 	agent = DeepSeekRecipeAgent.new()
 	add_child(agent)
 	_render_history()
@@ -85,7 +91,8 @@ func _render_history() -> void:
 			if role == "user":
 				transcript.append_text("[color=#d05d48][b]你[/b][/color]\n%s\n\n" % markdown_renderer.plain_text(raw_content))
 			else:
-				transcript.append_text("[color=#16503e][b]DeepSeek 菜谱助手[/b][/color]\n%s\n\n" % markdown_renderer.to_bbcode(raw_content))
+				transcript.append_text("[color=#16503e][b]DeepSeek 菜谱助手[/b][/color]\n%s\n" % markdown_renderer.to_bbcode(raw_content))
+				transcript.append_text(_recipe_actions(raw_content) + "\n")
 	if not _transient_error.is_empty():
 		transcript.append_text("[color=#b83f32][b]错误[/b]\n%s[/color]" % markdown_renderer.plain_text(_transient_error))
 	call_deferred("_scroll_to_bottom")
@@ -121,5 +128,46 @@ func _update_availability() -> void:
 
 func _open_meta(meta: Variant) -> void:
 	var url: String = str(meta)
+	if url.begins_with("grm-recipe://"):
+		var recipe_id: int = url.trim_prefix("grm-recipe://").to_int()
+		if recipe_id > 0:
+			recipe_requested.emit(recipe_id)
+		return
+	if url.begins_with("grm-plan://"):
+		var plan_recipe_id: int = url.trim_prefix("grm-plan://").to_int()
+		if plan_recipe_id > 0:
+			recipe_add_requested.emit(plan_recipe_id)
+		return
 	if url.begins_with("https://") or url.begins_with("http://"):
+		var local_recipe: Dictionary = recipe_repository.recipe_for_url(url)
+		if not local_recipe.is_empty():
+			recipe_requested.emit(int(local_recipe.get("id", 0)))
+			return
 		OS.shell_open(url)
+
+
+func _recipe_actions(raw_content: String) -> String:
+	var lines: PackedStringArray = []
+	var seen: Dictionary = {}
+	for url_match: RegExMatch in _ica_url_regex.search_all(raw_content):
+		var url: String = url_match.get_string().trim_suffix(".").trim_suffix("，").trim_suffix("。")
+		var recipe: Dictionary = recipe_repository.recipe_for_url(url)
+		var recipe_id: int = int(recipe.get("id", 0))
+		if recipe_id <= 0 or seen.has(recipe_id):
+			continue
+		seen[recipe_id] = true
+		var chinese: String = _clean_text(recipe.get("title_zh", null))
+		var title: String = chinese if not chinese.is_empty() else _clean_text(recipe.get("title_sv", null))
+		lines.append("[url=grm-recipe://%d][color=#176e55][u]查看 %s[/u][/color][/url]   [url=grm-plan://%d][color=#d05d48][u]＋ 加入周食谱[/u][/color][/url]" % [
+			recipe_id, markdown_renderer.plain_text(title), recipe_id,
+		])
+	if lines.is_empty():
+		return ""
+	return "\n[color=#6a7b71][b]可操作推荐[/b][/color]\n" + "\n".join(lines) + "\n"
+
+
+func _clean_text(value: Variant) -> String:
+	if value == null:
+		return ""
+	var text: String = str(value)
+	return "" if text == "<null>" or text == "Null" else text.strip_edges()

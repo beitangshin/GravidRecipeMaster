@@ -1,0 +1,64 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/add_to_plan_dialog.gd" id="1_script"]
+
+[node name="AddToPlanDialog" type="ConfirmationDialog"]
+title = "加入我的周食谱"
+size = Vector2i(520, 330)
+ok_button_text = "保存到这个餐次"
+cancel_button_text = "取消"
+script = ExtResource("1_script")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 506.0
+offset_bottom = 275.0
+theme_override_constants/separation = 10
+
+[node name="AddRecipeTitle" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.075, 0.196, 0.149, 1)
+theme_override_font_sizes/font_size = 18
+text = "加入菜谱"
+autowrap_mode = 2
+
+[node name="DayLabel" type="Label" parent="Layout"]
+layout_mode = 2
+text = "选择日期"
+
+[node name="AddDay" type="OptionButton" parent="Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="MealRow" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="AddMeal" type="OptionButton" parent="Layout/MealRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AddServings" type="SpinBox" parent="Layout/MealRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 40)
+layout_mode = 2
+min_value = 0.5
+max_value = 12.0
+step = 0.5
+value = 2.0
+suffix = " 份"
+
+[node name="AddMessage" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.416, 0.482, 0.447, 1)
+theme_override_font_sizes/font_size = 10
+text = "已有餐次将被替换"
+autowrap_mode = 2
+
+[connection signal="confirmed" from="." to="." method="_confirm_add"]

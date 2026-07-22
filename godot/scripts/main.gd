@@ -36,6 +36,11 @@ const PAGE_SIZE: int = 4
 
 @onready var module_page: PanelContainer = %ModulePage
 @onready var assistant_page: AssistantPage = $Shell/MainMargin/MainContent/AssistantPage
+@onready var detail_page: RecipeDetailPage = $Shell/MainMargin/MainContent/RecipeDetail
+@onready var planner_page: WeeklyPlannerPage = $Shell/MainMargin/MainContent/WeeklyPlanner
+@onready var shopping_page: ShoppingListPage = $Shell/MainMargin/MainContent/ShoppingList
+@onready var meal_slot_dialog: MealSlotDialog = $MealSlotDialog
+@onready var add_to_plan_dialog: AddToPlanDialog = $AddToPlanDialog
 @onready var module_eyebrow: Label = %ModuleEyebrow
 @onready var module_title: Label = %ModuleTitle
 @onready var module_description: Label = %ModuleDescription
@@ -70,10 +75,16 @@ const PAGE_SIZE: int = 4
 @onready var row_2_badge: Label = %Row2Badge
 @onready var row_3_badge: Label = %Row3Badge
 @onready var row_4_badge: Label = %Row4Badge
+@onready var row_1_add: Button = %Row1Add
+@onready var row_2_add: Button = %Row2Add
+@onready var row_3_add: Button = %Row3Add
+@onready var row_4_add: Button = %Row4Add
 
 var export_database: DatabaseService = DatabaseService.new()
 var repository: SqliteRepository = SqliteRepository.new()
+var planner_store: PlannerRepository
 var featured_url: String = ""
+var featured_recipe_id: int = 0
 var summary_data: Dictionary = {}
 var current_screen: String = "今日概览"
 var current_page: int = 0
@@ -85,6 +96,8 @@ var row_panels: Array[PanelContainer] = []
 var row_titles: Array[Label] = []
 var row_metas: Array[Label] = []
 var row_badges: Array[Label] = []
+var row_add_buttons: Array[Button] = []
+var detail_return_screen: String = "食谱浏览"
 var nav_active_style: StyleBox
 var nav_normal_style: StyleBox
 var nav_hover_style: StyleBox
@@ -99,6 +112,22 @@ func _ready() -> void:
 	row_titles = [row_1_title, row_2_title, row_3_title, row_4_title]
 	row_metas = [row_1_meta, row_2_meta, row_3_meta, row_4_meta]
 	row_badges = [row_1_badge, row_2_badge, row_3_badge, row_4_badge]
+	row_add_buttons = [row_1_add, row_2_add, row_3_add, row_4_add]
+	planner_store = PlannerRepository.new()
+	planner_page.configure(planner_store)
+	shopping_page.configure(planner_store)
+	meal_slot_dialog.configure(planner_store, repository)
+	add_to_plan_dialog.configure(planner_store, repository)
+	assistant_page.recipe_requested.connect(_show_recipe_detail)
+	assistant_page.recipe_add_requested.connect(_open_add_dialog)
+	detail_page.back_requested.connect(_back_from_detail)
+	detail_page.add_requested.connect(_open_add_dialog)
+	planner_page.slot_edit_requested.connect(_open_slot_editor)
+	planner_page.shopping_requested.connect(_generate_and_show_shopping)
+	shopping_page.planner_requested.connect(_show_planner_week)
+	meal_slot_dialog.meal_changed.connect(_planner_changed)
+	meal_slot_dialog.recipe_preview_requested.connect(_show_recipe_detail)
+	add_to_plan_dialog.recipe_added.connect(_recipe_added_to_plan)
 	nav_active_style = home_button.get_theme_stylebox("normal")
 	nav_normal_style = recipes_button.get_theme_stylebox("normal")
 	nav_hover_style = recipes_button.get_theme_stylebox("hover")
@@ -149,6 +178,7 @@ func _populate_dashboard(summary: Dictionary) -> void:
 
 
 func _apply_featured_recipe(recipe: Dictionary) -> void:
+	featured_recipe_id = int(recipe.get("id", 0))
 	featured_url = str(recipe.get("canonical_url", ""))
 	featured_title.text = str(recipe.get("title_sv", "今日推荐"))
 	featured_meta.text = "%d 分钟 · 蛋白 %.0f · 铁 %.0f · 纤维 %.0f · 综合 %.1f" % [
@@ -157,7 +187,7 @@ func _apply_featured_recipe(recipe: Dictionary) -> void:
 		float(recipe.get("overall_score", 0.0)),
 	]
 	hero_status.text = "✓ 自动初筛：可食用 · %s 置信度" % str(recipe.get("safety_confidence", "LOW"))
-	open_recipe.disabled = featured_url.is_empty()
+	open_recipe.disabled = featured_recipe_id <= 0 and featured_url.is_empty()
 
 
 func _show_screen(name: String) -> void:
@@ -165,11 +195,16 @@ func _show_screen(name: String) -> void:
 	_update_navigation_state(name)
 	var is_home: bool = name == "今日概览"
 	var is_assistant: bool = name == "AI 助手"
+	var is_planner: bool = name == "每周计划"
+	var is_shopping: bool = name == "购物清单"
 	hero.visible = is_home
 	stats.visible = is_home
 	lower.visible = is_home
 	assistant_page.visible = is_assistant
-	module_page.visible = not is_home and not is_assistant
+	detail_page.visible = false
+	planner_page.visible = is_planner
+	shopping_page.visible = is_shopping
+	module_page.visible = not is_home and not is_assistant and not is_planner and not is_shopping
 	if is_home:
 		screen_title.text = "今天也要好好吃饭"
 		var total: int = int(summary_data.get("total_recipes", 0))
@@ -179,6 +214,16 @@ func _show_screen(name: String) -> void:
 		screen_title.text = "AI 菜谱助手"
 		header_subtitle.text = "DeepSeek 多轮调用受控 SQLite 工具；对话和长期偏好仅在手动新建会话时清除"
 		assistant_page.call_deferred("focus_input")
+		return
+	if is_planner:
+		screen_title.text = "我的周食谱"
+		header_subtitle.text = "七天三餐都可点击搜索、替换或移除；搜索结果和 AI 推荐也能直接加入"
+		planner_page.refresh()
+		return
+	if is_shopping:
+		screen_title.text = "采购清单"
+		header_subtitle.text = "从当前周食谱的真实配料汇总，可勾选并随时一键重新生成"
+		shopping_page.show_week(planner_page.week_start)
 		return
 	screen_title.text = name
 	_configure_module(name)
@@ -344,7 +389,7 @@ func _apply_query_result(result: Dictionary) -> void:
 	elif current_total == 0:
 		module_footer.text = "数据库中没有匹配“%s”的条目。" % module_input.text
 	else:
-		var click_hint: String = " · 点击结果打开 ICA 原页面" if current_screen == "食谱浏览" else ""
+		var click_hint: String = " · 点击查看本地完整配料和做法" if current_screen == "食谱浏览" else ""
 		module_footer.text = "SQLite 实时查询 · %s · 第 %d/%d 页%s" % [
 			str(result.get("summary", "")), current_page + 1, current_page_count, click_hint,
 		]
@@ -353,6 +398,8 @@ func _apply_query_result(result: Dictionary) -> void:
 func _render_database_rows() -> void:
 	for panel: PanelContainer in row_panels:
 		panel.visible = false
+	for add_button: Button in row_add_buttons:
+		add_button.visible = false
 	for index: int in range(mini(current_rows.size(), row_panels.size())):
 		var row: Dictionary = current_rows[index]
 		var presentation: Dictionary = _row_presentation(row)
@@ -360,6 +407,7 @@ func _render_database_rows() -> void:
 		row_titles[index].text = str(presentation.get("title", ""))
 		row_metas[index].text = str(presentation.get("meta", ""))
 		row_badges[index].text = str(presentation.get("badge", ""))
+		row_add_buttons[index].visible = current_screen == "食谱浏览"
 
 
 func _row_presentation(row: Dictionary) -> Dictionary:
@@ -409,6 +457,8 @@ func _show_static_state(title: String, meta: String, badge: String) -> void:
 	current_page_count = 1
 	for panel: PanelContainer in row_panels:
 		panel.visible = false
+	for add_button: Button in row_add_buttons:
+		add_button.visible = false
 	row_panels[0].visible = true
 	row_titles[0].text = title
 	row_metas[0].text = meta
@@ -451,14 +501,76 @@ func _row_gui_input(event: InputEvent, row_index: int) -> void:
 		return
 	if row_index < 0 or row_index >= current_rows.size():
 		return
-	var url: String = str(current_rows[row_index].get("canonical_url", ""))
-	if not url.is_empty():
+	var row: Dictionary = current_rows[row_index]
+	if current_screen == "食谱浏览":
+		_show_recipe_detail(int(row.get("id", 0)))
+		return
+	var url: String = str(row.get("canonical_url", ""))
+	if url.begins_with("https://") or url.begins_with("http://"):
 		OS.shell_open(url)
 
 
+func _row_add(row_index: int) -> void:
+	if row_index < 0 or row_index >= current_rows.size():
+		return
+	_open_add_dialog(int(current_rows[row_index].get("id", 0)))
+
+
 func _open_featured_recipe() -> void:
-	if not featured_url.is_empty():
+	if featured_recipe_id > 0:
+		_show_recipe_detail(featured_recipe_id)
+	elif not featured_url.is_empty():
 		OS.shell_open(featured_url)
+
+
+func _show_recipe_detail(recipe_id: int) -> void:
+	if recipe_id <= 0:
+		return
+	detail_return_screen = current_screen
+	hero.visible = false
+	stats.visible = false
+	lower.visible = false
+	module_page.visible = false
+	assistant_page.visible = false
+	planner_page.visible = false
+	shopping_page.visible = false
+	detail_page.visible = true
+	screen_title.text = "本地菜谱详情"
+	header_subtitle.text = "配料、份量、完整做法和孕期调整均直接从本地 SQLite 读取"
+	detail_page.show_recipe(recipe_id)
+
+
+func _back_from_detail() -> void:
+	_show_screen(detail_return_screen)
+
+
+func _open_add_dialog(recipe_id: int) -> void:
+	if recipe_id > 0:
+		add_to_plan_dialog.open_recipe(recipe_id, planner_page.week_start)
+
+
+func _open_slot_editor(week_start: String, meal_date: String, meal_slot: String) -> void:
+	meal_slot_dialog.open_slot(week_start, meal_date, meal_slot)
+
+
+func _planner_changed() -> void:
+	planner_page.refresh()
+
+
+func _recipe_added_to_plan(week_start: String) -> void:
+	planner_page.show_week(week_start)
+	module_footer.text = "已保存到我的周食谱；同一日期和餐次会明确替换原菜谱。"
+
+
+func _generate_and_show_shopping(week_start: String) -> void:
+	planner_store.generate_shopping_list(week_start)
+	shopping_page.show_week(week_start)
+	_show_screen("购物清单")
+
+
+func _show_planner_week(week_start: String) -> void:
+	planner_page.show_week(week_start)
+	_show_screen("每周计划")
 
 
 func _apply_quick_filter(filter_name: String) -> void:

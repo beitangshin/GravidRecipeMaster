@@ -48,7 +48,7 @@ func _run() -> void:
 | 补铁评分 | **100分** |
 | 通便评分 | ⭐ 100分 |
 
-**来源**：https://www.ica.se/recept/example-123/
+**来源**：https://www.ica.se/recept/gul-habanerosoppa-med-vitlokskrutonger-3/
 
 > ⚠ 安全调整：所有肉类须彻底加热熟。"""},
 			}],
@@ -64,6 +64,9 @@ func _run() -> void:
 	var parsed_transcript: String = transcript.get_parsed_text()
 	if not parsed_transcript.contains("推荐：真实补铁牛肉菜谱") or not parsed_transcript.contains("补铁评分"):
 		_fail("Assistant response was not rendered in the transcript")
+		return
+	if not parsed_transcript.contains("可操作推荐") or not parsed_transcript.contains("加入周食谱"):
+		_fail("Assistant ICA recommendation did not expose local detail and planner actions")
 		return
 	for raw_marker: String in ["## ", "**", "|---|---|"]:
 		if parsed_transcript.contains(raw_marker):
