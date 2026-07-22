@@ -22,3 +22,5 @@ godot/.godot/
 godot/export/
 addons/godot-sqlite/bin/~*
 /android/
+data
+data.zip
