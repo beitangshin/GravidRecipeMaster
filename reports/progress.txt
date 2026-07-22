@@ -70,3 +70,18 @@ REAL SQLITE SEARCH — 2026-07-22
 NEXT STEP
 
 Implement a real recipe-detail screen, then weekly-plan and shopping-list workflows backed by their existing SQLite tables.
+
+DEEPSEEK RECIPE AGENT — 2026-07-22
+
+- Added an `AI 助手` screen backed by the configured DeepSeek chat-completions API.
+- Restricted the model to allowlisted recipe search, recipe detail, ingredient dictionary and preference-memory tools; arbitrary SQL, filesystem and credential access are not exposed.
+- Implemented up to eight multi-round tool-call cycles per user request.
+- Added persistent conversation state, JSONL activity log and stable preference memory under `user://assistant`.
+- Added a confirmed `新会话` action that clears conversation history, preferences and the local assistant log.
+- Added API-key redaction boundaries: credentials are read from environment/ignored `.env` only and never written to assistant state/logs.
+- Completed a live DeepSeek probe that invoked the real local recipe search tool successfully without printing credentials.
+- Added deterministic offline regression coverage for three completion rounds, four database/memory tool calls, secret-memory rejection, restart persistence and manual reset.
+
+NEXT STEP
+
+Add streaming response rendering and an editable preference-memory panel, then implement the standalone recipe-detail screen.

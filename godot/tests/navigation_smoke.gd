@@ -17,24 +17,32 @@ func _run() -> void:
 
 	var hero: Control = main.get_node("%Hero")
 	var module_page: Control = main.get_node("%ModulePage")
+	var assistant_page: Control = main.get_node("Shell/MainMargin/MainContent/AssistantPage")
 	var screen_title: Label = main.get_node("%ScreenTitle")
 	var module_title: Label = main.get_node("%ModuleTitle")
 	var screens: Array[String] = [
-		"今日概览", "食谱浏览", "每周计划", "购物清单", "食材词典", "审核队列"
+		"今日概览", "食谱浏览", "AI 助手", "每周计划", "购物清单", "食材词典", "审核队列"
 	]
 
 	for screen: String in screens:
 		main.call("_show_screen", screen)
 		await process_frame
 		var is_home: bool = screen == "今日概览"
+		var is_assistant: bool = screen == "AI 助手"
 		if hero.visible != is_home:
 			_fail("Hero visibility is wrong for: " + screen)
 			return
-		if module_page.visible == is_home:
+		if module_page.visible != (not is_home and not is_assistant):
 			_fail("Module page visibility is wrong for: " + screen)
 			return
-		if not is_home and (screen_title.text != screen or module_title.text.is_empty()):
+		if assistant_page.visible != is_assistant:
+			_fail("Assistant page visibility is wrong for: " + screen)
+			return
+		if not is_home and not is_assistant and (screen_title.text != screen or module_title.text.is_empty()):
 			_fail("Module content was not configured for: " + screen)
+			return
+		if is_assistant and screen_title.text != "AI 菜谱助手":
+			_fail("Assistant header was not configured")
 			return
 
 	main.call("_show_screen", "食谱浏览")
@@ -66,7 +74,15 @@ func _run() -> void:
 		_fail("Combined intelligent search was not reflected in the UI")
 		return
 
-	print("Navigation and intelligent SQLite UI search passed for 6 screens.")
+	main.call("_show_screen", "AI 助手")
+	await process_frame
+	var transcript: RichTextLabel = main.get_node("Shell/MainMargin/MainContent/AssistantPage/PagePadding/Content/Transcript")
+	var assistant_status: Label = main.get_node("Shell/MainMargin/MainContent/AssistantPage/PagePadding/Content/Top/Copy/AssistantStatus")
+	if transcript.get_parsed_text().is_empty() or assistant_status.text.is_empty():
+		_fail("AI assistant empty state or configuration status was not rendered")
+		return
+
+	print("Navigation, AI assistant and intelligent SQLite UI search passed for 7 screens.")
 	quit(0)
 
 

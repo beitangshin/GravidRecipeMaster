@@ -11,6 +11,7 @@
 - Build the recipe-detail screen on top of the real SQLite repository, including ingredients, steps, safety modifications and source links.
 - Implement deterministic weekly-plan generation and shopping-list persistence; those two UI modules intentionally report `NOT IMPLEMENTED` until real workflows exist.
 - Package and test non-Windows Godot-SQLite binaries before claiming macOS/Linux export support.
+- Add streaming token rendering and user-visible editing of individual long-term assistant preferences.
 
 ## Environment notes
 

@@ -195,6 +195,65 @@ func search_dictionary(query: String, requested_page: int, page_size: int) -> Di
 	}
 
 
+func recipe_details(recipe_id: int) -> Dictionary:
+	if not _available:
+		return _error_result()
+	if recipe_id <= 0:
+		return {"ok": false, "error": "recipe_id must be positive"}
+	var rows: Array = _query(
+		"""
+		SELECT r.id, source.source_code AS source, r.source_recipe_id,
+		       r.canonical_url, r.title_sv, r.title_en, r.title_zh,
+		       r.description, r.servings, r.prep_minutes, r.cook_minutes,
+		       r.total_minutes, r.difficulty, r.cuisine, r.meal_type,
+		       r.main_protein, r.pregnancy_status, r.pregnancy_reasons_json,
+		       r.required_modifications_json, r.safety_confidence,
+		       r.human_reviewed, r.storage_notes, r.freezing_notes,
+		       r.reheating_notes, scores.protein_score, scores.iron_score,
+		       scores.fiber_score, scores.constipation_score,
+		       scores.low_bloating_score, scores.omega3_score,
+		       scores.calcium_score, scores.ease_score, scores.budget_score,
+		       scores.meal_prep_score, scores.freezer_score,
+		       scores.overall_score, nutrition.protein_g, nutrition.fiber_g,
+		       nutrition.iron_mg, nutrition.calcium_mg, nutrition.omega3_g,
+		       nutrition.estimation_confidence
+		FROM recipes r
+		JOIN recipe_sources source ON source.id = r.source_id
+		LEFT JOIN recipe_scores scores ON scores.recipe_id = r.id
+		LEFT JOIN nutrition_estimates nutrition ON nutrition.recipe_id = r.id
+		WHERE r.id = ?
+		  AND r.pregnancy_status IN ('SAFE', 'SAFE_WITH_MODIFICATION')
+		LIMIT 1
+		""",
+		[recipe_id],
+	)
+	if rows.is_empty():
+		return {"ok": false, "error": "Recipe not found or not available for recommendation"}
+	var recipe: Dictionary = rows[0]
+	recipe["pregnancy_reasons"] = _parse_json_array(recipe.get("pregnancy_reasons_json", "[]"))
+	recipe["required_modifications"] = _parse_json_array(recipe.get("required_modifications_json", "[]"))
+	recipe.erase("pregnancy_reasons_json")
+	recipe.erase("required_modifications_json")
+	var ingredients: Array = _query(
+		"""
+		SELECT ri.position, ri.original_text, ri.quantity, ri.unit,
+		       ri.optional, ri.preparation_note, ri.substitute_note,
+		       i.chinese_simplified, i.english, i.swedish,
+		       i.supermarket_label_sv, i.pregnancy_notes
+		FROM recipe_ingredients ri
+		LEFT JOIN ingredients i ON i.id = ri.ingredient_id
+		WHERE ri.recipe_id = ?
+		ORDER BY ri.position
+		""",
+		[recipe_id],
+	)
+	var steps: Array = _query(
+		"SELECT position, instruction FROM recipe_steps WHERE recipe_id = ? ORDER BY position",
+		[recipe_id],
+	)
+	return {"ok": true, "recipe": recipe, "ingredients": ingredients, "steps": steps}
+
+
 func search_review_queue(query: String, requested_page: int, page_size: int) -> Dictionary:
 	if not _available:
 		return _error_result()
@@ -685,6 +744,11 @@ func _has_latin_character(text: String) -> bool:
 func _like_pattern(term: String) -> String:
 	var escaped: String = term.replace("!", "!!").replace("%", "!%").replace("_", "!_")
 	return "%" + escaped + "%"
+
+
+func _parse_json_array(value: Variant) -> Array:
+	var parsed: Variant = JSON.parse_string(str(value))
+	return parsed if parsed is Array else []
 
 
 func _error_result() -> Dictionary:

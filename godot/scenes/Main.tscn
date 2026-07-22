@@ -1,8 +1,9 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://godot/scripts/main.gd" id="1_main"]
 [ext_resource type="Theme" path="res://godot/themes/app_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://godot/assets/nordic_meal_hero.png" id="3_hero"]
+[ext_resource type="PackedScene" path="res://godot/scenes/AssistantPage.tscn" id="4_assistant"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_sidebar"]
 bg_color = Color(0.086, 0.192, 0.157, 1)
@@ -270,6 +271,18 @@ theme_override_styles/normal = SubResource("StyleBox_nav")
 theme_override_styles/hover = SubResource("StyleBox_nav_hover")
 theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
 text = "◇   食谱浏览"
+alignment = 0
+
+[node name="Assistant" type="Button" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_nav")
+theme_override_styles/hover = SubResource("StyleBox_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
+text = "✦   AI 助手"
 alignment = 0
 
 [node name="Planner" type="Button" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
@@ -683,6 +696,8 @@ visible = false
 layout_mode = 2
 size_flags_vertical = 3
 
+[node name="AssistantPage" parent="Shell/MainMargin/MainContent" instance=ExtResource("4_assistant")]
+
 [node name="ModuleContent" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage"]
 layout_mode = 2
 theme_override_constants/separation = 13
@@ -1017,6 +1032,7 @@ text = "数据来自本地导出；自动初筛结果仍需核对原始来源。
 
 [connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Home" to="." method="_show_screen" binds=["今日概览"]]
 [connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Recipes" to="." method="_show_screen" binds=["食谱浏览"]]
+[connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Assistant" to="." method="_show_screen" binds=["AI 助手"]]
 [connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Planner" to="." method="_show_screen" binds=["每周计划"]]
 [connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Shopping" to="." method="_show_screen" binds=["购物清单"]]
 [connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Dictionary" to="." method="_show_screen" binds=["食材词典"]]

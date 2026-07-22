@@ -1,7 +1,7 @@
 extends Control
 
 const SCREEN_NAMES: Array[String] = [
-	"今日概览", "食谱浏览", "每周计划", "购物清单", "食材词典", "审核队列"
+	"今日概览", "食谱浏览", "AI 助手", "每周计划", "购物清单", "食材词典", "审核队列"
 ]
 const PAGE_SIZE: int = 4
 
@@ -25,6 +25,7 @@ const PAGE_SIZE: int = 4
 
 @onready var home_button: Button = %Home
 @onready var recipes_button: Button = %Recipes
+@onready var assistant_button: Button = %Assistant
 @onready var planner_button: Button = %Planner
 @onready var shopping_button: Button = %Shopping
 @onready var dictionary_button: Button = %Dictionary
@@ -34,6 +35,7 @@ const PAGE_SIZE: int = 4
 @onready var lower: HBoxContainer = %Lower
 
 @onready var module_page: PanelContainer = %ModulePage
+@onready var assistant_page: AssistantPage = $Shell/MainMargin/MainContent/AssistantPage
 @onready var module_eyebrow: Label = %ModuleEyebrow
 @onready var module_title: Label = %ModuleTitle
 @onready var module_description: Label = %ModuleDescription
@@ -90,7 +92,7 @@ var nav_hover_style: StyleBox
 
 func _ready() -> void:
 	navigation_buttons = [
-		home_button, recipes_button, planner_button,
+		home_button, recipes_button, assistant_button, planner_button,
 		shopping_button, dictionary_button, review_button,
 	]
 	row_panels = [row_1, row_2, row_3, row_4]
@@ -162,14 +164,21 @@ func _show_screen(name: String) -> void:
 	current_screen = name
 	_update_navigation_state(name)
 	var is_home: bool = name == "今日概览"
+	var is_assistant: bool = name == "AI 助手"
 	hero.visible = is_home
 	stats.visible = is_home
 	lower.visible = is_home
-	module_page.visible = not is_home
+	assistant_page.visible = is_assistant
+	module_page.visible = not is_home and not is_assistant
 	if is_home:
 		screen_title.text = "今天也要好好吃饭"
 		var total: int = int(summary_data.get("total_recipes", 0))
 		header_subtitle.text = "本地知识库 · %s 道配方已完成孕期安全初筛" % _format_count(total)
+		return
+	if is_assistant:
+		screen_title.text = "AI 菜谱助手"
+		header_subtitle.text = "DeepSeek 多轮调用受控 SQLite 工具；对话和长期偏好仅在手动新建会话时清除"
+		assistant_page.call_deferred("focus_input")
 		return
 	screen_title.text = name
 	_configure_module(name)

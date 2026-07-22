@@ -41,6 +41,32 @@ pretending every condition matched.
 To run the Godot UI, import/open the repository-root `project.godot` in Godot 4.5+
 and press F6 or F5. The configured main scene is `godot/scenes/Main.tscn`.
 
+## DeepSeek recipe assistant
+
+The `AI 助手` screen uses DeepSeek's OpenAI-compatible
+[chat-completions tool calling](https://api-docs.deepseek.com/guides/tool_calls/).
+The model never receives arbitrary SQL or filesystem access. It can only
+call allowlisted functions that search pregnancy-screened recipes, read one recipe's
+details, search the ingredient dictionary, and save/remove a user preference.
+Multiple tool rounds are allowed, so the assistant can broaden a search, inspect
+ingredients and safety modifications, and then make a sourced recommendation.
+
+Configuration is read from process environment variables first, then from the
+ignored repository-root `.env` file:
+
+```dotenv
+OPEN_CLAUDE_AGENT_DEEPSEEK_API_KEY=replace-with-a-current-key
+OPEN_CLAUDE_AGENT_DEEPSEEK_BASE_URL=https://api.deepseek.com
+OPEN_CLAUDE_AGENT_DEEPSEEK_MODEL=deepseek-chat
+```
+
+Visible conversation history and extracted stable preferences are stored in
+`user://assistant/state.json`; a JSONL long-term log is stored beside it. The last
+60 visible messages plus all saved preferences are sent as context. The UI's
+`新会话` action asks for confirmation and then deletes the conversation, preferences,
+and assistant log. User messages and the minimum recipe snippets needed for tool
+answers are sent to DeepSeek; API keys are never written into the state or log.
+
 ## Safety boundary
 
 This project is a recipe curation aid, not medical advice. `REVIEW_REQUIRED` is never presented as safe. Official Livsmedelsverket guidance has priority over recipe wording and generic advice. Rules seeded by automation remain `MACHINE_SEEDED` until a human verifies the full official source and records that review.
@@ -52,6 +78,6 @@ This project is a recipe curation aid, not medical advice. `REVIEW_REQUIRED` is 
 - Phase 3 ICA data: 23,399 supplied curated records imported; an independently runnable crawler is not yet implemented.
 - Phase 4 safety/scoring: baseline rule engine and scoring formula implemented.
 - Phase 5 menu/shopping: schema only.
-- Phase 6 Godot: main scene, direct SQLite recipe/dictionary/review search, pagination and source-link opening work; recipe detail, planner and shopping workflows remain pending.
+- Phase 6 Godot: main scene, direct SQLite recipe/dictionary/review search, pagination, source-link opening and a persistent DeepSeek database-tool assistant work; standalone recipe detail, planner and shopping workflows remain pending.
 
 See [TODO.md](TODO.md), [RULES.md](RULES.md), and [reports/progress.txt](reports/progress.txt).
