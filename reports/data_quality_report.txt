@@ -1,15 +1,23 @@
 DATA QUALITY REPORT
 Generated from the local SQLite database.
 
-recipes_crawled: 0
-recipes_normalized: 27
-recipes_with_ingredients: 0
-recipes_safety_classified: 27
+recipes_crawled: 23399
+recipes_normalized: 23426
+recipes_with_ingredients: 23399
+recipes_safety_classified: 23426
 review_required: 27
 duplicates: 0
 broken_urls: 0
-nutrition_estimates: 0
+nutrition_estimates: 23399
+exact_protein_values: 14530
+recipe_ingredient_rows: 254755
+normalized_ingredient_links: 118713
 ingredient_dictionary: 113
 pregnancy_rules: 13
+fts_recipe_rows: 23399
+source_assessments: 23399
+ranked_lists: 20
+ranked_list_memberships: 92084
 
 Nutrition coverage is not claimed until ingredient quantities and a cited composition source exist.
+Imported 1-5 nutrient levels remain relative keyword estimates, not exact nutrient amounts.

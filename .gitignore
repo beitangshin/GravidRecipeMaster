@@ -7,6 +7,6 @@ data/*.sqlite-shm
 data/*.sqlite-wal
 cache/
 raw/
+reports/*.log
 godot/.godot/
 godot/export/
-

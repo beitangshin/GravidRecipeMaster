@@ -26,7 +26,22 @@ FAILURES / LIMITS
 - Direct automated access to main Livsmedelsverket pages returned HTTP 403.
 - Godot runtime not available locally.
 
+ICA IMPORT COMPLETED — 2026-07-22
+
+- Imported all 23,399 records from data/ICA_孕期菜谱全量策展.txt.
+- Verified 23,399 unique ICA IDs and 23,399 unique canonical URLs.
+- Imported 254,755 original ingredient rows; 118,713 linked to the current normalized dictionary.
+- Imported 23,399 score rows, 23,399 source assessments and 23,399 FTS rows.
+- Imported all 20 ranked lists and 92,084 memberships with rank positions.
+- Verified every ranked-list count against its declared count; mismatches: 0.
+- Imported safety distribution: SAFE 8,733; SAFE_WITH_MODIFICATION 14,156; AVOID 510.
+- All imported safety assessments remain LOW confidence and human_reviewed=false.
+- Total normalized recipes including household reconstruction records: 23,426.
+- Exact ICA-displayed protein values available: 14,530; other nutrient levels remain relative estimates.
+- SQLite integrity: ok; foreign-key errors: 0.
+- Python tests: 19 passed.
+
 NEXT STEP
 
-Manually verify rule sources, then reconstruct the three highest-information household recipes before implementing the ICA crawler foundation.
+Expand ingredient normalization coverage, then manually verify high-ranked safety records and reconstruct the three highest-information household recipes.
 

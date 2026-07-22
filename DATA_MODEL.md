@@ -10,11 +10,13 @@ The schema groups data into:
 - store matching: `supermarkets`, `products`, `product_ingredient_matches`;
 - planning: `household_preferences`, `menu_plans`, `menu_plan_items`, `shopping_lists`, `shopping_list_items`, `pantry_items`;
 - crawling: `crawl_jobs`, `crawl_pages`;
+- curated imports and rankings: `import_batches`, `source_recipe_assessments`, `ranked_lists`, `recipe_ranked_lists`;
 - operations: `schema_migrations`.
 
 `recipe_search_fts` is an FTS5 projection for Chinese, English and Swedish titles, descriptions, ingredient aliases and tags. A later normalization milestone will implement a deterministic refresh process after recipe ingredient/tag changes.
 
 JSON text columns preserve ordered reasons, modifications, multilingual aliases and source-specific metadata without weakening the relational keys around recipes and ingredients.
 
-All application queries use parameters. Dynamic pantry placeholders are generated only from a counted list; user values remain bound parameters.
+All application queries use parameters. Dynamic pantry placeholders are generated only from a counted list; user values remain bound parameters. Basic FTS/filter queries are exposed through the `search` CLI command.
 
+The imported ICA safety badge is deliberately split across two layers: `recipes.pregnancy_status` is the normalized status used for filtering, while `source_recipe_assessments` retains the original automatic `YES`, `YES_WITH_MODIFICATION`, or `NO`, its evidence scope and `LOW` confidence. These records are not marked human-reviewed.

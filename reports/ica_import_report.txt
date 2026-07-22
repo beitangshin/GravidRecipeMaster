@@ -1,0 +1,33 @@
+ICA CURATED TXT IMPORT REPORT
+Generated: 2026-07-22
+
+Input: data/ICA_孕期菜谱全量策展.txt
+SHA-256: 46c505eb02939770186032fe5704a2d7766d45afb6df2707cd901dd47b8392d1
+Source-generated timestamp: 2026-07-22T08:25:22.178Z
+Batch status: COMPLETED
+Warnings: 0
+
+Declared recipes: 23,399
+Parsed/imported recipes: 23,399
+Unique ICA IDs: 23,399
+Unique canonical URLs: 23,399
+Original ingredient rows: 254,755
+Normalized ingredient links: 118,713
+Recipe score rows: 23,399
+Source assessment rows: 23,399
+FTS recipe rows: 23,399
+Ranked lists: 20
+Ranked memberships with position: 92,084
+Ranked-list count mismatches: 0
+
+Imported automatic safety distribution:
+- SAFE (source YES): 8,733
+- SAFE_WITH_MODIFICATION (source YES_WITH_MODIFICATION): 14,156
+- AVOID (source NO): 510
+
+Safety provenance:
+The statuses above are imported automatic screening results. They are stored with LOW confidence, human_reviewed=false, the original source status, modification note, assessment version and evidence scope. The supplied dataset does not contain full cooking instructions.
+
+Database verification:
+- PRAGMA integrity_check: ok
+- PRAGMA foreign_key_check errors: 0

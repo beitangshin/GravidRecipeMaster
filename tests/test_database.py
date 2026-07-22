@@ -14,7 +14,11 @@ class MigrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             database_path = Path(directory) / "test.sqlite"
             self.assertEqual(
-                ["001_initial_schema.sql", "002_household_recipe_fields.sql"],
+                [
+                    "001_initial_schema.sql",
+                    "002_household_recipe_fields.sql",
+                    "003_ica_curated_import.sql",
+                ],
                 apply_migrations(database_path),
             )
             self.assertEqual([], apply_migrations(database_path))

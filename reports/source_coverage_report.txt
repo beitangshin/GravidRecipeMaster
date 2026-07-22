@@ -3,5 +3,5 @@ Coverage is partial unless a complete sitemap or traversal has been verified.
 
 COOP (Coop): 0 recipes; last crawl: never
 HOUSEHOLD (Household Recipe Library): 27 recipes; last crawl: never
-ICA (ICA): 0 recipes; last crawl: never
+ICA (ICA): 23399 recipes; last crawl: 2026-07-22T08:25:22.178Z
 WILLYS (Willys): 0 recipes; last crawl: never

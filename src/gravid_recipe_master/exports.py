@@ -13,8 +13,16 @@ RECIPE_EXPORT_FIELDS = [
     "title_zh", "description", "servings", "prep_minutes", "cook_minutes",
     "total_minutes", "difficulty", "cuisine", "meal_type", "main_protein",
     "pregnancy_status", "pregnancy_reasons", "required_modifications",
-    "official_rule_ids", "confidence", "human_reviewed", "overall_score",
+    "official_rule_ids", "confidence", "human_reviewed", "ingredients",
+    "protein_score", "iron_score", "fiber_score", "constipation_score",
+    "omega3_score", "calcium_score", "ease_score", "budget_score",
+    "meal_prep_score", "freezer_score", "household_preference_score",
+    "overall_score", "ranked_lists",
 ]
+
+
+def _write_utf8(path: Path, value: str) -> None:
+    path.write_text(value, encoding="utf-8", newline="\n")
 
 
 def _json_value(value: Any, fallback: Any) -> Any:
@@ -48,8 +56,9 @@ def export_ingredients(database_path: Path = DEFAULT_DATABASE) -> int:
             record.pop("substitution_options_json"), []
         )
         records.append(record)
-    (EXPORT_DIR / "ingredient_dictionary_zh_en_sv.json").write_text(
-        json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    _write_utf8(
+        EXPORT_DIR / "ingredient_dictionary_zh_en_sv.json",
+        json.dumps(records, ensure_ascii=False, indent=2) + "\n",
     )
     csv_fields = [
         "ingredient_id", "chinese_simplified", "chinese_traditional", "english",
@@ -61,7 +70,12 @@ def export_ingredients(database_path: Path = DEFAULT_DATABASE) -> int:
     with (EXPORT_DIR / "ingredient_dictionary_zh_en_sv.csv").open(
         "w", encoding="utf-8-sig", newline=""
     ) as handle:
-        writer = csv.DictWriter(handle, fieldnames=csv_fields, extrasaction="ignore")
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=csv_fields,
+            extrasaction="ignore",
+            lineterminator="\n",
+        )
         writer.writeheader()
         for record in records:
             flattened = dict(record)
@@ -97,8 +111,9 @@ def export_rules(database_path: Path = DEFAULT_DATABASE) -> int:
         "authority": "Livsmedelsverket",
         "rules": rules,
     }
-    (EXPORT_DIR / "pregnancy_rules.json").write_text(
-        json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    _write_utf8(
+        EXPORT_DIR / "pregnancy_rules.json",
+        json.dumps(document, ensure_ascii=False, indent=2) + "\n",
     )
     return len(rules)
 
@@ -114,13 +129,81 @@ def _recipe_records(database_path: Path) -> list[dict[str, Any]]:
                    r.main_protein, r.pregnancy_status,
                    r.pregnancy_reasons_json, r.required_modifications_json,
                    r.official_rule_ids_json, r.safety_confidence,
-                   r.human_reviewed, rs.overall_score
+                   r.human_reviewed, r.source_tags_json, r.household_notes,
+                   r.serving_scaling_json, r.reconstruction_status,
+                   rs.pregnancy_safety_score, rs.protein_score, rs.iron_score,
+                   rs.fiber_score, rs.constipation_score, rs.low_bloating_score,
+                   rs.omega3_score, rs.calcium_score, rs.ease_score,
+                   rs.budget_score, rs.meal_prep_score, rs.freezer_score,
+                   rs.household_preference_score, rs.overall_score,
+                   ne.energy_kcal, ne.protein_g, ne.carbohydrate_g, ne.fat_g,
+                   ne.fiber_g, ne.iron_mg, ne.calcium_mg, ne.vitamin_c_mg,
+                   ne.folate_ug, ne.iodine_ug, ne.omega3_g, ne.sodium_mg,
+                   ne.estimation_source, ne.estimation_confidence,
+                   sra.raw_status AS imported_safety_status,
+                   sra.assessment_version AS imported_assessment_version,
+                   sra.evidence_scope AS imported_evidence_scope,
+                   sra.details_json AS imported_assessment_details_json
             FROM recipes r
             JOIN recipe_sources s ON s.id = r.source_id
             LEFT JOIN recipe_scores rs ON rs.recipe_id = r.id
+            LEFT JOIN nutrition_estimates ne ON ne.recipe_id = r.id
+            LEFT JOIN source_recipe_assessments sra ON sra.recipe_id = r.id
+                AND sra.id = (
+                    SELECT MAX(sra2.id) FROM source_recipe_assessments sra2
+                    WHERE sra2.recipe_id = r.id
+                )
             ORDER BY r.id
             """
         ).fetchall()
+        ingredient_rows = connection.execute(
+            """
+            SELECT ri.recipe_id, i.ingredient_id, ri.original_text, ri.quantity,
+                   ri.unit, ri.optional, ri.preparation_note, ri.substitute_note
+            FROM recipe_ingredients ri
+            LEFT JOIN ingredients i ON i.id = ri.ingredient_id
+            ORDER BY ri.recipe_id, ri.position
+            """
+        ).fetchall()
+        step_rows = connection.execute(
+            """
+            SELECT recipe_id, instruction FROM recipe_steps
+            ORDER BY recipe_id, position
+            """
+        ).fetchall()
+        ranked_rows = connection.execute(
+            """
+            SELECT rrl.recipe_id, rl.list_code, rl.name, rrl.rank_position
+            FROM recipe_ranked_lists rrl
+            JOIN ranked_lists rl ON rl.id = rrl.ranked_list_id
+            ORDER BY rrl.recipe_id, rl.list_code
+            """
+        ).fetchall()
+    ingredients_by_recipe: dict[int, list[dict[str, Any]]] = {}
+    for ingredient in ingredient_rows:
+        ingredients_by_recipe.setdefault(ingredient["recipe_id"], []).append(
+            {
+                "ingredient_id": ingredient["ingredient_id"],
+                "original_text": ingredient["original_text"],
+                "quantity": ingredient["quantity"],
+                "unit": ingredient["unit"],
+                "optional": bool(ingredient["optional"]),
+                "preparation_note": ingredient["preparation_note"],
+                "substitute_note": ingredient["substitute_note"],
+            }
+        )
+    steps_by_recipe: dict[int, list[str]] = {}
+    for step in step_rows:
+        steps_by_recipe.setdefault(step["recipe_id"], []).append(step["instruction"])
+    ranked_by_recipe: dict[int, list[dict[str, Any]]] = {}
+    for ranked in ranked_rows:
+        ranked_by_recipe.setdefault(ranked["recipe_id"], []).append(
+            {
+                "list_code": ranked["list_code"],
+                "name": ranked["name"],
+                "rank": ranked["rank_position"],
+            }
+        )
     records = []
     for row in rows:
         record = dict(row)
@@ -135,6 +218,22 @@ def _recipe_records(database_path: Path) -> list[dict[str, Any]]:
         )
         record["confidence"] = record.pop("safety_confidence")
         record["human_reviewed"] = bool(record["human_reviewed"])
+        record["source_tags"] = _json_value(record.pop("source_tags_json"), [])
+        record["serving_scaling"] = _json_value(
+            record.pop("serving_scaling_json"), {}
+        )
+        imported_details = _json_value(
+            record.pop("imported_assessment_details_json"), {}
+        )
+        record["imported_assessment"] = {
+            "raw_status": record.pop("imported_safety_status"),
+            "version": record.pop("imported_assessment_version"),
+            "evidence_scope": record.pop("imported_evidence_scope"),
+            "details": imported_details,
+        }
+        record["ingredients"] = ingredients_by_recipe.get(row["id"], [])
+        record["instructions"] = steps_by_recipe.get(row["id"], [])
+        record["ranked_lists"] = ranked_by_recipe.get(row["id"], [])
         records.append(record)
     return records
 
@@ -142,13 +241,19 @@ def _recipe_records(database_path: Path) -> list[dict[str, Any]]:
 def export_recipes(database_path: Path = DEFAULT_DATABASE) -> int:
     ensure_runtime_directories()
     records = _recipe_records(database_path)
-    (EXPORT_DIR / "recipes.json").write_text(
-        json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    _write_utf8(
+        EXPORT_DIR / "recipes.json",
+        json.dumps(records, ensure_ascii=False, indent=2) + "\n",
     )
     with (EXPORT_DIR / "recipes.csv").open(
         "w", encoding="utf-8-sig", newline=""
     ) as handle:
-        writer = csv.DictWriter(handle, fieldnames=RECIPE_EXPORT_FIELDS)
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=RECIPE_EXPORT_FIELDS,
+            extrasaction="ignore",
+            lineterminator="\n",
+        )
         writer.writeheader()
         for record in records:
             flattened = dict(record)
@@ -156,6 +261,13 @@ def export_recipes(database_path: Path = DEFAULT_DATABASE) -> int:
                 "pregnancy_reasons", "required_modifications", "official_rule_ids"
             ):
                 flattened[field] = " | ".join(flattened[field])
+            flattened["ingredients"] = " | ".join(
+                ingredient["original_text"] for ingredient in flattened["ingredients"]
+            )
+            flattened["ranked_lists"] = " | ".join(
+                f"{item['list_code']} {item['name']} (#{item['rank']})"
+                for item in flattened["ranked_lists"]
+            )
             writer.writerow(flattened)
     markdown = ["# Recipe Export", "", f"Recipes: {len(records)}", ""]
     text_lines = [f"Recipe export ({len(records)} recipes)", ""]
@@ -179,11 +291,11 @@ def export_recipes(database_path: Path = DEFAULT_DATABASE) -> int:
                 "",
             ]
         )
-    (EXPORT_DIR / "recipes.md").write_text(
-        "\n".join(markdown) + "\n", encoding="utf-8"
+    _write_utf8(
+        EXPORT_DIR / "recipes.md", "\n".join(markdown) + "\n"
     )
-    (EXPORT_DIR / "recipes.txt").write_text(
-        "\n".join(text_lines) + "\n", encoding="utf-8"
+    _write_utf8(
+        EXPORT_DIR / "recipes.txt", "\n".join(text_lines) + "\n"
     )
     return len(records)
 
@@ -197,12 +309,14 @@ def export_empty_latest_files() -> None:
                 ensure_ascii=False,
                 indent=2,
             ) + "\n",
-            encoding="utf-8",
+            encoding="utf-8", newline="\n",
         )
     shopping_path = EXPORT_DIR / "shopping_list_latest.txt"
     if not shopping_path.exists():
         shopping_path.write_text(
-            "Shopping list has not been generated yet.\n", encoding="utf-8"
+            "Shopping list has not been generated yet.\n",
+            encoding="utf-8",
+            newline="\n",
         )
 
 
@@ -226,8 +340,15 @@ def database_counts(database_path: Path = DEFAULT_DATABASE) -> dict[str, int]:
         "duplicates": "SELECT COUNT(*) FROM review_queue WHERE review_type = 'DUPLICATE' AND status != 'RESOLVED'",
         "broken_urls": "SELECT COUNT(*) FROM crawl_pages WHERE http_status >= 400",
         "nutrition_estimates": "SELECT COUNT(*) FROM nutrition_estimates",
+        "exact_protein_values": "SELECT COUNT(*) FROM nutrition_estimates WHERE protein_g IS NOT NULL",
+        "recipe_ingredient_rows": "SELECT COUNT(*) FROM recipe_ingredients",
+        "normalized_ingredient_links": "SELECT COUNT(*) FROM recipe_ingredients WHERE ingredient_id IS NOT NULL",
         "ingredient_dictionary": "SELECT COUNT(*) FROM ingredients",
         "pregnancy_rules": "SELECT COUNT(*) FROM pregnancy_rules WHERE active = 1",
+        "fts_recipe_rows": "SELECT COUNT(*) FROM recipe_search_fts",
+        "source_assessments": "SELECT COUNT(*) FROM source_recipe_assessments",
+        "ranked_lists": "SELECT COUNT(*) FROM ranked_lists",
+        "ranked_list_memberships": "SELECT COUNT(*) FROM recipe_ranked_lists",
     }
     with connect(database_path) as connection:
         return {
@@ -246,9 +367,10 @@ def write_quality_reports(database_path: Path = DEFAULT_DATABASE) -> dict[str, i
         *(f"{key}: {value}" for key, value in counts.items()),
         "",
         "Nutrition coverage is not claimed until ingredient quantities and a cited composition source exist.",
+        "Imported 1-5 nutrient levels remain relative keyword estimates, not exact nutrient amounts.",
     ]
-    (REPORT_DIR / "data_quality_report.txt").write_text(
-        "\n".join(quality_lines) + "\n", encoding="utf-8"
+    _write_utf8(
+        REPORT_DIR / "data_quality_report.txt", "\n".join(quality_lines) + "\n"
     )
     with connect(database_path) as connection:
         source_rows = connection.execute(
@@ -270,13 +392,14 @@ def write_quality_reports(database_path: Path = DEFAULT_DATABASE) -> dict[str, i
             for row in source_rows
         ),
     ]
-    (REPORT_DIR / "source_coverage_report.txt").write_text(
-        "\n".join(coverage_lines) + "\n", encoding="utf-8"
+    _write_utf8(
+        REPORT_DIR / "source_coverage_report.txt", "\n".join(coverage_lines) + "\n"
     )
     crawl_report = REPORT_DIR / "crawl_report.txt"
     if not crawl_report.exists():
         crawl_report.write_text(
-            "CRAWL REPORT\n\nNo crawl has been started.\n", encoding="utf-8"
+            "CRAWL REPORT\n\nNo crawl has been started.\n",
+            encoding="utf-8",
+            newline="\n",
         )
     return counts
-
