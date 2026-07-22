@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+data/*.sqlite-shm
+data/*.sqlite-wal
+cache/
+raw/
+godot/.godot/
+godot/export/
+

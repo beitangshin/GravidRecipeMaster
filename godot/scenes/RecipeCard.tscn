@@ -1,0 +1,5 @@
+[gd_scene format=3]
+[node name="RecipeCard" type="PanelContainer"]
+[node name="SafetyAndTitle" type="Label" parent="."]
+text = "[REVIEW_REQUIRED] Recipe title"
+

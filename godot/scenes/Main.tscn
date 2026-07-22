@@ -1,0 +1,97 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.055, 0.067, 0.078, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rows" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Margin/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.9, 0.82, 1)
+theme_override_font_sizes/font_size = 28
+text = "孕期食谱管家 · Gravid Recipe Master"
+
+[node name="Navigation" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Home" type="Button" parent="Margin/Rows/Navigation"]
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+text = "首页"
+
+[node name="Recipes" type="Button" parent="Margin/Rows/Navigation"]
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+text = "食谱"
+
+[node name="Planner" type="Button" parent="Margin/Rows/Navigation"]
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+text = "周计划"
+
+[node name="Shopping" type="Button" parent="Margin/Rows/Navigation"]
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+text = "购物清单"
+
+[node name="Panel" type="PanelContainer" parent="Margin/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Content" type="VBoxContainer" parent="Margin/Rows/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ScreenTitle" type="Label" parent="Margin/Rows/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Home Dashboard"
+
+[node name="StatusText" type="Label" parent="Margin/Rows/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "正在载入已准备的数据……"
+
+[node name="SafetyNote" type="Label" parent="Margin/Rows/Panel/Content"]
+layout_mode = 2
+text = "⚠ 安全状态始终同时使用图标和文字，不只依赖颜色。"
+autowrap_mode = 2
+
+[connection signal="pressed" from="Margin/Rows/Navigation/Home" to="." method="_show_screen" binds=["Home Dashboard"]]
+[connection signal="pressed" from="Margin/Rows/Navigation/Recipes" to="." method="_show_screen" binds=["Recipe Browser"]]
+[connection signal="pressed" from="Margin/Rows/Navigation/Planner" to="." method="_show_screen" binds=["Weekly Planner"]]
+[connection signal="pressed" from="Margin/Rows/Navigation/Shopping" to="." method="_show_screen" binds=["Shopping List"]]
+

@@ -1,0 +1,15 @@
+DATA QUALITY REPORT
+Generated from the local SQLite database.
+
+recipes_crawled: 0
+recipes_normalized: 27
+recipes_with_ingredients: 0
+recipes_safety_classified: 27
+review_required: 27
+duplicates: 0
+broken_urls: 0
+nutrition_estimates: 0
+ingredient_dictionary: 113
+pregnancy_rules: 13
+
+Nutrition coverage is not claimed until ingredient quantities and a cited composition source exist.

@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "ruleset_version": "2026-07-22.1",
+  "authority": "Livsmedelsverket",
+  "rules": [
+    {
+      "rule_id": "LIVER-001",
+      "version": 1,
+      "name": "Liver and liver dishes",
+      "outcome": "AVOID",
+      "modification": "Replace liver with another iron-rich protein. Liver pâté is a separately handled exception because it contains less liver.",
+      "severity": 100,
+      "official_source_url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/hur-far-jag-tillrackligt-med-naring",
+      "official_source_summary": "Liver can supply too much vitamin A during pregnancy and should not be eaten; liver pâté is allowed because it contains only a small amount of liver.",
+      "valid_from": "2025-05-23",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": "2025-05-23",
+      "verification_notes": "The exception is not a general permission for liver dishes.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "all": [
+          {
+            "field": "contains_liver",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "liver_product_type",
+            "op": "ne",
+            "value": "liver_pate"
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "DATA-COMPLETE-001",
+      "version": 1,
+      "name": "Incomplete safety evidence requires review",
+      "outcome": "REVIEW_REQUIRED",
+      "modification": "Complete ingredient, origin, storage and preparation checks before recommending the recipe.",
+      "severity": 90,
+      "official_source_url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/mat-att-undvika/",
+      "official_source_summary": "Pregnancy advice depends on the food, its handling, origin, freshness and preparation; missing evidence cannot establish safety.",
+      "valid_from": "2026-07-22",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": null,
+      "verification_notes": "Project fail-safe rule. The primary page returned HTTP 403 to automated retrieval on the access date; linked official subpages and indexed extracts were checked.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "field": "safety_evidence_complete",
+        "op": "eq",
+        "value": false
+      }
+    },
+    {
+      "rule_id": "FISH-CONTAMINANT-001",
+      "version": 1,
+      "name": "Fish species with contaminant frequency limits",
+      "outcome": "SAFE_WITH_MODIFICATION",
+      "modification": "Count this serving toward the official limit of two to three times per year for pregnant people and people who may become pregnant; prefer a lower-contaminant fish for routine menus.",
+      "severity": 90,
+      "official_source_url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/fisk-som-kan-innehalla-miljogifter/fisk-som-kan-innehalla-miljogifter-lattlast/",
+      "official_source_summary": "Certain wild salmon and other fatty fish from specified Swedish waters may contain dioxins and PCB and are limited to two or three servings per year for pregnancy-related groups.",
+      "valid_from": "2025-01-01",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": null,
+      "verification_notes": "Species, catch area and product label must be captured; farmed store-bought salmon is usually outside this group.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "field": "fish_contaminant_group",
+        "op": "eq",
+        "value": "LIMIT_2_3_PER_YEAR"
+      }
+    },
+    {
+      "rule_id": "ALCOHOL-COOKING-001",
+      "version": 1,
+      "name": "Alcohol used in cooking",
+      "outcome": "SAFE_WITH_MODIFICATION",
+      "modification": "Prefer an alcohol-free substitute. If beer or wine is used, verify at least 30 minutes of cooking or reduction to less than half; recipes with spirits, brief cooking or unheated alcohol require review.",
+      "severity": 85,
+      "official_source_url": "https://www.livsmedelsverket.se/globalassets/publikationsdatabas/rapporter/2021/l-2021-nr-10-alkoholkonsumtion-under-graviditet-riskhantering.pdf",
+      "official_source_summary": "The safest option is not to add alcohol. Official guidance says risk is likely very small for dishes cooked with beer or wine for at least 30 minutes or reduced below half, while spirits and briefly cooked or unheated dishes need greater caution.",
+      "valid_from": "2021-05-27",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": "2021-05-27",
+      "verification_notes": "The application should still default to an alcohol-free substitute for this household.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "all": [
+          {
+            "field": "contains_alcohol",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "alcohol_control_verified",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "DAIRY-PASTEURIZATION-001",
+      "version": 1,
+      "name": "Unknown dairy pasteurization",
+      "outcome": "REVIEW_REQUIRED",
+      "modification": "Verify the label and cheese type. Use a pasteurized alternative or heat the cheese throughout according to current official guidance.",
+      "severity": 85,
+      "official_source_url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/ata-julbord-gravid/",
+      "official_source_summary": "Cheese safety depends on cheese type, milk treatment and heating; hard cheese and heated cheese are treated differently from mould- and smear-ripened cheese.",
+      "valid_from": "2024-11-07",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": "2024-11-07",
+      "verification_notes": "Product-specific checks are required; pasteurization alone does not make every soft cheese suitable when served cold.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "field": "contains_unpasteurized_risk",
+        "op": "eq",
+        "value": true
+      }
+    },
+    {
+      "rule_id": "MOULD-RIND-CHEESE-001",
+      "version": 1,
+      "name": "Mould and smear-ripened cheese must be heated",
+      "outcome": "SAFE_WITH_MODIFICATION",
+      "modification": "Do not serve the cheese cold; heat it throughout in the dish, or substitute a suitable hard or spreadable processed cheese.",
+      "severity": 85,
+      "official_source_url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/ata-julbord-gravid/",
+      "official_source_summary": "Mould- and smear-ripened cheeses may contain listeria even when made from pasteurized milk; cheese heated throughout is considered safe.",
+      "valid_from": "2024-11-07",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": "2024-11-07",
+      "verification_notes": "Heating wording should be kept aligned with the live pregnancy guidance.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "all": [
+          {
+            "field": "contains_mould_or_rind_cheese",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "cheese_heated_through",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "MEAT-COOK-001",
+      "version": 1,
+      "name": "Meat requiring full cooking",
+      "outcome": "SAFE_WITH_MODIFICATION",
+      "modification": "Cook thoroughly; this applies especially to minced meat, poultry, lamb, pork and game, and prevent cross-contamination from raw meat.",
+      "severity": 80,
+      "official_source_url": "https://www.livsmedelsverket.se/globalassets/publikationsdatabas/rapporter/2019/l-2019-nr-14---livsmedelsburen-toxoplasmos.pdf",
+      "official_source_summary": "Official Swedish guidance calls for thorough cooking of minced meat, poultry, lamb, pork and game and careful hand hygiene.",
+      "valid_from": "2026-07-22",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": null,
+      "verification_notes": "Summary checked through the official report index; temperature details must be verified per food before being added.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "all": [
+          {
+            "field": "requires_full_cooking",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "cooking_verified",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "RAW-FISH-001",
+      "version": 1,
+      "name": "Raw fish freshness, species and parasite controls",
+      "outcome": "REVIEW_REQUIRED",
+      "modification": "Verify that sushi is newly made or newly packed, check the fish species and packaging date, and verify parasite freezing controls for wild-caught fish; otherwise use a fully cooked topping.",
+      "severity": 80,
+      "official_source_url": "https://fragor.livsmedelsverket.se/org/livsmedelsverket/d/kan-gravida-ata-sushi-6sr8/",
+      "official_source_summary": "Livsmedelsverket says sushi and sashimi can be eaten during pregnancy when freshness, fish-species advice and applicable parasite controls are observed.",
+      "valid_from": "2025-08-22",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": "2025-08-22",
+      "verification_notes": "Do not convert this into a blanket ban on raw fish.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "all": [
+          {
+            "field": "raw_animal_food_type",
+            "op": "eq",
+            "value": "fish"
+          },
+          {
+            "field": "raw_food_controls_verified",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "SMOKED-CURED-FISH-001",
+      "version": 1,
+      "name": "Cold-smoked and cured fish freshness window",
+      "outcome": "SAFE_WITH_MODIFICATION",
+      "modification": "Use purchased smoked or cured fish within one week of the packaging date; for homemade cured fish use fish packed only a few days earlier or thawed frozen fish, then eat within one week or freeze.",
+      "severity": 80,
+      "official_source_url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/ata-julbord-gravid/",
+      "official_source_summary": "Cold-smoked and cured fish are not blanket-forbidden; Livsmedelsverket gives packaging-date, freshness and freezing conditions to reduce listeria risk.",
+      "valid_from": "2024-11-07",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": "2024-11-07",
+      "verification_notes": "Cold mixed dishes may need a stricter review when ingredient age is not known.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "any": [
+          {
+            "field": "contains_cold_smoked_fish",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "contains_cured_fish",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "EGG-ORIGIN-001",
+      "version": 1,
+      "name": "Raw egg origin outside Nordic control area",
+      "outcome": "SAFE_WITH_MODIFICATION",
+      "modification": "Use eggs from Sweden, Norway, Finland or Denmark, use pasteurized egg, or heat until the yolk is firm and creamy rather than runny.",
+      "severity": 75,
+      "official_source_url": "https://www.livsmedelsverket.se/livsmedel-och-innehall/bakterier-virus-parasiter-och-mogelsvampar1/bakterier/salmonella/",
+      "official_source_summary": "Raw eggs from countries other than Sweden, Norway, Finland and Denmark should not be eaten because of salmonella risk; sufficient heating kills salmonella.",
+      "valid_from": "2025-09-15",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": "2025-09-15",
+      "verification_notes": "Unknown origin intentionally matches this rule and requires a safer substitution or cooking step.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "all": [
+          {
+            "field": "raw_animal_food_type",
+            "op": "eq",
+            "value": "egg"
+          },
+          {
+            "field": "egg_origin",
+            "op": "not_in",
+            "value": [
+              "Sweden",
+              "Norway",
+              "Finland",
+              "Denmark"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "RAW-SHELLFISH-001",
+      "version": 1,
+      "name": "Raw shellfish needs preparation review",
+      "outcome": "REVIEW_REQUIRED",
+      "modification": "Verify species-specific and hygiene guidance or cook the shellfish thoroughly before serving.",
+      "severity": 75,
+      "official_source_url": "https://fragor.livsmedelsverket.se/org/livsmedelsverket/d/ata-skaldjur-som-gravid/",
+      "official_source_summary": "Raw oysters and mussels can carry norovirus or food-poisoning bacteria; shellfish advice is species and handling dependent.",
+      "valid_from": "2025-01-01",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": null,
+      "verification_notes": "Exact page review date was not exposed in the indexed result.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "all": [
+          {
+            "field": "raw_animal_food_type",
+            "op": "eq",
+            "value": "shellfish"
+          },
+          {
+            "field": "raw_food_controls_verified",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "rule_id": "SPROUTS-001",
+      "version": 1,
+      "name": "Sprout preparation check",
+      "outcome": "SAFE_WITH_MODIFICATION",
+      "modification": "Cook sprouts thoroughly and prevent cross-contamination; if the exact sprout and preparation are unclear, send the recipe for review.",
+      "severity": 70,
+      "official_source_url": "https://www.livsmedelsverket.se/livsmedel-och-innehall/bakterier-virus-parasiter-och-mogelsvampar1/bakterier/salmonella/",
+      "official_source_summary": "Livsmedelsverket identifies sprouts among imported plant foods in which salmonella has been found and notes that thorough heating kills salmonella.",
+      "valid_from": "2025-09-15",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": "2025-09-15",
+      "verification_notes": "This conservative modification remains pending manual review of the pregnancy quick guide for individual sprout types.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "field": "contains_sprouts",
+        "op": "eq",
+        "value": true
+      }
+    },
+    {
+      "rule_id": "LEFTOVERS-001",
+      "version": 1,
+      "name": "Leftover cooling and cold storage",
+      "outcome": "SAFE_WITH_MODIFICATION",
+      "modification": "Cool leftovers promptly, refrigerate in a closed container at about 4 °C or freeze, and reheat with good hygiene before serving.",
+      "severity": 65,
+      "official_source_url": "https://www.livsmedelsverket.se/livsmedel-och-innehall/tillagning-forvaring-hallbarhet/forvaring-av-kyld-mat/",
+      "official_source_summary": "Livsmedelsverket advises rapid cooling, cold storage around 4 °C and prompt refrigeration or freezing of food not eaten immediately.",
+      "valid_from": "2025-09-22",
+      "last_verified": "2026-07-22",
+      "source_last_reviewed": "2025-09-22",
+      "verification_notes": "Recipe-specific storage duration must not be guessed; use sensory and product-specific guidance where applicable.",
+      "verification_status": "MACHINE_SEEDED",
+      "active": true,
+      "condition": {
+        "all": [
+          {
+            "field": "planned_leftovers",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "leftover_controls_verified",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      }
+    }
+  ]
+}

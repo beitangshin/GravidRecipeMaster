@@ -1,0 +1,32 @@
+WORK COMPLETED — 2026-07-22
+
+- Read and adopted Swedish_Pregnancy_Recipe_Curator_SKILL_v2_Godot.txt.
+- Created rerunnable Python project and checksum-protected SQLite migrations.
+- Created all required core tables, indexes, foreign keys and FTS5 table.
+- Seeded 13 versioned Livsmedelsverket-linked safety rules.
+- Seeded 113 Chinese-English-Swedish ingredients.
+- Added 27 household recipe shells as REVIEW_REQUIRED / NEEDS_RECONSTRUCTION.
+- Generated SQLite database, JSON/CSV/Markdown/TXT exports, and quality/source/crawl reports.
+- Added Godot 4 UI and data-access skeleton.
+- Passed 14 Python unit tests; SQLite integrity is ok and foreign-key errors are 0.
+
+COUNTS
+
+- normalized recipes: 27
+- safety-classified recipes: 27
+- REVIEW_REQUIRED: 27
+- ingredients: 113
+- active pregnancy rules: 13
+- crawled recipes: 0
+- nutrition estimates: 0
+
+FAILURES / LIMITS
+
+- Initial Windows test run exposed an unclosed SQLite file handle; the connection context was fixed and all tests then passed.
+- Direct automated access to main Livsmedelsverket pages returned HTTP 403.
+- Godot runtime not available locally.
+
+NEXT STEP
+
+Manually verify rule sources, then reconstruct the three highest-information household recipes before implementing the ICA crawler foundation.
+

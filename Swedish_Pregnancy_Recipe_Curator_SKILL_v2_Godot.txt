@@ -1,0 +1,909 @@
+SKILL: Swedish Pregnancy Recipe Curator + Godot Meal Planner
+Version: 2.0
+
+============================================================
+1. PURPOSE
+============================================================
+
+Build a continuously maintained, searchable Swedish pregnancy-safe recipe system centered on ICA recipes, with later support for Coop, Willys, Hemkop, City Gross and Mathem.
+
+The system must:
+- Collect and normalize public recipes.
+- Apply pregnancy-safety rules based primarily on Livsmedelsverket.
+- Rank recipes for protein, iron, fiber, constipation friendliness, ease, cost and meal-prep suitability.
+- Standardize previously discussed and household-tested recipes.
+- Maintain a Chinese-English-Swedish ingredient dictionary.
+- Generate balanced weekly menus without excessive repetition.
+- Generate shopping lists mapped to ICA product-search terms and, when available, specific ICA products.
+- Store data in SQLite and export JSON, CSV, Markdown and TXT.
+- Expose the data through a Godot desktop/mobile user interface.
+
+This is a long-running agent task. Work incrementally, save checkpoints, log errors and make every stage resumable.
+
+============================================================
+2. AUTHORITATIVE FOOD-SAFETY SOURCES
+============================================================
+
+Primary sources:
+1. https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/mat-att-undvika/
+2. https://www.livsmedelsverket.se/4aac69/globalassets/publikationsdatabas/andra-sprak/rad-om-mat-till-dig-som-ar-gravid/advice-about-food-for-you-who-are-pregnant.pdf
+
+Secondary source:
+- Other official Livsmedelsverket pregnancy and food-safety pages.
+
+Priority rule:
+- Livsmedelsverket overrides ICA recipe wording and all generic nutrition advice.
+- Save source URL, access date, extracted rule text and rule version.
+- Do not silently invent medical or food-safety rules.
+- When official guidance is ambiguous, classify conservatively as REVIEW_REQUIRED rather than NO.
+
+============================================================
+3. HOUSEHOLD PROFILE
+============================================================
+
+Household:
+- Two adults.
+- One pregnant woman.
+- Lives in Solna, Sweden.
+- Shopping is mainly from ICA, but Coop and Willys are also acceptable.
+- Husband usually cooks.
+
+Important preferences:
+- High protein.
+- High iron.
+- Constipation friendly.
+- Avoid excessive bloating.
+- Lactose intolerance: use lactose-free dairy substitutes by default.
+- Prefers warm, fully cooked meals over raw or cold meals.
+- Practical, uncomplicated recipes.
+- Freezer-friendly and meal-prep-friendly dishes are valuable.
+- Preferred cuisines: Chinese, Japanese, Italian, Swedish home cooking.
+- Preferred proteins: beef, fish, shrimp, chicken, eggs and lactose-free dairy.
+
+============================================================
+4. REQUIRED DELIVERABLES
+============================================================
+
+Core data files:
+- data/pregnancy_recipe_database.sqlite
+- exports/recipes.json
+- exports/recipes.csv
+- exports/recipes.md
+- exports/recipes.txt
+- exports/ingredient_dictionary_zh_en_sv.csv
+- exports/ingredient_dictionary_zh_en_sv.json
+- exports/pregnancy_rules.json
+- exports/weekly_menu_latest.json
+- exports/shopping_list_latest.txt
+
+Documentation:
+- README.md
+- RULES.md
+- DATA_MODEL.md
+- CRAWLER.md
+- SCORING.md
+- GODOT_UI.md
+- CHANGELOG.md
+- reports/crawl_report.txt
+- reports/data_quality_report.txt
+- reports/source_coverage_report.txt
+
+Godot project:
+- godot/project.godot
+- godot/scenes/
+- godot/scripts/
+- godot/assets/
+- godot/tests/
+
+============================================================
+5. DATA COLLECTION
+============================================================
+
+Priority order:
+1. ICA public recipes.
+2. ICA store and product pages relevant to shopping-list matching.
+3. Coop recipes/products.
+4. Willys recipes/products.
+5. Household recipe library from prior discussions.
+
+Crawler requirements:
+- Respect robots.txt, website terms, rate limits and public-access boundaries.
+- Do not bypass login, CAPTCHA, anti-bot systems or paywalls.
+- Use stable public pages and public APIs only.
+- Cache fetched pages to avoid repeated requests.
+- Record HTTP status, canonical URL, crawl timestamp and content hash.
+- Detect duplicates using canonical URL, normalized title and ingredient similarity.
+- Resume from checkpoints after interruption.
+- Never claim complete coverage unless a verified site map or complete traversal proves it.
+
+For each source recipe, collect when available:
+- Source website.
+- Source recipe ID.
+- Canonical URL.
+- Title.
+- Description.
+- Yield/servings.
+- Cooking time.
+- Preparation time.
+- Difficulty.
+- Ingredients including quantities and units.
+- Instructions in ordered steps.
+- Categories and tags.
+- Nutrition information.
+- Image URL as metadata only; do not redistribute copyrighted images.
+- Publication/update date.
+- Crawl timestamp.
+
+============================================================
+6. STANDARD RECIPE MODEL
+============================================================
+
+Each normalized recipe must include:
+
+Identity:
+- id
+- source
+- source_id
+- canonical_url
+- title_sv
+- title_en
+- title_zh
+- household_aliases
+
+Recipe details:
+- description
+- servings
+- prep_minutes
+- cook_minutes
+- total_minutes
+- difficulty
+- cuisine
+- meal_type
+- instructions
+- source_tags
+
+Ingredients:
+- normalized ingredient ID
+- original text
+- quantity
+- unit
+- optional flag
+- preparation note
+- substitute note
+
+Classification:
+- main_protein
+- secondary_proteins
+- seafood_type
+- carbohydrate_type
+- vegetable_groups
+- contains_dairy
+- contains_lactose
+- contains_gluten
+- contains_egg
+- contains_nuts
+- contains_alcohol
+- contains_sprouts
+- contains_raw_animal_food
+- contains_cold_smoked_fish
+- contains_cured_fish
+- contains_unpasteurized_risk
+- contains_liver
+
+Safety:
+- pregnancy_status: SAFE / SAFE_WITH_MODIFICATION / AVOID / REVIEW_REQUIRED
+- pregnancy_reasons
+- required_modifications
+- official_rule_ids
+- confidence: HIGH / MEDIUM / LOW
+- human_reviewed
+- reviewed_at
+
+Nutrition estimates per serving:
+- energy_kcal
+- protein_g
+- carbohydrate_g
+- fat_g
+- fiber_g
+- iron_mg
+- calcium_mg
+- vitamin_c_mg
+- folate_ug
+- iodine_ug
+- omega3_g
+- sodium_mg
+- estimation_source
+- estimation_confidence
+
+Scores, each 0-100:
+- pregnancy_safety_score
+- protein_score
+- iron_score
+- fiber_score
+- constipation_score
+- low_bloating_score
+- omega3_score
+- calcium_score
+- ease_score
+- budget_score
+- meal_prep_score
+- freezer_score
+- household_preference_score
+- overall_score
+
+============================================================
+7. INGREDIENT DICTIONARY: CHINESE-ENGLISH-SWEDISH
+============================================================
+
+Create a normalized ingredient dictionary with at least:
+- ingredient_id
+- chinese_simplified
+- chinese_traditional if known
+- english
+- swedish
+- common Swedish supermarket label
+- ICA search term
+- Coop search term
+- Willys search term
+- category
+- aliases and spelling variants
+- common package size
+- storage type
+- allergen flags
+- pregnancy notes
+- lactose-free alternative
+- substitution options
+
+Initial required examples:
+- 牛肉 / beef / notkott
+- 牛肉末 / minced beef / notfars
+- 牛腩或高肩肉 / beef chuck / hogrev
+- 牛腱 / beef shank / lagg or gry tbitar depending on product naming
+- 鸡胸 / chicken breast / kycklingfile
+- 三文鱼 / salmon / lax
+- 鳕鱼 / cod / torsk
+- 红蝶鱼、欧洲鲽 / European plaice / rodspatta
+- 虾仁 / shrimp / rakor
+- 鸡蛋 / egg / agg
+- 韭菜 / Chinese chives / kinesisk graslok or vitlokgras depending on store label
+- 山药 / Chinese yam / kinesisk jams or nagaimo
+- 白萝卜 / daikon / rattika or daikon
+- 紫菜 / laver seaweed / nori or sjogras depending on product
+- 燕麦 / oats / havregryn
+- 扁豆 / lentils / linser
+- 红腰豆 / kidney beans / kidneybonor
+- 全麦意面 / whole-wheat pasta / fullkornspasta
+- 无乳糖牛奶 / lactose-free milk / laktosfri mjolk
+- 无乳糖奶油 / lactose-free cooking cream / laktosfri matlagningsgradde
+- 无乳糖酸奶油 / lactose-free creme fraiche / laktosfri creme fraiche
+
+Do not rely on literal translation alone. Swedish supermarket naming must reflect actual search terminology.
+
+============================================================
+8. PREGNANCY-SAFETY RULE ENGINE
+============================================================
+
+Implement rules as versioned data, not hard-coded scattered logic.
+
+Minimum rule object:
+- rule_id
+- name
+- condition
+- outcome
+- modification
+- severity
+- official_source_url
+- official_source_quote_or_summary
+- valid_from
+- last_verified
+
+Core rules include:
+- Meat and poultry must be handled and cooked safely according to current official guidance.
+- Raw fish and raw shellfish dishes require official-guidance review.
+- Cold-smoked or cured fish must be classified according to current Livsmedelsverket guidance, including storage and freshness conditions rather than blanket assumptions.
+- Sprouts require current official-guidance review and usually thorough cooking when needed.
+- Dairy must be checked for pasteurization where relevant.
+- Soft cheeses must be classified according to milk treatment, storage and heating guidance.
+- Eggs must follow Swedish official guidance; do not automatically impose non-Swedish rules.
+- Liver and liver products require rule-based quantity/frequency handling.
+- Fish species must be checked against current Swedish contaminant and consumption-frequency guidance.
+- Alcohol-containing recipes must state whether alcohol remains and offer an alcohol-free substitution.
+- Leftovers, cooling, refrigeration and reheating must follow official food-hygiene guidance.
+
+Never use unsupported blanket rules such as 'all cold-smoked salmon is forbidden' without checking the current official source.
+
+============================================================
+9. CONDITION-SPECIFIC RULES
+============================================================
+
+9.1 Constipation
+Boost recipes containing:
+- Whole grains.
+- Oats.
+- Beans and lentils.
+- Vegetables.
+- Fruit.
+- Adequate liquid content such as soups and stews.
+
+Penalize:
+- Very low-fiber meals.
+- Meals based only on refined carbohydrates and fatty dairy.
+- Excessively fried foods.
+
+The UI must explain that fiber should be increased gradually and accompanied by adequate fluids.
+
+9.2 Bloating and gas
+Create a separate low_bloating_score.
+Potential triggers to flag, not universally ban:
+- Large portions of beans/lentils.
+- Onion and garlic.
+- Cabbage-family vegetables.
+- Very fatty meals.
+- Carbonated drinks.
+- Large amounts of lactose-containing dairy.
+
+Suggested adaptations:
+- Smaller portions.
+- Gradual fiber increase.
+- Rinse canned beans thoroughly.
+- Use well-cooked vegetables.
+- Use lactose-free dairy.
+- Prefer several smaller meals where useful.
+
+Do not classify nutritious foods as unsafe merely because they may cause gas.
+
+9.3 Lactose intolerance
+Automatically map:
+- milk -> laktosfri mjolk
+- cream -> laktosfri matlagningsgradde
+- creme fraiche -> laktosfri creme fraiche
+- yogurt -> laktosfri yoghurt
+
+Hard cheeses may naturally contain little lactose, but still record product-specific information rather than assuming.
+
+9.4 Nausea or low appetite
+Create tags for:
+- mild flavor
+- small portion friendly
+- low odor
+- easy to digest
+- soup
+- cold-option only when pregnancy safe
+
+============================================================
+10. NUTRITION AND SCORING
+============================================================
+
+Use Swedish or other credible food-composition databases where legally accessible.
+
+Do not fabricate exact nutrition values. Mark estimates clearly.
+
+Iron score should consider:
+- Heme iron from beef and other meats.
+- Plant iron from legumes, whole grains and vegetables.
+- Vitamin C pairing.
+- Inhibiting meal patterns only where evidence and data support it.
+
+Constipation score should consider:
+- Fiber per serving.
+- Whole-grain proportion.
+- Legume and vegetable content.
+- Liquid-rich preparation.
+- Excessively fatty/low-fiber balance.
+
+Overall score must be configurable. Default weighted formula:
+- Pregnancy safety: 25%
+- Household preference: 15%
+- Protein: 12%
+- Iron: 12%
+- Constipation friendliness: 12%
+- Ease: 8%
+- Budget: 6%
+- Meal prep: 5%
+- Freezer friendliness: 5%
+
+Any AVOID recipe must have overall_score capped at 20.
+Any REVIEW_REQUIRED recipe must not be presented as pregnancy safe.
+
+============================================================
+11. HOUSEHOLD RECIPE LIBRARY
+============================================================
+
+Create standardized recipes for all discussed or household-tested dishes. Clearly mark them as HOUSEHOLD rather than ICA unless a matching ICA recipe is linked.
+
+Minimum Recipe Library:
+
+Chinese and Chinese-inspired:
+- Leek, egg and shrimp dumplings.
+- Tomato beef.
+- White-radish beef soup.
+- Beef noodle soup.
+- Tomato and egg stir-fry.
+- Seaweed egg-drop soup.
+- Chinese-style flatfish fish balls.
+- Chinese-style fish-ball soup.
+- Chinese yam fish-ball soup.
+- Baby-cabbage dishes.
+- Egg-filled flatbread and its sauce.
+- Chicken-wing marinades: spicy and original-style.
+- Pear drink/soup.
+- Apple and chenpi drink.
+
+Japanese and Japanese-inspired:
+- Gyudon.
+- Sukiyaki.
+- Japanese curry.
+- Ochazuke-style tea noodles or rice, with pregnancy-safe fully cooked toppings.
+- Teriyaki or broiled-eel rice using commercially cooked eel products, subject to label and heating checks.
+
+Italian and European:
+- Pistachio pasta.
+- Bolognese with extra vegetables.
+- Salmon pasta.
+- Burrata breakfast using pasteurized burrata and appropriate hygiene.
+
+Breakfast and staple recipes:
+- Oatmeal pancakes.
+- Cooked oats.
+- Whole-grain breakfast bowls.
+
+For every household recipe include:
+- Exact tested quantities when available.
+- Scaling formula for 2, 4 and 6 servings.
+- Pregnancy modifications.
+- Lactose-free substitutions.
+- Storage duration.
+- Freezing method.
+- Reheating method.
+- Known household notes, such as blender type or observed texture.
+
+Specific known household notes:
+- Leek, egg and shrimp dumplings: retain the previously discussed ratio around 130 g Chinese chives and flour/water scaling once reconstructed from conversation data.
+- Flatfish fish balls: use rodspatta/European plaice; remove skin and bones before blending; document raw-versus-cooked freezing options.
+- Pistachio paste/pasta: account for use of a Joyoung high-speed blender and techniques needed to release nut oil without adding excessive liquid.
+
+Where exact prior quantities are unavailable, set status NEEDS_RECONSTRUCTION. Do not invent a 'verified' quantity.
+
+============================================================
+12. AUTOMATIC WEEKLY MENU GENERATOR
+============================================================
+
+Inputs:
+- Number of adults.
+- Number of meals.
+- Date range.
+- Budget.
+- Maximum cooking time.
+- Preferred cuisines.
+- Excluded ingredients.
+- Symptom mode: normal / constipation / bloating / nausea.
+- Protein priorities.
+- Leftover preference.
+- Freezer preference.
+- Store preference.
+
+Default weekly constraints:
+- Avoid repeating the same exact recipe within 21 days unless favorited.
+- Avoid the same main protein on more than two consecutive dinners.
+- Include fish/seafood according to current official Swedish pregnancy guidance.
+- Include beef-based iron-rich meals without making every meal beef.
+- Include at least two high-fiber meals.
+- Include at least one legume-containing meal if tolerated.
+- Include vegetables in every main meal.
+- Use leftovers intentionally to reduce waste.
+- Reuse perishable ingredients across recipes where practical.
+- Prefer a mix of quick meals and one or two batch-cooking meals.
+
+Menu-generation output:
+- Daily meal plan.
+- Recipe links.
+- Pregnancy modifications.
+- Prep-ahead tasks.
+- Leftover routing.
+- Nutrition summary for the week.
+- Variety score.
+- Estimated total cost.
+- Shopping list.
+
+Algorithm expectations:
+- Start with rule-based constraint satisfaction.
+- Keep scoring deterministic and testable.
+- Add optimization only after baseline tests pass.
+- Store generated menu history to prevent repetition.
+
+============================================================
+13. SHOPPING LIST AND ICA PRODUCT MATCHING
+============================================================
+
+Shopping-list pipeline:
+1. Aggregate normalized ingredients across selected recipes.
+2. Convert units to practical purchase quantities.
+3. Merge duplicate ingredients.
+4. Subtract pantry inventory when supplied.
+5. Group by supermarket department.
+6. Generate Swedish product-search terms.
+7. Match to ICA products when public product data is available.
+
+Departments:
+- Fruit and vegetables.
+- Meat.
+- Fish and seafood.
+- Dairy and lactose free.
+- Dry goods.
+- Frozen.
+- Asian ingredients.
+- Spices and sauces.
+
+Each shopping-list item must include:
+- normalized ingredient
+- Swedish display name
+- quantity needed
+- recommended purchase quantity
+- unit
+- recipe references
+- ICA search term
+- preferred product or product family
+- lactose-free requirement
+- pregnancy note
+- substitution
+- estimated price
+- confidence
+
+Product-matching rules:
+- Prefer ICA product identifiers when publicly available.
+- Never assume a specific product is in stock at a Solna store unless current store inventory has been checked.
+- Separate generic search matching from verified current inventory.
+- Preserve store ID and timestamp when inventory is verified.
+- Allow user to choose any ICA delivering to their Solna address.
+
+============================================================
+14. SQLITE DATABASE
+============================================================
+
+Use SQLite with foreign keys enabled and migrations.
+
+Minimum tables:
+- recipes
+- recipe_sources
+- ingredients
+- ingredient_aliases
+- recipe_ingredients
+- recipe_steps
+- nutrition_estimates
+- pregnancy_rules
+- recipe_rule_results
+- recipe_scores
+- tags
+- recipe_tags
+- supermarkets
+- products
+- product_ingredient_matches
+- household_preferences
+- menu_plans
+- menu_plan_items
+- shopping_lists
+- shopping_list_items
+- pantry_items
+- crawl_jobs
+- crawl_pages
+- review_queue
+- schema_migrations
+
+Indexes:
+- recipe title and aliases.
+- pregnancy status.
+- main protein.
+- cuisine.
+- total time.
+- overall score.
+- iron score.
+- constipation score.
+- source and source ID.
+
+Use SQLite FTS5 for:
+- titles in Chinese, English and Swedish.
+- ingredient aliases.
+- tags.
+- recipe descriptions.
+
+Provide parameterized queries for:
+- pregnancy-safe beef recipes high in iron and fiber.
+- pregnancy-safe fish/shrimp recipes high in iron or omega-3.
+- low-bloating recipes.
+- lactose-free or easily adaptable recipes.
+- recipes under 30 minutes.
+- freezer-friendly recipes.
+- recipes using ingredients already in pantry.
+
+============================================================
+15. GODOT USER INTERFACE
+============================================================
+
+Target:
+- Godot 4.x.
+- Desktop first: Windows, macOS and Linux.
+- Responsive layout suitable for later Android/iOS adaptation.
+- Use GDScript unless a clear technical reason favors C#.
+
+Architecture:
+- UI must not contain scraping logic.
+- Data collection and analysis run in a separate Python/backend pipeline.
+- Godot reads prepared SQLite/JSON data.
+- Define a repository/data-access layer so SQLite can later be replaced by an API.
+- All SQL must be parameterized.
+
+SQLite integration:
+- Select a maintained Godot 4 SQLite plugin or use a small local HTTP backend if native plugin packaging becomes problematic.
+- Document licensing, installation and export requirements.
+- Abstract database access behind RecipeRepository, MenuRepository and ShoppingRepository interfaces.
+
+Required screens:
+
+1. Home Dashboard
+- Today's planned meal.
+- Weekly nutrition summary.
+- Quick filters: beef, seafood, constipation-friendly, under 30 min.
+- Safety alerts and recipes needing modification.
+
+2. Recipe Browser
+- Search in Chinese, English or Swedish.
+- Filter by pregnancy status, protein, cuisine, time, iron, fiber, constipation, bloating, lactose, cost and source.
+- Sort by overall score, iron, protein, time, cost and popularity/favorite status.
+- Card view and compact list view.
+
+3. Recipe Detail
+- Title and source link.
+- Ingredients with serving scaler.
+- Ordered instructions.
+- Pregnancy-safety status with exact modification.
+- Nutrition estimates and confidence.
+- Storage, freezing and reheating instructions.
+- Add to weekly plan.
+- Add ingredients to shopping list.
+- Favorite and household notes.
+
+4. Weekly Planner
+- Seven-day calendar.
+- Drag-and-drop recipes between days.
+- Generate automatically.
+- Lock selected meals and regenerate the rest.
+- Show repeated-protein and nutrition warnings.
+- Show leftovers and prep-ahead markers.
+
+5. Shopping List
+- Group by department.
+- Check-off items.
+- Merge duplicate items.
+- Show ICA search term and optional product match.
+- Toggle pantry subtraction.
+- Export/share plain text.
+
+6. Ingredient Dictionary
+- Chinese-English-Swedish search.
+- Swedish supermarket naming.
+- Substitutions.
+- Pregnancy and lactose notes.
+
+7. Symptom and Preference Settings
+- Constipation mode.
+- Low-bloating mode.
+- Lactose-free mode.
+- Maximum cooking time.
+- Budget.
+- Exclusions.
+- Preferred proteins and cuisines.
+
+8. Data and Review Screen
+- Last crawler update.
+- Coverage counts.
+- Recipes awaiting safety review.
+- Rules version.
+- Database backup/import/export.
+
+Godot scene suggestion:
+- Main.tscn
+- HomeDashboard.tscn
+- RecipeBrowser.tscn
+- RecipeCard.tscn
+- RecipeDetail.tscn
+- WeeklyPlanner.tscn
+- ShoppingList.tscn
+- IngredientDictionary.tscn
+- Settings.tscn
+- ReviewQueue.tscn
+
+Suggested scripts:
+- app_state.gd
+- database_service.gd
+- recipe_repository.gd
+- menu_repository.gd
+- shopping_repository.gd
+- recipe_filter.gd
+- weekly_menu_generator.gd
+- localization_service.gd
+- navigation_service.gd
+
+UX rules:
+- Pregnancy status must be visible without opening a recipe.
+- SAFE_WITH_MODIFICATION must display the required change prominently.
+- AVOID must never be shown as a normal recommendation.
+- REVIEW_REQUIRED must be visibly uncertain.
+- Do not use color alone to convey safety; include icon and text.
+- Default language can be Chinese, with Swedish ingredient/product terms visible.
+- Support Chinese, English and Swedish localization files.
+- Large touch targets and readable font sizes.
+- Save filters and planner state locally.
+
+============================================================
+16. REQUIRED OUTPUT LISTS
+============================================================
+
+At minimum generate these ranked lists:
+
+1. Pregnancy safe, iron-rich, constipation-friendly, beef-based.
+2. Pregnancy safe, iron-rich or omega-3-rich, constipation-friendly fish/shrimp dishes.
+3. Pregnancy safe vegetable or carbohydrate side dishes that pair well with other proteins and support iron/fiber goals.
+4. High-protein dishes.
+5. High-iron dishes.
+6. High-fiber dishes.
+7. Low-bloating dishes.
+8. Lactose-free or easily adapted dishes.
+9. Under-30-minute dishes.
+10. Freezer-friendly dishes.
+11. Batch-cooking dishes.
+12. Budget dishes.
+13. Chinese dishes.
+14. Japanese dishes.
+15. Italian dishes.
+16. Soups and stews.
+17. Breakfasts.
+18. Pregnancy-safe snacks.
+19. Best overall recipes.
+20. Recipes needing only one simple safety modification.
+
+Each list must contain:
+- Recipe title.
+- Source.
+- URL.
+- Main protein.
+- Total time.
+- Pregnancy status.
+- Required modification.
+- Iron score.
+- Protein score.
+- Fiber/constipation score.
+- Overall score.
+
+============================================================
+17. TESTING AND DATA QUALITY
+============================================================
+
+Required automated tests:
+- Rule-engine unit tests.
+- Ingredient normalization tests.
+- Unit-conversion tests.
+- Duplicate detection tests.
+- Menu variety tests.
+- Shopping-list aggregation tests.
+- SQL migration tests.
+- Godot repository tests.
+- UI smoke tests for main screens.
+
+Required safety regression fixtures:
+- Raw fish recipe.
+- Fully cooked salmon recipe.
+- Cold-smoked fish recipe.
+- Sprout-containing recipe.
+- Unpasteurized dairy example.
+- Alcohol-containing stew.
+- Liver recipe.
+- Lactose-containing cream sauce.
+- High-fiber bean dish.
+- Beef and vitamin-C pairing.
+
+Data-quality report must show:
+- Number of recipes crawled.
+- Number normalized.
+- Number with ingredients parsed.
+- Number safety-classified.
+- Number REVIEW_REQUIRED.
+- Duplicate count.
+- Broken URL count.
+- Nutrition-estimate coverage.
+- Ingredient dictionary coverage.
+- Source coverage and last update.
+
+============================================================
+18. IMPLEMENTATION PHASES
+============================================================
+
+Phase 1: Repository and schema
+- Create project structure.
+- Create SQLite schema and migrations.
+- Build versioned pregnancy-rule format.
+- Build ingredient dictionary seed.
+
+Phase 2: Household Recipe Library
+- Standardize all recipes listed in this specification.
+- Mark missing exact quantities as NEEDS_RECONSTRUCTION.
+- Export initial database and TXT lists.
+
+Phase 3: ICA crawler and parser
+- Crawl public ICA recipe indexes/categories.
+- Parse recipes.
+- Normalize ingredients.
+- Deduplicate and checkpoint.
+
+Phase 4: Safety and scoring
+- Implement rule engine.
+- Add nutrition estimation.
+- Generate required ranked lists.
+- Create review queue.
+
+Phase 5: Weekly menu and shopping list
+- Implement deterministic menu generator.
+- Aggregate shopping lists.
+- Add generic ICA product matching.
+
+Phase 6: Godot MVP
+- Recipe browser.
+- Recipe detail.
+- Filters and search.
+- Weekly planner.
+- Shopping list.
+
+Phase 7: Product/store integration and polish
+- Add store-aware ICA product/inventory checks where legally and technically available.
+- Add localization and mobile-responsive layout.
+- Improve tests, backups and update workflow.
+
+============================================================
+19. AGENT OPERATING RULES
+============================================================
+
+- Work continuously but checkpoint frequently.
+- Keep all scripts rerunnable and idempotent.
+- Do not delete raw crawl data without archiving.
+- Record assumptions in reports/assumptions.md.
+- Put uncertain recipes into review_queue.
+- Never present guessed data as verified.
+- Never claim all ICA recipes were processed until coverage is demonstrably complete.
+- Commit after each functional milestone if Git is available.
+- Maintain a concise TODO.md with next actions and blockers.
+- At the end of every run, update reports/progress.txt with:
+  - work completed
+  - counts
+  - failures
+  - next step
+
+============================================================
+20. ACCEPTANCE CRITERIA FOR FIRST WORKING VERSION
+============================================================
+
+The first usable version is complete when:
+- SQLite database and migrations work.
+- At least 100 normalized recipes exist, including all available household recipes.
+- At least 100 ingredients have Chinese-English-Swedish mappings.
+- Every recipe has a pregnancy status and explanation.
+- The three mandatory recipe lists are generated.
+- Weekly menu generation works for two adults and seven dinners.
+- Shopping list aggregation and TXT export work.
+- Godot can search, filter and display recipes from the database.
+- Godot can create a weekly plan and show a grouped shopping list.
+- Tests pass and a data-quality report is generated.
+
+============================================================
+21. EXAMPLE USER QUERIES TO SUPPORT
+============================================================
+
+- 适合孕妇、补铁、又不容易便秘的牛肉菜。
+- Pregnancy-safe fish recipes under 30 minutes.
+- Visa laktosfria ICA-recept med lax.
+- 有红蝶鱼和山药，能做什么？
+- Generate five dinners for two adults under 900 SEK.
+- Avoid recipes used in the past three weeks.
+- Low-bloating meals with beef.
+- Use ingredients already in my pantry.
+- Generate an ICA-oriented shopping list in Swedish.
+
+END OF SKILL

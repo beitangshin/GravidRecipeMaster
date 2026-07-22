@@ -1,0 +1,5 @@
+[gd_scene format=3]
+[node name="HomeDashboard" type="Control"]
+[node name="Label" type="Label" parent="."]
+text = "Home Dashboard"
+
