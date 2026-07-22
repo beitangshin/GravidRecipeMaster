@@ -17,6 +17,7 @@ raw/
 reports/*.log
 exports/*.translation
 exports/*.import
+exports/recipes.json
 .godot/
 godot/.godot/
 godot/export/
