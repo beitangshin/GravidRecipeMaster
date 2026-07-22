@@ -22,5 +22,179 @@
     "constipation_score": 100.0,
     "overall_score": 93.6
   },
+  "recipe_preview": [
+    {
+      "source_recipe_id": "725008",
+      "title_sv": "Tonfisksås med tagliatelle",
+      "canonical_url": "https://www.ica.se/recept/tonfisksas-med-tagliatelle-725008/",
+      "total_minutes": 30,
+      "pregnancy_status": "SAFE",
+      "protein_score": 100.0,
+      "iron_score": 80.0,
+      "fiber_score": 80.0,
+      "overall_score": 96.4
+    },
+    {
+      "source_recipe_id": "726243",
+      "title_sv": "Chili con carne med tomater",
+      "canonical_url": "https://www.ica.se/recept/chili-con-carne-med-tomater-726243/",
+      "total_minutes": 30,
+      "pregnancy_status": "SAFE",
+      "protein_score": 100.0,
+      "iron_score": 100.0,
+      "fiber_score": 60.0,
+      "overall_score": 96.4
+    },
+    {
+      "source_recipe_id": "729957",
+      "title_sv": "Lasagnesoppa på ravioli",
+      "canonical_url": "https://www.ica.se/recept/lasagnesoppa-pa-ravioli-729957/",
+      "total_minutes": 30,
+      "pregnancy_status": "SAFE",
+      "protein_score": 100.0,
+      "iron_score": 100.0,
+      "fiber_score": 60.0,
+      "overall_score": 96.4
+    },
+    {
+      "source_recipe_id": "714279",
+      "title_sv": "Minestrone",
+      "canonical_url": "https://www.ica.se/recept/minestrone-714279/",
+      "total_minutes": 30,
+      "pregnancy_status": "SAFE",
+      "protein_score": 100.0,
+      "iron_score": 100.0,
+      "fiber_score": 60.0,
+      "overall_score": 96.0
+    },
+    {
+      "source_recipe_id": "718191",
+      "title_sv": "Örtstekta köttbullar med tomatsås",
+      "canonical_url": "https://www.ica.se/recept/ortstekta-kottbullar-med-tomatsas-718191/",
+      "total_minutes": 30,
+      "pregnancy_status": "SAFE",
+      "protein_score": 100.0,
+      "iron_score": 80.0,
+      "fiber_score": 80.0,
+      "overall_score": 94.8
+    },
+    {
+      "source_recipe_id": "720890",
+      "title_sv": "Mac´n cheese",
+      "canonical_url": "https://www.ica.se/recept/macn-cheese-720890/",
+      "total_minutes": 30,
+      "pregnancy_status": "SAFE",
+      "protein_score": 100.0,
+      "iron_score": 80.0,
+      "fiber_score": 80.0,
+      "overall_score": 94.8
+    }
+  ],
+  "review_preview": [
+    {
+      "source": "HOUSEHOLD",
+      "source_recipe_id": "HH-CHN-001",
+      "title_sv": "Dumplings med kinesisk gräslök, ägg och räkor",
+      "title_zh": "韭菜鸡蛋虾仁饺子",
+      "pregnancy_status": "REVIEW_REQUIRED",
+      "reconstruction_status": "NEEDS_RECONSTRUCTION",
+      "safety_confidence": "LOW"
+    },
+    {
+      "source": "HOUSEHOLD",
+      "source_recipe_id": "HH-CHN-002",
+      "title_sv": "Nötkött med tomat",
+      "title_zh": "番茄牛肉",
+      "pregnancy_status": "REVIEW_REQUIRED",
+      "reconstruction_status": "NEEDS_RECONSTRUCTION",
+      "safety_confidence": "LOW"
+    },
+    {
+      "source": "HOUSEHOLD",
+      "source_recipe_id": "HH-CHN-003",
+      "title_sv": "Nötköttssoppa med rättika",
+      "title_zh": "白萝卜牛肉汤",
+      "pregnancy_status": "REVIEW_REQUIRED",
+      "reconstruction_status": "NEEDS_RECONSTRUCTION",
+      "safety_confidence": "LOW"
+    },
+    {
+      "source": "HOUSEHOLD",
+      "source_recipe_id": "HH-CHN-004",
+      "title_sv": "Nudelsoppa med nötkött",
+      "title_zh": "牛肉面",
+      "pregnancy_status": "REVIEW_REQUIRED",
+      "reconstruction_status": "NEEDS_RECONSTRUCTION",
+      "safety_confidence": "LOW"
+    },
+    {
+      "source": "HOUSEHOLD",
+      "source_recipe_id": "HH-CHN-005",
+      "title_sv": "Stekta ägg med tomat",
+      "title_zh": "番茄炒蛋",
+      "pregnancy_status": "REVIEW_REQUIRED",
+      "reconstruction_status": "NEEDS_RECONSTRUCTION",
+      "safety_confidence": "LOW"
+    },
+    {
+      "source": "HOUSEHOLD",
+      "source_recipe_id": "HH-CHN-006",
+      "title_sv": "Äggdroppssoppa med nori",
+      "title_zh": "紫菜蛋花汤",
+      "pregnancy_status": "REVIEW_REQUIRED",
+      "reconstruction_status": "NEEDS_RECONSTRUCTION",
+      "safety_confidence": "LOW"
+    }
+  ],
+  "dictionary_preview": [
+    {
+      "ingredient_id": "salmon",
+      "chinese_simplified": "三文鱼",
+      "english": "salmon",
+      "swedish": "lax",
+      "category": "FISH_SEAFOOD",
+      "storage_type": "REFRIGERATED_OR_FROZEN"
+    },
+    {
+      "ingredient_id": "low_salt_soy_sauce",
+      "chinese_simplified": "低盐酱油",
+      "english": "reduced-salt soy sauce",
+      "swedish": "soja med mindre salt",
+      "category": "SAUCES",
+      "storage_type": "PANTRY"
+    },
+    {
+      "ingredient_id": "whole_wheat_pasta",
+      "chinese_simplified": "全麦意面",
+      "english": "whole-wheat pasta",
+      "swedish": "fullkornspasta",
+      "category": "GRAINS",
+      "storage_type": "PANTRY"
+    },
+    {
+      "ingredient_id": "whole_wheat_flour",
+      "chinese_simplified": "全麦面粉",
+      "english": "whole-wheat flour",
+      "swedish": "fullkornsvetemjöl",
+      "category": "BAKING",
+      "storage_type": "PANTRY"
+    },
+    {
+      "ingredient_id": "iodized_salt",
+      "chinese_simplified": "加碘盐",
+      "english": "iodized salt",
+      "swedish": "joderat salt",
+      "category": "HERBS_SPICES",
+      "storage_type": "PANTRY"
+    },
+    {
+      "ingredient_id": "basmati_rice",
+      "chinese_simplified": "印度香米",
+      "english": "basmati rice",
+      "swedish": "basmatiris",
+      "category": "GRAINS",
+      "storage_type": "PANTRY"
+    }
+  ],
   "safety_note": "Automatic ICA assessments are LOW confidence and not human reviewed."
 }

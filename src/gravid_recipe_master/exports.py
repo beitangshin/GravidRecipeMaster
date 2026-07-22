@@ -362,6 +362,54 @@ def export_app_summary(database_path: Path = DEFAULT_DATABASE) -> dict[str, obje
         exact_protein_count = int(connection.execute(
             "SELECT COUNT(*) FROM nutrition_estimates WHERE protein_g IS NOT NULL"
         ).fetchone()[0])
+        recipe_preview = [
+            dict(row)
+            for row in connection.execute(
+                """
+                SELECT r.source_recipe_id, r.title_sv, r.canonical_url,
+                       r.total_minutes, r.pregnancy_status,
+                       rs.protein_score, rs.iron_score, rs.fiber_score,
+                       rs.overall_score
+                FROM recipes r
+                JOIN recipe_sources source ON source.id = r.source_id
+                JOIN recipe_scores rs ON rs.recipe_id = r.id
+                WHERE source.source_code = 'ICA'
+                  AND r.pregnancy_status IN ('SAFE', 'SAFE_WITH_MODIFICATION')
+                  AND r.total_minutes IS NOT NULL
+                  AND r.total_minutes <= 45
+                ORDER BY rs.overall_score DESC, r.total_minutes, r.id
+                LIMIT 6
+                """
+            )
+        ]
+        review_preview = [
+            dict(row)
+            for row in connection.execute(
+                """
+                SELECT source.source_code AS source, r.source_recipe_id,
+                       r.title_sv, r.title_zh, r.pregnancy_status,
+                       r.reconstruction_status, r.safety_confidence
+                FROM recipes r
+                JOIN recipe_sources source ON source.id = r.source_id
+                WHERE r.pregnancy_status = 'REVIEW_REQUIRED'
+                ORDER BY CASE WHEN source.source_code = 'HOUSEHOLD' THEN 0 ELSE 1 END,
+                         r.id
+                LIMIT 6
+                """
+            )
+        ]
+        dictionary_preview = [
+            dict(row)
+            for row in connection.execute(
+                """
+                SELECT ingredient_id, chinese_simplified, english, swedish,
+                       category, storage_type
+                FROM ingredients
+                ORDER BY chinese_simplified, ingredient_id
+                LIMIT 6
+                """
+            )
+        ]
     featured = dict(featured_row) if featured_row else None
     summary: dict[str, object] = {
         "total_recipes": total,
@@ -370,6 +418,9 @@ def export_app_summary(database_path: Path = DEFAULT_DATABASE) -> dict[str, obje
         "ingredient_dictionary_count": dictionary_count,
         "exact_protein_count": exact_protein_count,
         "featured_recipe": featured,
+        "recipe_preview": recipe_preview,
+        "review_preview": review_preview,
+        "dictionary_preview": dictionary_preview,
         "safety_note": "Automatic ICA assessments are LOW confidence and not human reviewed.",
     }
     _write_utf8(
