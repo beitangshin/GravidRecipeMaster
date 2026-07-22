@@ -13,7 +13,7 @@ RECIPE_EXPORT_FIELDS = [
     "title_zh", "description", "servings", "prep_minutes", "cook_minutes",
     "total_minutes", "difficulty", "cuisine", "meal_type", "main_protein",
     "pregnancy_status", "pregnancy_reasons", "required_modifications",
-    "official_rule_ids", "confidence", "human_reviewed", "ingredients",
+    "official_rule_ids", "confidence", "human_reviewed", "ingredients", "instructions",
     "protein_score", "iron_score", "fiber_score", "constipation_score",
     "omega3_score", "calcium_score", "ease_score", "budget_score",
     "meal_prep_score", "freezer_score", "household_preference_score",
@@ -264,6 +264,7 @@ def export_recipes(database_path: Path = DEFAULT_DATABASE) -> int:
             flattened["ingredients"] = " | ".join(
                 ingredient["original_text"] for ingredient in flattened["ingredients"]
             )
+            flattened["instructions"] = " | ".join(flattened["instructions"])
             flattened["ranked_lists"] = " | ".join(
                 f"{item['list_code']} {item['name']} (#{item['rank']})"
                 for item in flattened["ranked_lists"]
@@ -281,6 +282,14 @@ def export_recipes(database_path: Path = DEFAULT_DATABASE) -> int:
                 f"- Pregnancy status: {record['pregnancy_status']}",
                 f"- Total time: {record['total_minutes'] or 'unknown'} minutes",
                 "",
+                "### Ingredients",
+                "",
+                *(f"- {ingredient['original_text']}" for ingredient in record["ingredients"]),
+                "",
+                "### Instructions",
+                "",
+                *(f"{index}. {instruction}" for index, instruction in enumerate(record["instructions"], start=1)),
+                "",
             ]
         )
         text_lines.extend(
@@ -288,6 +297,10 @@ def export_recipes(database_path: Path = DEFAULT_DATABASE) -> int:
                 str(record["title_zh"] or record["title_en"] or record["title_sv"]),
                 f"Source: {record['source']}",
                 f"Pregnancy status: {record['pregnancy_status']}",
+                "Ingredients:",
+                *(f"- {ingredient['original_text']}" for ingredient in record["ingredients"]),
+                "Instructions:",
+                *(f"{index}. {instruction}" for index, instruction in enumerate(record["instructions"], start=1)),
                 "",
             ]
         )
