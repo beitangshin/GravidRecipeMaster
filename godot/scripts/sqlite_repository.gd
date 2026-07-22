@@ -238,8 +238,10 @@ func recipe_details(recipe_id: int) -> Dictionary:
 		"""
 		SELECT ri.position, ri.original_text, ri.quantity, ri.unit,
 		       ri.optional, ri.preparation_note, ri.substitute_note,
-		       i.chinese_simplified, i.english, i.swedish,
-		       i.supermarket_label_sv, i.pregnancy_notes
+		       i.id AS ingredient_id, i.chinese_simplified, i.english, i.swedish,
+		       i.supermarket_label_sv, i.ica_search_term, i.category,
+		       i.pregnancy_notes, i.lactose_free_alternative,
+		       i.substitution_options_json
 		FROM recipe_ingredients ri
 		LEFT JOIN ingredients i ON i.id = ri.ingredient_id
 		WHERE ri.recipe_id = ?
@@ -252,6 +254,40 @@ func recipe_details(recipe_id: int) -> Dictionary:
 		[recipe_id],
 	)
 	return {"ok": true, "recipe": recipe, "ingredients": ingredients, "steps": steps}
+
+
+func recipe_summary(recipe_id: int) -> Dictionary:
+	if not _available or recipe_id <= 0:
+		return {}
+	var rows: Array = _query(
+		"""
+		SELECT r.id, r.title_sv, r.title_zh, r.canonical_url, r.servings,
+		       r.total_minutes, r.pregnancy_status, r.safety_confidence,
+		       scores.overall_score
+		FROM recipes r
+		LEFT JOIN recipe_scores scores ON scores.recipe_id = r.id
+		WHERE r.id = ? AND r.pregnancy_status IN ('SAFE', 'SAFE_WITH_MODIFICATION')
+		LIMIT 1
+		""",
+		[recipe_id],
+	)
+	return rows[0] if not rows.is_empty() else {}
+
+
+func recipe_for_url(url: String) -> Dictionary:
+	if not _available or url.strip_edges().is_empty():
+		return {}
+	var normalized: String = url.strip_edges().trim_suffix(".").trim_suffix("，").trim_suffix("。")
+	var rows: Array = _query(
+		"""
+		SELECT r.id, r.title_sv, r.title_zh, r.canonical_url, r.pregnancy_status
+		FROM recipes r
+		WHERE r.canonical_url = ? AND r.pregnancy_status IN ('SAFE', 'SAFE_WITH_MODIFICATION')
+		LIMIT 1
+		""",
+		[normalized],
+	)
+	return rows[0] if not rows.is_empty() else {}
 
 
 func search_review_queue(query: String, requested_page: int, page_size: int) -> Dictionary:
