@@ -248,10 +248,6 @@ func _configure_module(name: String) -> void:
 	match name:
 		"食谱浏览":
 			_configure_recipes()
-		"每周计划":
-			_configure_unavailable_workflow(true)
-		"购物清单":
-			_configure_unavailable_workflow(false)
 		"食材词典":
 			_configure_dictionary()
 		"审核队列":
@@ -292,40 +288,6 @@ func _configure_review() -> void:
 	)
 	_set_metrics(["27", "OPEN", "—"], ["数据库条目", "队列状态", "查询结果"])
 	_run_current_query(0)
-
-
-func _configure_unavailable_workflow(is_planner: bool) -> void:
-	var counts: Dictionary = repository.workflow_counts()
-	if is_planner:
-		_set_module_header(
-			"NOT IMPLEMENTED", "每周计划尚未实现",
-			"数据库表已经存在，但生成、保存和编辑逻辑尚未开发。",
-			false, "", "尚未实现", false,
-		)
-		_set_metrics(
-			[_format_count(int(counts.get("menu_plans", 0))), _format_count(int(counts.get("menu_items", 0))), "0"],
-			["数据库计划", "计划餐次", "可用操作"],
-		)
-		_show_static_state(
-			"数据库中没有周计划",
-			"menu_plans 和 menu_plan_items 当前均为空；本页不会伪造计划。",
-			"未实现",
-		)
-	else:
-		_set_module_header(
-			"NOT IMPLEMENTED", "购物清单尚未实现",
-			"数据库表已经存在，但从周计划汇总、勾选和保存的逻辑尚未开发。",
-			false, "", "尚未实现", false,
-		)
-		_set_metrics(
-			[_format_count(int(counts.get("shopping_lists", 0))), _format_count(int(counts.get("shopping_items", 0))), "0"],
-			["数据库清单", "购物条目", "可用操作"],
-		)
-		_show_static_state(
-			"数据库中没有购物清单",
-			"shopping_lists 和 shopping_list_items 当前均为空；本页不会伪造条目。",
-			"未实现",
-		)
 
 
 func _set_module_header(
