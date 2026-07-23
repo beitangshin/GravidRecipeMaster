@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://godot/scenes/ShoppingList.tscn" id="7_shopping"]
 [ext_resource type="PackedScene" path="res://godot/scenes/MealSlotDialog.tscn" id="8_slot_dialog"]
 [ext_resource type="PackedScene" path="res://godot/scenes/AddToPlanDialog.tscn" id="9_add_dialog"]
+[ext_resource type="PackedScene" path="res://godot/scenes/HelpPage.tscn" id="10_help"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_sidebar"]
 bg_color = Color(0.086, 0.192, 0.157, 1)
@@ -336,6 +337,18 @@ theme_override_styles/normal = SubResource("StyleBox_nav")
 theme_override_styles/hover = SubResource("StyleBox_nav_hover")
 theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
 text = "!    审核队列"
+alignment = 0
+
+[node name="Help" type="Button" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_nav")
+theme_override_styles/hover = SubResource("StyleBox_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
+text = "?    帮助"
 alignment = 0
 
 [node name="SidebarFlex" type="Control" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
@@ -734,6 +747,8 @@ size_flags_vertical = 3
 [node name="WeeklyPlanner" parent="Shell/MainMargin/MainContent" instance=ExtResource("6_planner")]
 
 [node name="ShoppingList" parent="Shell/MainMargin/MainContent" instance=ExtResource("7_shopping")]
+
+[node name="HelpPage" parent="Shell/MainMargin/MainContent" instance=ExtResource("10_help")]
 
 [node name="ModuleContent" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage"]
 layout_mode = 2
@@ -1150,3 +1165,5 @@ timeout = 12.0
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content/Row4Add" to="." method="_row_add" binds=[3]]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination/PreviousPage" to="." method="_previous_page"]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination/NextPage" to="." method="_next_page"]
+[connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Help" to="." method="_show_help"]
+[connection signal="back_requested" from="Shell/MainMargin/MainContent/HelpPage" to="." method="_back_from_help"]
