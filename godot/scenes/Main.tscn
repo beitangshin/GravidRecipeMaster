@@ -702,6 +702,21 @@ theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "筛选"
 
+[node name="ModuleFavToggle" type="Button" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleIntro/ModuleControls"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(108, 42)
+layout_mode = 2
+toggle_mode = true
+text = "☆ 我的收藏"
+
+[node name="ModuleHistoryRow" type="HFlowContainer" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleIntro"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
 [node name="ModuleMetrics" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent"]
 custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
@@ -841,6 +856,12 @@ theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "＋ 加入本周"
 
+[node name="Row1Fav" type="Button" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row1/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 38)
+layout_mode = 2
+text = "☆"
+
 [node name="Row2" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
@@ -886,6 +907,12 @@ theme_override_styles/normal = SubResource("StyleBox_primary")
 theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "＋ 加入本周"
+
+[node name="Row2Fav" type="Button" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row2/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 38)
+layout_mode = 2
+text = "☆"
 
 [node name="Row3" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows"]
 unique_name_in_owner = true
@@ -933,6 +960,12 @@ theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "＋ 加入本周"
 
+[node name="Row3Fav" type="Button" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row3/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 38)
+layout_mode = 2
+text = "☆"
+
 [node name="Row4" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
@@ -978,6 +1011,12 @@ theme_override_styles/normal = SubResource("StyleBox_primary")
 theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "＋ 加入本周"
+
+[node name="Row4Fav" type="Button" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row4/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 38)
+layout_mode = 2
+text = "☆"
 
 [node name="Pagination" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent"]
 unique_name_in_owner = true
@@ -1159,6 +1198,7 @@ timeout = 12.0
 [connection signal="pressed" from="Shell/MainMargin/MainContent/HomeScroll/HomeContent/Lower/QuickPanel/QuickContent/Filters/LowBloating" to="." method="_apply_quick_filter" binds=["低胀气"]]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/HomeScroll/HomeContent/Lower/QuickPanel/QuickContent/Filters/Freezer" to="." method="_apply_quick_filter" binds=["可冷冻"]]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleIntro/ModuleControls/ModuleAction" to="." method="_module_action"]
+[connection signal="toggled" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleIntro/ModuleControls/ModuleFavToggle" to="." method="_toggle_favorites_view"]
 [connection signal="text_submitted" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleIntro/ModuleControls/ModuleInput" to="." method="_module_search_submitted"]
 [connection signal="gui_input" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row1" to="." method="_row_gui_input" binds=[0]]
 [connection signal="gui_input" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row2" to="." method="_row_gui_input" binds=[1]]
@@ -1168,6 +1208,10 @@ timeout = 12.0
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row2/Content/Row2Add" to="." method="_row_add" binds=[1]]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row3/Content/Row3Add" to="." method="_row_add" binds=[2]]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row4/Content/Row4Add" to="." method="_row_add" binds=[3]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row1/Content/Row1Fav" to="." method="_row_favorite" binds=[0]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row2/Content/Row2Fav" to="." method="_row_favorite" binds=[1]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row3/Content/Row3Fav" to="." method="_row_favorite" binds=[2]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/ModuleRows/Row4/Content/Row4Fav" to="." method="_row_favorite" binds=[3]]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/Pagination/PreviousPage" to="." method="_previous_page"]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/Pagination/NextPage" to="." method="_next_page"]
 [connection signal="pressed" from="Shell/TopBar/TopBarMargin/Row/HelpButton" to="." method="_show_help"]

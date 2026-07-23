@@ -95,6 +95,13 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "ICA 原页 ↗"
 
+[node name="DetailFav" type="Button" parent="Margin/Layout/Header/Actions"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "☆ 收藏"
+
 [node name="DetailAdd" type="Button" parent="Margin/Layout/Header/Actions"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
@@ -121,3 +128,4 @@ selection_enabled = true
 [connection signal="pressed" from="Margin/Layout/Header/Actions/Back" to="." method="_back"]
 [connection signal="pressed" from="Margin/Layout/Header/Actions/DetailSource" to="." method="_open_source"]
 [connection signal="pressed" from="Margin/Layout/Header/Actions/DetailAdd" to="." method="_add"]
+[connection signal="pressed" from="Margin/Layout/Header/Actions/DetailFav" to="." method="_toggle_favorite"]

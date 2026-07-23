@@ -10,11 +10,17 @@ signal add_requested(recipe_id: int)
 @onready var content: RichTextLabel = %DetailContent
 @onready var add_button: Button = %DetailAdd
 @onready var source_button: Button = %DetailSource
+@onready var fav_button: Button = %DetailFav
 
 var repository: SqliteRepository = SqliteRepository.new()
+var planner_store: PlannerRepository
 var renderer: MarkdownRenderer = MarkdownRenderer.new()
 var recipe_id: int = 0
 var source_url: String = ""
+
+
+func configure(store: PlannerRepository) -> void:
+	planner_store = store
 
 
 func show_recipe(next_recipe_id: int) -> void:
@@ -27,6 +33,7 @@ func show_recipe(next_recipe_id: int) -> void:
 		content.text = ""
 		add_button.disabled = true
 		source_button.disabled = true
+		fav_button.disabled = true
 		return
 	var recipe: Dictionary = result.get("recipe", {})
 	source_url = str(recipe.get("canonical_url", ""))
@@ -38,6 +45,20 @@ func show_recipe(next_recipe_id: int) -> void:
 	content.text = _render_detail(result)
 	add_button.disabled = false
 	source_button.disabled = source_url.is_empty()
+	fav_button.disabled = false
+	_refresh_favorite_button()
+
+
+func _refresh_favorite_button() -> void:
+	var is_favorite: bool = planner_store != null and planner_store.is_favorite(recipe_id)
+	fav_button.text = "★ 已收藏" if is_favorite else "☆ 收藏"
+
+
+func _toggle_favorite() -> void:
+	if recipe_id <= 0 or planner_store == null:
+		return
+	planner_store.toggle_favorite(recipe_id)
+	_refresh_favorite_button()
 
 
 func _render_detail(result: Dictionary) -> String:

@@ -15,17 +15,21 @@ signal recipe_add_requested(recipe_id: int)
 var agent: DeepSeekRecipeAgent
 var markdown_renderer: MarkdownRenderer = MarkdownRenderer.new()
 var recipe_repository: SqliteRepository = SqliteRepository.new()
-var _ica_url_regex: RegEx = RegEx.new()
+var planner_store: PlannerRepository
 var _sending: bool = false
 var _transient_error: String = ""
 
 
 func _ready() -> void:
-	_ica_url_regex.compile("https?://www\\.ica\\.se/recept/[^\\s<>()\\[\\]]+")
 	agent = DeepSeekRecipeAgent.new()
 	add_child(agent)
 	_render_history()
 	_update_availability()
+
+
+func configure(store: PlannerRepository) -> void:
+	planner_store = store
+	_render_history()
 
 
 func focus_input() -> void:
@@ -98,7 +102,9 @@ func _render_history() -> void:
 				transcript.append_text("[color=#d05d48][b]你[/b][/color]\n%s\n\n" % markdown_renderer.plain_text(raw_content))
 			else:
 				transcript.append_text("[color=#16503e][b]DeepSeek 菜谱助手[/b][/color]\n%s\n" % markdown_renderer.to_bbcode(raw_content))
-				transcript.append_text(_recipe_actions(raw_content) + "\n")
+				var recipe_ids_value: Variant = message.get("recipe_ids", [])
+				var recipe_ids: Array = recipe_ids_value if recipe_ids_value is Array else []
+				transcript.append_text(_recipe_actions(recipe_ids) + "\n")
 	if not _transient_error.is_empty():
 		transcript.append_text("[color=#b83f32][b]错误[/b]\n%s[/color]" % markdown_renderer.plain_text(_transient_error))
 	call_deferred("_scroll_to_bottom")
@@ -146,6 +152,12 @@ func _open_meta(meta: Variant) -> void:
 		if plan_recipe_id > 0:
 			recipe_add_requested.emit(plan_recipe_id)
 		return
+	if url.begins_with("grm-fav://"):
+		var fav_recipe_id: int = url.trim_prefix("grm-fav://").to_int()
+		if fav_recipe_id > 0 and planner_store != null:
+			planner_store.toggle_favorite(fav_recipe_id)
+			_render_history()
+		return
 	if url.begins_with("https://") or url.begins_with("http://"):
 		var local_recipe: Dictionary = recipe_repository.recipe_for_url(url)
 		if not local_recipe.is_empty():
@@ -154,20 +166,21 @@ func _open_meta(meta: Variant) -> void:
 		OS.shell_open(url)
 
 
-func _recipe_actions(raw_content: String) -> String:
+func _recipe_actions(recipe_ids: Array) -> String:
 	var lines: PackedStringArray = []
-	var seen: Dictionary = {}
-	for url_match: RegExMatch in _ica_url_regex.search_all(raw_content):
-		var url: String = url_match.get_string().trim_suffix(".").trim_suffix("，").trim_suffix("。")
-		var recipe: Dictionary = recipe_repository.recipe_for_url(url)
-		var recipe_id: int = int(recipe.get("id", 0))
-		if recipe_id <= 0 or seen.has(recipe_id):
+	for recipe_id_value: Variant in recipe_ids:
+		var recipe_id: int = int(recipe_id_value)
+		if recipe_id <= 0:
 			continue
-		seen[recipe_id] = true
+		var recipe: Dictionary = recipe_repository.recipe_summary(recipe_id)
+		if recipe.is_empty():
+			continue
 		var chinese: String = _clean_text(recipe.get("title_zh", null))
 		var title: String = chinese if not chinese.is_empty() else _clean_text(recipe.get("title_sv", null))
-		lines.append("[url=grm-recipe://%d][color=#176e55][u]查看 %s[/u][/color][/url]   [url=grm-plan://%d][color=#d05d48][u]＋ 加入周食谱[/u][/color][/url]" % [
-			recipe_id, markdown_renderer.plain_text(title), recipe_id,
+		var is_favorite: bool = planner_store != null and planner_store.is_favorite(recipe_id)
+		var favorite_label: String = "★ 已收藏" if is_favorite else "☆ 收藏"
+		lines.append("[url=grm-recipe://%d][color=#176e55][u]查看 %s[/u][/color][/url]   [url=grm-plan://%d][color=#d05d48][u]＋ 加入本周[/u][/color][/url]   [url=grm-fav://%d][color=#b26b25][u]%s[/u][/color][/url]" % [
+			recipe_id, markdown_renderer.plain_text(title), recipe_id, recipe_id, favorite_label,
 		])
 	if lines.is_empty():
 		return ""

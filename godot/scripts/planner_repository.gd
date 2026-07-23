@@ -196,6 +196,86 @@ func auto_fill_dinners(week_start: String) -> Dictionary:
 	return {"ok": added > 0, "added": added, "requested": empty_dates.size()}
 
 
+func is_favorite(recipe_id: int) -> bool:
+	if not is_available() or recipe_id <= 0:
+		return false
+	var rows: Array = _query("SELECT id FROM favorite_recipes WHERE recipe_id = ? LIMIT 1", [recipe_id])
+	return not rows.is_empty()
+
+
+func add_favorite(recipe_id: int) -> Dictionary:
+	if recipe_id <= 0 or _core.recipe_summary(recipe_id).is_empty():
+		return _failure("菜谱不存在，无法收藏")
+	var success: bool = _write(
+		"INSERT OR IGNORE INTO favorite_recipes(recipe_id) VALUES (?)", [recipe_id]
+	)
+	return {"ok": success, "recipe_id": recipe_id, "favorite": true} if success else _failure(_last_error)
+
+
+func remove_favorite(recipe_id: int) -> Dictionary:
+	var success: bool = _write("DELETE FROM favorite_recipes WHERE recipe_id = ?", [recipe_id])
+	return {"ok": success, "recipe_id": recipe_id, "favorite": false} if success else _failure(_last_error)
+
+
+func toggle_favorite(recipe_id: int) -> Dictionary:
+	return remove_favorite(recipe_id) if is_favorite(recipe_id) else add_favorite(recipe_id)
+
+
+func list_favorites(requested_page: int = 0, page_size: int = 20) -> Dictionary:
+	if not is_available():
+		return {"ok": false, "items": [], "total": 0, "page": 0, "page_count": 1, "summary": last_error()}
+	var count_rows: Array = _query("SELECT COUNT(*) AS result_count FROM favorite_recipes", [])
+	var total: int = int(count_rows[0].get("result_count", 0)) if not count_rows.is_empty() else 0
+	var page_count: int = maxi(1, ceili(float(total) / float(page_size)))
+	var page: int = clampi(requested_page, 0, page_count - 1)
+	var rows: Array = _query(
+		"SELECT recipe_id FROM favorite_recipes ORDER BY created_at DESC LIMIT ? OFFSET ?",
+		[page_size, page * page_size],
+	)
+	var items: Array[Dictionary] = []
+	for row_value: Variant in rows:
+		if row_value is not Dictionary:
+			continue
+		var recipe_id: int = int(row_value.get("recipe_id", 0))
+		var summary: Dictionary = _core.recipe_summary(recipe_id)
+		if not summary.is_empty():
+			items.append(summary)
+	return {
+		"ok": true, "items": items, "total": total, "page": page,
+		"page_count": page_count, "summary": "我的收藏",
+	}
+
+
+func record_search(query: String) -> void:
+	var clean_query: String = query.strip_edges()
+	if clean_query.is_empty() or not is_available():
+		return
+	_write("DELETE FROM recipe_search_history WHERE query = ?", [clean_query])
+	_write("INSERT INTO recipe_search_history(query) VALUES (?)", [clean_query])
+	_write(
+		"""
+		DELETE FROM recipe_search_history WHERE id NOT IN (
+		  SELECT id FROM recipe_search_history ORDER BY created_at DESC LIMIT 12
+		)
+		""",
+		[],
+	)
+
+
+func recent_searches(limit: int = 8) -> Array[String]:
+	var results: Array[String] = []
+	if not is_available():
+		return results
+	var rows: Array = _query(
+		"SELECT query FROM recipe_search_history ORDER BY created_at DESC LIMIT ?",
+		[limit],
+	)
+	for row_value: Variant in rows:
+		if row_value is Dictionary:
+			results.append(str(row_value.get("query", "")))
+	return results
+
+
 func generate_shopping_list(week_start: String) -> Dictionary:
 	var week: Dictionary = week_plan(week_start)
 	if not bool(week.get("ok", false)):
@@ -301,6 +381,14 @@ func _initialize_schema() -> bool:
 	  lactose_free_required INTEGER NOT NULL DEFAULT 0, pregnancy_note TEXT,
 	  substitution TEXT, checked INTEGER NOT NULL DEFAULT 0,
 	  UNIQUE(shopping_list_id, item_key)
+	);
+	CREATE TABLE IF NOT EXISTS favorite_recipes(
+	  id INTEGER PRIMARY KEY, recipe_id INTEGER NOT NULL UNIQUE,
+	  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+	CREATE TABLE IF NOT EXISTS recipe_search_history(
+	  id INTEGER PRIMARY KEY, query TEXT NOT NULL,
+	  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 	);
 	"""
 	if not _database.query(schema):

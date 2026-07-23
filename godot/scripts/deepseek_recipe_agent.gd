@@ -44,6 +44,7 @@ var _turn_guide_reads: int = 0
 var _web_enabled: bool = true
 var _turn_sources: Dictionary = {}
 var _turn_guide_chunks: Dictionary = {}
+var _turn_recipe_ids: Array[int] = []
 var _last_evidence_issue: String = ""
 var _last_rejected_answer: String = ""
 
@@ -173,6 +174,7 @@ func ask(user_text: String) -> Dictionary:
 	_turn_guide_reads = 0
 	_turn_sources.clear()
 	_turn_guide_chunks.clear()
+	_turn_recipe_ids.clear()
 	_last_evidence_issue = ""
 	_last_rejected_answer = ""
 	_append_history("user", clean_text)
@@ -255,7 +257,7 @@ func ask(user_text: String) -> Dictionary:
 				"content": "系统证据校验失败：%s 请先调用 search_local_guides 并用 read_local_guide 读取当前本地证据；只有本地资料不足、过期、冲突或用户要求最新时，才调用 web_search 和 read_web_page。最终回答必须引用实际读取到的本地引用键或完整 URL，不得声称已查询未读取的指南。" % evidence_issue,
 			})
 			continue
-		_append_history("assistant", content)
+		_history.append({"role": "assistant", "content": content, "recipe_ids": _turn_recipe_ids.duplicate()})
 		_store.append_log("message", {"role": "assistant", "content": content})
 		_save_state()
 		_busy = false
@@ -269,6 +271,7 @@ func ask(user_text: String) -> Dictionary:
 			"web_searches": _turn_web_searches,
 			"web_pages": _turn_web_pages,
 			"sources": _turn_sources.values(),
+			"recommended_recipe_ids": _turn_recipe_ids.duplicate(),
 		}
 
 	_busy = false
@@ -557,10 +560,21 @@ func _register_known_recipes(result: Dictionary) -> void:
 	if items_value is Array:
 		for item_value: Variant in items_value:
 			if item_value is Dictionary and item_value.has("id"):
-				_known_recipe_ids[int(item_value["id"])] = true
+				var item_recipe_id: int = int(item_value["id"])
+				_known_recipe_ids[item_recipe_id] = true
+				_remember_turn_recipe(item_recipe_id)
 	var recipe_value: Variant = result.get("recipe", null)
 	if recipe_value is Dictionary and recipe_value.has("id"):
-		_known_recipe_ids[int(recipe_value["id"])] = true
+		var detail_recipe_id: int = int(recipe_value["id"])
+		_known_recipe_ids[detail_recipe_id] = true
+		_remember_turn_recipe(detail_recipe_id)
+
+
+func _remember_turn_recipe(recipe_id: int) -> void:
+	if recipe_id <= 0 or _turn_recipe_ids.has(recipe_id):
+		return
+	if _turn_recipe_ids.size() < 12:
+		_turn_recipe_ids.append(recipe_id)
 
 
 func _save_weekly_menu(arguments: Dictionary) -> Dictionary:
@@ -841,7 +855,8 @@ func _build_context_messages() -> Array[Dictionary]:
 	var messages: Array[Dictionary] = [{"role": "system", "content": _system_prompt()}]
 	var start_index: int = maxi(0, _history.size() - MAX_CONTEXT_MESSAGES)
 	for index: int in range(start_index, _history.size()):
-		messages.append(_history[index].duplicate(true))
+		var entry: Dictionary = _history[index]
+		messages.append({"role": str(entry.get("role", "")), "content": str(entry.get("content", ""))})
 	return messages
 
 

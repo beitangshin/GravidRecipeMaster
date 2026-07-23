@@ -69,6 +69,8 @@ const DAILY_FEATURED_COUNT: int = 8
 @onready var next_page: Button = %NextPage
 @onready var page_label: Label = %PageLabel
 @onready var module_footer: Label = %ModuleFooter
+@onready var module_fav_toggle: Button = %ModuleFavToggle
+@onready var module_history_row: HFlowContainer = %ModuleHistoryRow
 
 @onready var row_1: PanelContainer = %Row1
 @onready var row_2: PanelContainer = %Row2
@@ -90,6 +92,10 @@ const DAILY_FEATURED_COUNT: int = 8
 @onready var row_2_add: Button = %Row2Add
 @onready var row_3_add: Button = %Row3Add
 @onready var row_4_add: Button = %Row4Add
+@onready var row_1_fav: Button = %Row1Fav
+@onready var row_2_fav: Button = %Row2Fav
+@onready var row_3_fav: Button = %Row3Fav
+@onready var row_4_fav: Button = %Row4Fav
 
 var export_database: DatabaseService = DatabaseService.new()
 var repository: SqliteRepository = SqliteRepository.new()
@@ -114,6 +120,8 @@ var row_titles: Array[Label] = []
 var row_metas: Array[Label] = []
 var row_badges: Array[Label] = []
 var row_add_buttons: Array[Button] = []
+var row_fav_buttons: Array[Button] = []
+var showing_favorites: bool = false
 var detail_return_screen: String = "食谱浏览"
 var help_return_screen: String = "今日概览"
 var nav_active_style: StyleBox
@@ -131,11 +139,14 @@ func _ready() -> void:
 	row_metas = [row_1_meta, row_2_meta, row_3_meta, row_4_meta]
 	row_badges = [row_1_badge, row_2_badge, row_3_badge, row_4_badge]
 	row_add_buttons = [row_1_add, row_2_add, row_3_add, row_4_add]
+	row_fav_buttons = [row_1_fav, row_2_fav, row_3_fav, row_4_fav]
 	planner_store = PlannerRepository.new()
 	planner_page.configure(planner_store)
 	shopping_page.configure(planner_store)
 	meal_slot_dialog.configure(planner_store, repository)
 	add_to_plan_dialog.configure(planner_store, repository)
+	assistant_page.configure(planner_store)
+	detail_page.configure(planner_store)
 	assistant_page.recipe_requested.connect(_show_recipe_detail)
 	assistant_page.recipe_add_requested.connect(_open_add_dialog)
 	detail_page.back_requested.connect(_back_from_detail)
@@ -349,6 +360,10 @@ func _update_navigation_state(name: String) -> void:
 
 func _configure_module(name: String) -> void:
 	module_input.text = ""
+	showing_favorites = false
+	module_fav_toggle.visible = name == "食谱浏览"
+	module_fav_toggle.set_pressed_no_signal(false)
+	module_history_row.visible = false
 	match name:
 		"食谱浏览":
 			_configure_recipes()
@@ -368,6 +383,7 @@ func _configure_recipes() -> void:
 		[_format_count(int(summary_data.get("ica_recipes", 0))), _format_count(_status_count("SAFE")), "—"],
 		["ICA 食谱", "直接通过初筛", "查询结果"],
 	)
+	_refresh_search_history_chips()
 	_run_current_query(0)
 
 
@@ -391,6 +407,40 @@ func _configure_review() -> void:
 		true, "按标题或审核原因查询", "查询", true,
 	)
 	_set_metrics(["27", "OPEN", "—"], ["数据库条目", "队列状态", "查询结果"])
+	_run_current_query(0)
+
+
+func _toggle_favorites_view(pressed: bool) -> void:
+	showing_favorites = pressed
+	module_fav_toggle.text = "★ 我的收藏" if pressed else "☆ 我的收藏"
+	module_input.editable = not pressed
+	module_action.disabled = pressed
+	_run_current_query(0)
+
+
+func _refresh_search_history_chips() -> void:
+	for child: Node in module_history_row.get_children():
+		child.queue_free()
+	if planner_store == null:
+		module_history_row.visible = false
+		return
+	var queries: Array[String] = planner_store.recent_searches(8)
+	module_history_row.visible = not queries.is_empty()
+	for query: String in queries:
+		var chip: Button = Button.new()
+		chip.text = "🕘 " + query
+		chip.pressed.connect(_apply_history_chip.bind(query))
+		module_history_row.add_child(chip)
+
+
+func _apply_history_chip(query: String) -> void:
+	if showing_favorites:
+		showing_favorites = false
+		module_fav_toggle.set_pressed_no_signal(false)
+		module_fav_toggle.text = "☆ 我的收藏"
+		module_input.editable = true
+		module_action.disabled = false
+	module_input.text = query
 	_run_current_query(0)
 
 
@@ -425,7 +475,14 @@ func _run_current_query(page: int) -> void:
 	var result: Dictionary = {}
 	match current_screen:
 		"食谱浏览":
-			result = repository.search_recipes(module_input.text, page, PAGE_SIZE)
+			if showing_favorites:
+				result = planner_store.list_favorites(page, PAGE_SIZE)
+			else:
+				var query: String = module_input.text.strip_edges()
+				if not query.is_empty():
+					planner_store.record_search(query)
+					_refresh_search_history_chips()
+				result = repository.search_recipes(module_input.text, page, PAGE_SIZE)
 		"食材词典":
 			result = repository.search_dictionary(module_input.text, page, PAGE_SIZE)
 		"审核队列":
@@ -466,6 +523,8 @@ func _render_database_rows() -> void:
 		panel.visible = false
 	for add_button: Button in row_add_buttons:
 		add_button.visible = false
+	for fav_button: Button in row_fav_buttons:
+		fav_button.visible = false
 	for index: int in range(mini(current_rows.size(), row_panels.size())):
 		var row: Dictionary = current_rows[index]
 		var presentation: Dictionary = _row_presentation(row)
@@ -474,6 +533,11 @@ func _render_database_rows() -> void:
 		row_metas[index].text = str(presentation.get("meta", ""))
 		row_badges[index].text = str(presentation.get("badge", ""))
 		row_add_buttons[index].visible = current_screen == "食谱浏览"
+		row_fav_buttons[index].visible = current_screen == "食谱浏览"
+		if current_screen == "食谱浏览":
+			var recipe_id: int = int(row.get("id", 0))
+			var is_favorite: bool = planner_store != null and planner_store.is_favorite(recipe_id)
+			row_fav_buttons[index].text = "★" if is_favorite else "☆"
 
 
 func _row_presentation(row: Dictionary) -> Dictionary:
@@ -580,6 +644,20 @@ func _row_add(row_index: int) -> void:
 	if row_index < 0 or row_index >= current_rows.size():
 		return
 	_open_add_dialog(int(current_rows[row_index].get("id", 0)))
+
+
+func _row_favorite(row_index: int) -> void:
+	if row_index < 0 or row_index >= current_rows.size() or planner_store == null:
+		return
+	var recipe_id: int = int(current_rows[row_index].get("id", 0))
+	if recipe_id <= 0:
+		return
+	planner_store.toggle_favorite(recipe_id)
+	if showing_favorites:
+		_run_current_query(current_page)
+	else:
+		var is_favorite: bool = planner_store.is_favorite(recipe_id)
+		row_fav_buttons[row_index].text = "★" if is_favorite else "☆"
 
 
 func _open_featured_recipe() -> void:
