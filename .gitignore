@@ -22,3 +22,11 @@ godot/.godot/
 godot/export/
 addons/godot-sqlite/bin/~*
 /android/
+/build/
+/game_data/
+
+# Web app
+web/frontend/node_modules/
+web/frontend/dist/
+web/backend/venv/
+web/backend/data/

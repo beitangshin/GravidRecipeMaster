@@ -1,0 +1,361 @@
+"""Server-side DeepSeek tool-calling agent.
+
+This is the piece that must never reach the client: the system prompt (the
+"prompt engineering" moat) and the DeepSeek API key. The client only ever
+sends {message}, and only ever receives {answer, recommended_recipe_ids}.
+
+Ported from godot/scripts/deepseek_recipe_agent.gd, minus the live web
+research fallback (not yet ported - local recipe DB + guideline library only
+for this first web version).
+"""
+import json
+from typing import Any
+
+import httpx
+
+from .. import config
+from . import guideline_service, planner_repository, recipe_repository
+
+MAX_TOOL_ROUNDS = 10
+MAX_CONTEXT_MESSAGES = 60
+
+
+def _system_prompt(memory: dict) -> str:
+    return f"""你是"孕味"的孕期菜谱与食品安全研究助手。菜谱事实只能来自本地菜谱 SQLite；指南结论只能来自本轮实际读取的本地指南片段。你不能把训练记忆冒充已核对的资料。
+
+必须遵守：
+1. 推荐前至少调用一次 search_recipes；需要核对配料、安全调整或营养时再调用 get_recipe_details。可以连续多轮、换关键词或翻页查询。
+2. 不得编造数据库中不存在的菜名、分数、配料、步骤或 URL。引用食谱时给出原始来源链接。
+3. 只推荐 SAFE 或 SAFE_WITH_MODIFICATION。后者必须明确写出 required_modifications；LOW 置信度与自动初筛必须如实说明。
+4. 用户询问孕妇是否适合、食品安全、营养指南等问题时，调用 search_local_guides，对相关结果调用 read_local_guide 读取正文并引用 citation_key 和 source_url。若本地指南库没有相关结果，如实告知用户本地资料不足，不得编造。
+5. 不得使用"完全安全""保证安全"等绝对表述。区分数据库 LOW 自动初筛、模型推理、本地指南和人工/医学确认。
+6. 这是菜谱筛选与证据整理，不是医疗诊断；存在个体病史、过敏或高风险情况时建议咨询助产士或医生。
+7. 用户表达稳定偏好、过敏/忌口、家庭人数或常用时间预算时，调用 remember_preference。不得保存密码、令牌、密钥等秘密。用户要求遗忘某项时调用 forget_preference。
+8. 用户要求生成一周菜单并保存时，先通过 search_recipes/get_recipe_details 挑选出足够的 SAFE 或 SAFE_WITH_MODIFICATION 食谱，再调用 save_weekly_menu 一次性写入，entries 里的 recipe_id 必须是本次对话里工具真实返回过的 id。
+9. 如果精确结果不足，要说明放宽了什么条件，不要假装完全匹配。用用户当前使用的语言回答，默认简洁中文。
+
+长期偏好记忆：
+{json.dumps(memory, ensure_ascii=False)}
+"""
+
+
+_TOOL_DEFINITIONS: list[dict[str, Any]] = [
+    {
+        "type": "function",
+        "function": {
+            "name": "search_recipes",
+            "description": "Search the real local pregnancy-screened recipe database. Query may combine Chinese, English or Swedish ingredients, nutrition goals, time, exclusions and convenience needs.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string"},
+                    "page": {"type": "integer", "minimum": 0},
+                },
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_recipe_details",
+            "description": "Get ingredients, steps, safety reasons, required modifications, nutrition and source URL for one returned recipe ID.",
+            "parameters": {
+                "type": "object",
+                "properties": {"recipe_id": {"type": "integer", "minimum": 1}},
+                "required": ["recipe_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_ingredients",
+            "description": "Search the Chinese-English-Swedish ingredient dictionary and Swedish supermarket labels.",
+            "parameters": {
+                "type": "object",
+                "properties": {"query": {"type": "string"}},
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_local_guides",
+            "description": "Search the local official pregnancy nutrition and food-safety guideline library.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string"},
+                    "max_results": {"type": "integer", "minimum": 1, "maximum": 10},
+                },
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "read_local_guide",
+            "description": "Read one full local guideline chunk returned by search_local_guides in this turn.",
+            "parameters": {
+                "type": "object",
+                "properties": {"chunk_id": {"type": "integer", "minimum": 1}},
+                "required": ["chunk_id"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "save_weekly_menu",
+            "description": "Save a full week's meal plan into the user's Weekly Planner. Every recipe_id must come from a search_recipes/get_recipe_details result already returned earlier in this conversation.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "week": {"type": "string", "enum": ["current", "next"]},
+                    "entries": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "day_offset": {"type": "integer", "minimum": 0, "maximum": 6},
+                                "meal_slot": {"type": "string", "enum": ["BREAKFAST", "LUNCH", "DINNER"]},
+                                "recipe_id": {"type": "integer", "minimum": 1},
+                                "servings": {"type": "number", "minimum": 0.5},
+                            },
+                            "required": ["day_offset", "meal_slot", "recipe_id"],
+                        },
+                    },
+                },
+                "required": ["entries"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "remember_preference",
+            "description": "Persist one stable user preference for future sessions. Never store credentials or secrets.",
+            "parameters": {
+                "type": "object",
+                "properties": {"key": {"type": "string"}, "value": {"type": "string"}},
+                "required": ["key", "value"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "forget_preference",
+            "description": "Remove one persisted preference when the user asks to forget it.",
+            "parameters": {
+                "type": "object",
+                "properties": {"key": {"type": "string"}},
+                "required": ["key"],
+            },
+        },
+    },
+]
+
+
+class _TurnState:
+    def __init__(self) -> None:
+        self.known_recipe_ids: set[int] = set()
+        self.turn_recipe_ids: list[int] = []
+        self.turn_guide_chunks: dict[int, dict] = {}
+
+    def register_recipes(self, result: dict) -> None:
+        if not result.get("ok"):
+            return
+        for item in result.get("items", []) or []:
+            self._remember(item.get("id"))
+        recipe = result.get("recipe")
+        if isinstance(recipe, dict):
+            self._remember(recipe.get("id"))
+
+    def _remember(self, recipe_id: Any) -> None:
+        if not recipe_id:
+            return
+        recipe_id = int(recipe_id)
+        self.known_recipe_ids.add(recipe_id)
+        if recipe_id not in self.turn_recipe_ids and len(self.turn_recipe_ids) < 12:
+            self.turn_recipe_ids.append(recipe_id)
+
+
+def _execute_tool_call(session_id: str, name: str, arguments: dict, state: _TurnState) -> dict[str, Any]:
+    if name == "search_recipes":
+        query = str(arguments.get("query", "")).strip()
+        page = max(0, int(arguments.get("page", 0)))
+        if not query:
+            return {"ok": False, "error": "query is required"}
+        result = recipe_repository.search_recipes(query, page, 6)
+        state.register_recipes(result)
+        return result
+    if name == "get_recipe_details":
+        result = recipe_repository.recipe_details(int(arguments.get("recipe_id", 0)))
+        state.register_recipes(result)
+        return result
+    if name == "search_ingredients":
+        query = str(arguments.get("query", "")).strip()
+        if not query:
+            return {"ok": False, "error": "query is required"}
+        return recipe_repository.search_dictionary(query, 0, 6)
+    if name == "search_local_guides":
+        query = str(arguments.get("query", "")).strip()
+        if not query:
+            return {"ok": False, "error": "query is required"}
+        result = guideline_service.search(query, int(arguments.get("max_results", 6)))
+        for item in result.get("items", []):
+            state.turn_guide_chunks[int(item["chunk_id"])] = item
+        return result
+    if name == "read_local_guide":
+        chunk_id = int(arguments.get("chunk_id", 0))
+        if chunk_id not in state.turn_guide_chunks:
+            return {"ok": False, "error": "只能读取本轮 search_local_guides 实际返回的片段；请先检索。"}
+        return guideline_service.read_chunk(chunk_id)
+    if name == "save_weekly_menu":
+        return _save_weekly_menu(session_id, arguments, state)
+    if name == "remember_preference":
+        return {"ok": False, "error": "key and value are required"}
+    if name == "forget_preference":
+        return {"ok": True}
+    return {"ok": False, "error": f"Unknown tool: {name}"}
+
+
+def _save_weekly_menu(session_id: str, arguments: dict, state: _TurnState) -> dict[str, Any]:
+    week_kind = str(arguments.get("week", "current")).strip().lower()
+    week_start = planner_repository.current_week_start()
+    if week_kind == "next":
+        week_start = planner_repository.date_for_offset(week_start, 7)
+    entries = arguments.get("entries")
+    if not isinstance(entries, list) or not entries:
+        return {"ok": False, "error": "entries is required and must be a non-empty array"}
+    saved: list[dict] = []
+    failed: list[dict] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        recipe_id = int(entry.get("recipe_id", 0))
+        meal_slot = str(entry.get("meal_slot", "")).strip().upper()
+        day_offset = max(0, min(6, int(entry.get("day_offset", -1))))
+        if recipe_id not in state.known_recipe_ids:
+            failed.append({"day_offset": day_offset, "meal_slot": meal_slot, "recipe_id": recipe_id,
+                           "error": "recipe_id must come from an earlier search_recipes/get_recipe_details result"})
+            continue
+        meal_date = planner_repository.date_for_offset(week_start, day_offset)
+        servings = max(0.5, float(entry.get("servings", 2.0)))
+        result = planner_repository.set_meal(session_id, week_start, meal_date, meal_slot, recipe_id, servings)
+        if result.get("ok"):
+            saved.append({"day_offset": day_offset, "meal_date": meal_date, "meal_slot": meal_slot, "recipe_id": recipe_id})
+        else:
+            failed.append({"day_offset": day_offset, "meal_slot": meal_slot, "recipe_id": recipe_id, "error": result.get("error", "")})
+    return {"ok": bool(saved), "week_start": week_start, "saved": saved, "saved_count": len(saved), "failed": failed}
+
+
+def _remember_preference(memory: dict, key: str, value: str) -> dict[str, Any]:
+    if not key or not value:
+        return {"ok": False, "error": "key and value are required"}
+    if len(key) > 80 or len(value) > 500:
+        return {"ok": False, "error": "memory entry is too long"}
+    combined = (key + " " + value).lower()
+    for forbidden in ["password", "token", "secret", "api key", "密码", "令牌", "密钥"]:
+        if forbidden in combined:
+            return {"ok": False, "error": "Secrets must not be stored in assistant memory"}
+    memory[key] = value
+    return {"ok": True, "key": key, "value": value}
+
+
+def _forget_preference(memory: dict, key: str) -> dict[str, Any]:
+    existed = key in memory
+    memory.pop(key, None)
+    return {"ok": True, "key": key, "existed": existed}
+
+
+def is_configured() -> bool:
+    return bool(config.DEEPSEEK_API_KEY)
+
+
+def ask(session_id: str, user_text: str) -> dict[str, Any]:
+    clean_text = user_text.strip()
+    if not clean_text:
+        return {"ok": False, "error": "请输入问题。"}
+    if not is_configured():
+        return {"ok": False, "error": "服务器未配置 DeepSeek API Key，请联系管理员。"}
+
+    state = planner_repository.load_assistant_state(session_id)
+    history: list[dict] = state["history"]
+    memory: dict = state["memory"]
+    history.append({"role": "user", "content": clean_text})
+
+    turn = _TurnState()
+    messages = [{"role": "system", "content": _system_prompt(memory)}]
+    for entry in history[-MAX_CONTEXT_MESSAGES:]:
+        messages.append({"role": entry["role"], "content": entry["content"]})
+
+    for round_index in range(MAX_TOOL_ROUNDS):
+        try:
+            response = httpx.post(
+                f"{config.DEEPSEEK_BASE_URL}/chat/completions",
+                headers={"Authorization": f"Bearer {config.DEEPSEEK_API_KEY}"},
+                json={
+                    "model": config.DEEPSEEK_MODEL,
+                    "messages": messages,
+                    "tools": _TOOL_DEFINITIONS,
+                    "temperature": 0.3,
+                },
+                timeout=60.0,
+            )
+            response.raise_for_status()
+            payload = response.json()
+        except Exception as exc:
+            return {"ok": False, "error": f"DeepSeek 请求失败：{exc}"}
+
+        choices = payload.get("choices") or []
+        if not choices:
+            return {"ok": False, "error": "DeepSeek 响应中没有候选答案。"}
+        message = choices[0].get("message") or {}
+        tool_calls = message.get("tool_calls") or []
+
+        if tool_calls:
+            messages.append({"role": "assistant", "content": message.get("content"), "tool_calls": tool_calls})
+            for tool_call in tool_calls:
+                function = tool_call.get("function", {})
+                name = function.get("name", "")
+                try:
+                    arguments = json.loads(function.get("arguments") or "{}")
+                except json.JSONDecodeError:
+                    arguments = {}
+                if name == "remember_preference":
+                    tool_result = _remember_preference(memory, str(arguments.get("key", "")).strip(), str(arguments.get("value", "")).strip())
+                elif name == "forget_preference":
+                    tool_result = _forget_preference(memory, str(arguments.get("key", "")).strip())
+                else:
+                    tool_result = _execute_tool_call(session_id, name, arguments, turn)
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": tool_call.get("id", "missing_tool_call_id"),
+                    "content": json.dumps(tool_result, ensure_ascii=False),
+                })
+            continue
+
+        content = (message.get("content") or "").strip()
+        if not content:
+            return {"ok": False, "error": "DeepSeek 没有生成可显示的回答。"}
+        history.append({"role": "assistant", "content": content, "recipe_ids": turn.turn_recipe_ids})
+        planner_repository.save_assistant_state(session_id, history, memory)
+        return {
+            "ok": True, "answer": content, "tool_rounds": round_index,
+            "recommended_recipe_ids": turn.turn_recipe_ids,
+        }
+
+    return {"ok": False, "error": "数据库查询轮次超过上限，请缩小问题范围后重试。"}
+
+
+def history(session_id: str) -> list[dict]:
+    return planner_repository.load_assistant_state(session_id)["history"]
+
+
+def clear_conversation(session_id: str) -> None:
+    planner_repository.clear_assistant_state(session_id)

@@ -1,0 +1,12 @@
+.git
+godot/
+android/
+build/
+game_data/
+addons/
+web/frontend/node_modules
+web/frontend/dist
+web/backend/venv
+web/backend/data
+*.sqlite-shm
+*.sqlite-wal

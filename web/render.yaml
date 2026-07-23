@@ -1,0 +1,25 @@
+# Render.com Blueprint - https://render.com/docs/blueprint-spec
+# After creating a Render account (free tier), go to New > Blueprint,
+# point it at this repo/branch, and Render will read this file.
+#
+# Free tier caveat: Render's free web services use an ephemeral
+# filesystem - planner.sqlite (weekly plan / favorites / search history)
+# will reset on every redeploy or restart. Fine for a demo; upgrade to a
+# paid plan with a persistent disk (or swap PLANNER_DB_PATH for a managed
+# Postgres) before relying on this for real users.
+services:
+  - type: web
+    name: gravidrecipemaster-web
+    runtime: docker
+    dockerfilePath: ./web/Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      - key: OPEN_CLAUDE_AGENT_DEEPSEEK_API_KEY
+        sync: false
+      - key: OPEN_CLAUDE_AGENT_DEEPSEEK_BASE_URL
+        value: https://api.deepseek.com
+      - key: OPEN_CLAUDE_AGENT_DEEPSEEK_MODEL
+        value: deepseek-chat
+      - key: CORS_ORIGINS
+        value: ""
