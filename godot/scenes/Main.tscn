@@ -255,10 +255,10 @@ text = "?"
 [node name="MainMargin" type="MarginContainer" parent="Shell"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 18
 
 [node name="MainContent" type="VBoxContainer" parent="Shell/MainMargin"]
 layout_mode = 2
@@ -634,15 +634,65 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
 
-[node name="AssistantPage" parent="Shell/MainMargin/MainContent" instance=ExtResource("4_assistant")]
+[node name="AssistantScroll" type="ScrollContainer" parent="Shell/MainMargin/MainContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="RecipeDetail" parent="Shell/MainMargin/MainContent" instance=ExtResource("5_detail")]
+[node name="AssistantPage" parent="Shell/MainMargin/MainContent/AssistantScroll" instance=ExtResource("4_assistant")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
 
-[node name="WeeklyPlanner" parent="Shell/MainMargin/MainContent" instance=ExtResource("6_planner")]
+[node name="RecipeDetailScroll" type="ScrollContainer" parent="Shell/MainMargin/MainContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="ShoppingList" parent="Shell/MainMargin/MainContent" instance=ExtResource("7_shopping")]
+[node name="RecipeDetail" parent="Shell/MainMargin/MainContent/RecipeDetailScroll" instance=ExtResource("5_detail")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
 
-[node name="HelpPage" parent="Shell/MainMargin/MainContent" instance=ExtResource("10_help")]
+[node name="WeeklyPlannerScroll" type="ScrollContainer" parent="Shell/MainMargin/MainContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="WeeklyPlanner" parent="Shell/MainMargin/MainContent/WeeklyPlannerScroll" instance=ExtResource("6_planner")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+
+[node name="ShoppingListScroll" type="ScrollContainer" parent="Shell/MainMargin/MainContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ShoppingList" parent="Shell/MainMargin/MainContent/ShoppingListScroll" instance=ExtResource("7_shopping")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+
+[node name="HelpScroll" type="ScrollContainer" parent="Shell/MainMargin/MainContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="HelpPage" parent="Shell/MainMargin/MainContent/HelpScroll" instance=ExtResource("10_help")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
 
 [node name="ModuleContent" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModuleScroll/ModulePage"]
 layout_mode = 2
@@ -1215,4 +1265,4 @@ timeout = 12.0
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/Pagination/PreviousPage" to="." method="_previous_page"]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModuleScroll/ModulePage/ModuleContent/Pagination/NextPage" to="." method="_next_page"]
 [connection signal="pressed" from="Shell/TopBar/TopBarMargin/Row/HelpButton" to="." method="_show_help"]
-[connection signal="back_requested" from="Shell/MainMargin/MainContent/HelpPage" to="." method="_back_from_help"]
+[connection signal="back_requested" from="Shell/MainMargin/MainContent/HelpScroll/HelpPage" to="." method="_back_from_help"]

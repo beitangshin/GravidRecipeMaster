@@ -45,11 +45,16 @@ const DAILY_FEATURED_COUNT: int = 8
 @onready var lower: VBoxContainer = %Lower
 
 @onready var module_scroll: ScrollContainer = %ModuleScroll
-@onready var assistant_page: AssistantPage = $Shell/MainMargin/MainContent/AssistantPage
-@onready var detail_page: RecipeDetailPage = $Shell/MainMargin/MainContent/RecipeDetail
-@onready var planner_page: WeeklyPlannerPage = $Shell/MainMargin/MainContent/WeeklyPlanner
-@onready var shopping_page: ShoppingListPage = $Shell/MainMargin/MainContent/ShoppingList
-@onready var help_page: HelpPage = $Shell/MainMargin/MainContent/HelpPage
+@onready var assistant_scroll: ScrollContainer = %AssistantScroll
+@onready var assistant_page: AssistantPage = $Shell/MainMargin/MainContent/AssistantScroll/AssistantPage
+@onready var detail_scroll: ScrollContainer = %RecipeDetailScroll
+@onready var detail_page: RecipeDetailPage = $Shell/MainMargin/MainContent/RecipeDetailScroll/RecipeDetail
+@onready var planner_scroll: ScrollContainer = %WeeklyPlannerScroll
+@onready var planner_page: WeeklyPlannerPage = $Shell/MainMargin/MainContent/WeeklyPlannerScroll/WeeklyPlanner
+@onready var shopping_scroll: ScrollContainer = %ShoppingListScroll
+@onready var shopping_page: ShoppingListPage = $Shell/MainMargin/MainContent/ShoppingListScroll/ShoppingList
+@onready var help_scroll: ScrollContainer = %HelpScroll
+@onready var help_page: HelpPage = $Shell/MainMargin/MainContent/HelpScroll/HelpPage
 @onready var meal_slot_dialog: MealSlotDialog = $MealSlotDialog
 @onready var add_to_plan_dialog: AddToPlanDialog = $AddToPlanDialog
 @onready var module_eyebrow: Label = %ModuleEyebrow
@@ -314,11 +319,11 @@ func _show_screen(name: String) -> void:
 	hero.visible = is_home
 	stats.visible = is_home
 	lower.visible = is_home
-	assistant_page.visible = is_assistant
-	detail_page.visible = false
-	help_page.visible = false
-	planner_page.visible = is_planner
-	shopping_page.visible = is_shopping
+	assistant_scroll.visible = is_assistant
+	detail_scroll.visible = false
+	help_scroll.visible = false
+	planner_scroll.visible = is_planner
+	shopping_scroll.visible = is_shopping
 	module_scroll.visible = not is_home and not is_assistant and not is_planner and not is_shopping
 	if is_home:
 		screen_title.text = "今天也要好好吃饭"
@@ -677,11 +682,11 @@ func _show_recipe_detail(recipe_id: int) -> void:
 	stats.visible = false
 	lower.visible = false
 	module_scroll.visible = false
-	assistant_page.visible = false
-	planner_page.visible = false
-	shopping_page.visible = false
-	help_page.visible = false
-	detail_page.visible = true
+	assistant_scroll.visible = false
+	planner_scroll.visible = false
+	shopping_scroll.visible = false
+	help_scroll.visible = false
+	detail_scroll.visible = true
 	screen_title.text = "本地菜谱详情"
 	header_subtitle.text = "配料、份量、完整做法和孕期调整均直接从本地 SQLite 读取"
 	detail_page.show_recipe(recipe_id)
@@ -699,11 +704,11 @@ func _show_help() -> void:
 	stats.visible = false
 	lower.visible = false
 	module_scroll.visible = false
-	assistant_page.visible = false
-	planner_page.visible = false
-	shopping_page.visible = false
-	detail_page.visible = false
-	help_page.visible = true
+	assistant_scroll.visible = false
+	planner_scroll.visible = false
+	shopping_scroll.visible = false
+	detail_scroll.visible = false
+	help_scroll.visible = true
 	screen_title.text = "帮助与常见问题"
 	header_subtitle.text = "怎么用这个 App，以及一些提示语是什么意思"
 
