@@ -181,7 +181,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.965, 0.957, 0.933, 1)
 
-[node name="Shell" type="VBoxContainer" parent="."]
+[node name="Shell" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -190,94 +190,213 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 0
 
-[node name="TopBar" type="PanelContainer" parent="Shell"]
-custom_minimum_size = Vector2(0, 60)
+[node name="Sidebar" type="PanelContainer" parent="Shell"]
+custom_minimum_size = Vector2(226, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBox_sidebar")
 
-[node name="TopBarMargin" type="MarginContainer" parent="Shell/TopBar"]
+[node name="SidebarMargin" type="MarginContainer" parent="Shell/Sidebar"]
 layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
 
-[node name="Brand" type="HBoxContainer" parent="Shell/TopBar/TopBarMargin"]
+[node name="SidebarContent" type="VBoxContainer" parent="Shell/Sidebar/SidebarMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Brand" type="HBoxContainer" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
 layout_mode = 2
 theme_override_constants/separation = 11
 
-[node name="Logo" type="PanelContainer" parent="Shell/TopBar/TopBarMargin/Brand"]
-custom_minimum_size = Vector2(38, 38)
+[node name="Logo" type="PanelContainer" parent="Shell/Sidebar/SidebarMargin/SidebarContent/Brand"]
+custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
-size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBox_logo")
 
-[node name="Mark" type="Label" parent="Shell/TopBar/TopBarMargin/Brand/Logo"]
+[node name="Mark" type="Label" parent="Shell/Sidebar/SidebarMargin/SidebarContent/Brand/Logo"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "G"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BrandText" type="VBoxContainer" parent="Shell/TopBar/TopBarMargin/Brand"]
+[node name="BrandText" type="VBoxContainer" parent="Shell/Sidebar/SidebarMargin/SidebarContent/Brand"]
 layout_mode = 2
-size_flags_vertical = 4
 theme_override_constants/separation = -2
 
-[node name="Name" type="Label" parent="Shell/TopBar/TopBarMargin/Brand/BrandText"]
+[node name="Name" type="Label" parent="Shell/Sidebar/SidebarMargin/SidebarContent/Brand/BrandText"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.963, 0.98, 0.953, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "孕味"
 
-[node name="Subname" type="Label" parent="Shell/TopBar/TopBarMargin/Brand/BrandText"]
+[node name="Subname" type="Label" parent="Shell/Sidebar/SidebarMargin/SidebarContent/Brand/BrandText"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.64, 0.769, 0.698, 1)
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 11
 text = "GRAVID RECIPE"
+
+[node name="BrandTagline" type="Label" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67, 0.792, 0.722, 1)
+theme_override_font_sizes/font_size = 12
+text = "科学吃饭，也可以很好吃"
+
+[node name="TopSpacer" type="Control" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+
+[node name="NavLabel" type="Label" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.49, 0.65, 0.575, 1)
+theme_override_font_sizes/font_size = 11
+text = "工作台"
+
+[node name="Home" type="Button" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.086, 0.224, 0.176, 1)
+theme_override_colors/font_hover_color = Color(0.086, 0.224, 0.176, 1)
+theme_override_styles/normal = SubResource("StyleBox_nav_active")
+theme_override_styles/hover = SubResource("StyleBox_nav_active")
+text = "●   今日概览"
+alignment = 0
+
+[node name="Recipes" type="Button" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_nav")
+theme_override_styles/hover = SubResource("StyleBox_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
+text = "◇   食谱浏览"
+alignment = 0
+
+[node name="Assistant" type="Button" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_nav")
+theme_override_styles/hover = SubResource("StyleBox_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
+text = "✦   AI 助手"
+alignment = 0
+
+[node name="Planner" type="Button" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_nav")
+theme_override_styles/hover = SubResource("StyleBox_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
+text = "□   每周计划"
+alignment = 0
+
+[node name="Shopping" type="Button" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_nav")
+theme_override_styles/hover = SubResource("StyleBox_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
+text = "▱   购物清单"
+alignment = 0
+
+[node name="Dictionary" type="Button" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_nav")
+theme_override_styles/hover = SubResource("StyleBox_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
+text = "A   食材词典"
+alignment = 0
+
+[node name="Review" type="Button" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBox_nav")
+theme_override_styles/hover = SubResource("StyleBox_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
+text = "!    审核队列"
+alignment = 0
+
+[node name="SidebarFlex" type="Control" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ModeCard" type="PanelContainer" parent="Shell/Sidebar/SidebarMargin/SidebarContent"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_mode")
+
+[node name="ModeText" type="VBoxContainer" parent="Shell/Sidebar/SidebarMargin/SidebarContent/ModeCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ModeTitle" type="Label" parent="Shell/Sidebar/SidebarMargin/SidebarContent/ModeCard/ModeText"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.965, 0.941, 1)
+theme_override_font_sizes/font_size = 13
+text = "本地数据模式"
+
+[node name="ModeStatus" type="Label" parent="Shell/Sidebar/SidebarMargin/SidebarContent/ModeCard/ModeText"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.612, 0.788, 0.694, 1)
+theme_override_font_sizes/font_size = 12
+text = "●  23,426 道配方可用"
 
 [node name="MainMargin" type="MarginContainer" parent="Shell"]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
-
-[node name="MainScroll" type="ScrollContainer" parent="Shell/MainMargin"]
-layout_mode = 2
-horizontal_scroll_mode = 0
-
-[node name="MainContent" type="VBoxContainer" parent="Shell/MainMargin/MainScroll"]
-layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 18
+
+[node name="MainContent" type="VBoxContainer" parent="Shell/MainMargin"]
+layout_mode = 2
 theme_override_constants/separation = 13
 
-[node name="Header" type="HBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent"]
+[node name="Header" type="HBoxContainer" parent="Shell/MainMargin/MainContent"]
 layout_mode = 2
 
-[node name="HeaderText" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/Header"]
+[node name="HeaderText" type="VBoxContainer" parent="Shell/MainMargin/MainContent/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 1
 
-[node name="ScreenTitle" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Header/HeaderText"]
+[node name="ScreenTitle" type="Label" parent="Shell/MainMargin/MainContent/Header/HeaderText"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.086, 0.224, 0.176, 1)
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 25
 text = "今天也要好好吃饭"
 
-[node name="HeaderSubtitle" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Header/HeaderText"]
+[node name="HeaderSubtitle" type="Label" parent="Shell/MainMargin/MainContent/Header/HeaderText"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.38, 0.451, 0.416, 1)
-theme_override_font_sizes/font_size = 12
-autowrap_mode = 2
+theme_override_font_sizes/font_size = 13
 text = "为你整理孕期友好的温热餐食和采购计划"
 
-[node name="Date" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Header"]
+[node name="Date" type="Label" parent="Shell/MainMargin/MainContent/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.353, 0.427, 0.388, 1)
@@ -285,35 +404,36 @@ theme_override_font_sizes/font_size = 13
 text = "2026年7月22日 · 周三"
 vertical_alignment = 1
 
-[node name="Hero" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent"]
+[node name="Hero" type="PanelContainer" parent="Shell/MainMargin/MainContent"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 210)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBox_hero")
 
-[node name="HeroPadding" type="MarginContainer" parent="Shell/MainMargin/MainScroll/MainContent/Hero"]
+[node name="HeroPadding" type="MarginContainer" parent="Shell/MainMargin/MainContent/Hero"]
 layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 18
 
-[node name="HeroRow" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding"]
+[node name="HeroRow" type="HBoxContainer" parent="Shell/MainMargin/MainContent/Hero/HeroPadding"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 18
 
-[node name="HeroCopy" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow"]
+[node name="HeroCopy" type="VBoxContainer" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 7
 
-[node name="Eyebrow" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy"]
+[node name="Eyebrow" type="Label" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.812, 0.345, 0.247, 1)
 theme_override_font_sizes/font_size = 12
 text = "今日随机精选"
 
-[node name="FeaturedTitle" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy"]
+[node name="FeaturedTitle" type="Label" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -322,18 +442,18 @@ theme_override_font_sizes/font_size = 25
 text = "Sojabakad sesamlax\nmed zucchinispaghetti"
 autowrap_mode = 2
 
-[node name="FeaturedMeta" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy"]
+[node name="FeaturedMeta" type="Label" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.38, 0.443, 0.408, 1)
 theme_override_font_sizes/font_size = 12
 text = "高蛋白 · 高铁 · 高纤维 · 综合 87.2"
 
-[node name="HeroActions" type="HBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy"]
+[node name="HeroActions" type="HBoxContainer" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy"]
 layout_mode = 2
 theme_override_constants/separation = 9
 
-[node name="OpenRecipe" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions"]
+[node name="OpenRecipe" type="Button" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -343,14 +463,14 @@ theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "查看本地菜谱  →"
 
-[node name="PreviousFeatured" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions"]
+[node name="PreviousFeatured" type="Button" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 tooltip_text = "上一道今日精选"
 text = "‹"
 
-[node name="FeaturedPosition" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions"]
+[node name="FeaturedPosition" type="Label" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(42, 36)
 layout_mode = 2
@@ -360,18 +480,18 @@ text = "1 / 8"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NextFeatured" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions"]
+[node name="NextFeatured" type="Button" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 tooltip_text = "下一道今日精选"
 text = "›"
 
-[node name="SafetyBadge" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions"]
+[node name="SafetyBadge" type="PanelContainer" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBox_badge")
 
-[node name="HeroStatus" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions/SafetyBadge"]
+[node name="HeroStatus" type="Label" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions/SafetyBadge"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.196, 0.431, 0.267, 1)
@@ -379,220 +499,220 @@ theme_override_font_sizes/font_size = 11
 text = "✓ 自动初筛 SAFE · LOW"
 vertical_alignment = 1
 
-[node name="HeroImage" type="TextureRect" parent="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow"]
+[node name="HeroImage" type="TextureRect" parent="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 150)
+custom_minimum_size = Vector2(350, 0)
 layout_mode = 2
 texture = ExtResource("3_hero")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Stats" type="GridContainer" parent="Shell/MainMargin/MainScroll/MainContent"]
+[node name="Stats" type="HBoxContainer" parent="Shell/MainMargin/MainContent"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
-columns = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
+theme_override_constants/separation = 10
 
-[node name="SafeCard" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/Stats"]
+[node name="SafeCard" type="PanelContainer" parent="Shell/MainMargin/MainContent/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBox_stat_green")
 
-[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/Stats/SafeCard"]
+[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainContent/Stats/SafeCard"]
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="SafeValue" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Stats/SafeCard/Content"]
+[node name="SafeValue" type="Label" parent="Shell/MainMargin/MainContent/Stats/SafeCard/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.145, 0.4, 0.231, 1)
 theme_override_font_sizes/font_size = 22
 text = "8,733"
 
-[node name="Label" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Stats/SafeCard/Content"]
+[node name="Label" type="Label" parent="Shell/MainMargin/MainContent/Stats/SafeCard/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.278, 0.435, 0.325, 1)
 theme_override_font_sizes/font_size = 11
 text = "自动初筛通过"
 
-[node name="ModifyCard" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/Stats"]
+[node name="ModifyCard" type="PanelContainer" parent="Shell/MainMargin/MainContent/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBox_stat_gold")
 
-[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/Stats/ModifyCard"]
+[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainContent/Stats/ModifyCard"]
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="ModifyValue" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Stats/ModifyCard/Content"]
+[node name="ModifyValue" type="Label" parent="Shell/MainMargin/MainContent/Stats/ModifyCard/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.608, 0.424, 0.118, 1)
 theme_override_font_sizes/font_size = 22
 text = "14,156"
 
-[node name="Label" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Stats/ModifyCard/Content"]
+[node name="Label" type="Label" parent="Shell/MainMargin/MainContent/Stats/ModifyCard/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.514, 0.4, 0.22, 1)
 theme_override_font_sizes/font_size = 11
 text = "简单调整后可用"
 
-[node name="AvoidCard" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/Stats"]
+[node name="AvoidCard" type="PanelContainer" parent="Shell/MainMargin/MainContent/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBox_stat_coral")
 
-[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/Stats/AvoidCard"]
+[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainContent/Stats/AvoidCard"]
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="AvoidValue" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Stats/AvoidCard/Content"]
+[node name="AvoidValue" type="Label" parent="Shell/MainMargin/MainContent/Stats/AvoidCard/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.69, 0.259, 0.204, 1)
 theme_override_font_sizes/font_size = 22
 text = "510"
 
-[node name="Label" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Stats/AvoidCard/Content"]
+[node name="Label" type="Label" parent="Shell/MainMargin/MainContent/Stats/AvoidCard/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.573, 0.333, 0.29, 1)
 theme_override_font_sizes/font_size = 11
 text = "孕期建议避开"
 
-[node name="ReviewCard" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/Stats"]
+[node name="ReviewCard" type="PanelContainer" parent="Shell/MainMargin/MainContent/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBox_stat_blue")
 
-[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/Stats/ReviewCard"]
+[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainContent/Stats/ReviewCard"]
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="ReviewValue" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Stats/ReviewCard/Content"]
+[node name="ReviewValue" type="Label" parent="Shell/MainMargin/MainContent/Stats/ReviewCard/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.212, 0.416, 0.424, 1)
 theme_override_font_sizes/font_size = 22
 text = "27"
 
-[node name="Label" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Stats/ReviewCard/Content"]
+[node name="Label" type="Label" parent="Shell/MainMargin/MainContent/Stats/ReviewCard/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.329, 0.471, 0.475, 1)
 theme_override_font_sizes/font_size = 11
 text = "等待人工复核"
 
-[node name="Lower" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent"]
+[node name="Lower" type="HBoxContainer" parent="Shell/MainMargin/MainContent"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="QuickPanel" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/Lower"]
+[node name="QuickPanel" type="PanelContainer" parent="Shell/MainMargin/MainContent/Lower"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="QuickContent" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel"]
+[node name="QuickContent" type="VBoxContainer" parent="Shell/MainMargin/MainContent/Lower/QuickPanel"]
 layout_mode = 2
 theme_override_constants/separation = 9
 
-[node name="QuickTitle" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent"]
+[node name="QuickTitle" type="Label" parent="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.086, 0.224, 0.176, 1)
 theme_override_font_sizes/font_size = 17
 text = "快速找一道"
 
-[node name="QuickSubtitle" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent"]
+[node name="QuickSubtitle" type="Label" parent="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.416, 0.482, 0.447, 1)
 theme_override_font_sizes/font_size = 11
 text = "从 23,399 道 ICA 食谱中按你的需求筛选"
 
-[node name="Filters" type="GridContainer" parent="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent"]
+[node name="Filters" type="GridContainer" parent="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent"]
 layout_mode = 2
 size_flags_vertical = 3
-columns = 2
+columns = 3
 
-[node name="Under30" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters"]
+[node name="Under30" type="Button" parent="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters"]
 layout_mode = 2
 text = "30 分钟内"
 
-[node name="IronBeef" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters"]
+[node name="IronBeef" type="Button" parent="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters"]
 layout_mode = 2
 text = "补铁牛肉"
 
-[node name="HighFiber" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters"]
+[node name="HighFiber" type="Button" parent="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters"]
 layout_mode = 2
 text = "高纤维"
 
-[node name="Salmon" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters"]
+[node name="Salmon" type="Button" parent="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters"]
 layout_mode = 2
 text = "三文鱼"
 
-[node name="LowBloating" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters"]
+[node name="LowBloating" type="Button" parent="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters"]
 layout_mode = 2
 text = "低胀气"
 
-[node name="Freezer" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters"]
+[node name="Freezer" type="Button" parent="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters"]
 layout_mode = 2
 text = "可冷冻"
 
-[node name="DataPanel" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/Lower"]
+[node name="DataPanel" type="PanelContainer" parent="Shell/MainMargin/MainContent/Lower"]
+custom_minimum_size = Vector2(270, 0)
 layout_mode = 2
 
-[node name="DataContent" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/Lower/DataPanel"]
+[node name="DataContent" type="VBoxContainer" parent="Shell/MainMargin/MainContent/Lower/DataPanel"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Lower/DataPanel/DataContent"]
+[node name="Title" type="Label" parent="Shell/MainMargin/MainContent/Lower/DataPanel/DataContent"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.086, 0.224, 0.176, 1)
 theme_override_font_sizes/font_size = 17
 text = "数据准备度"
 
-[node name="CoverageLabel" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Lower/DataPanel/DataContent"]
+[node name="CoverageLabel" type="Label" parent="Shell/MainMargin/MainContent/Lower/DataPanel/DataContent"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 11
 text = "ICA 菜谱 23,399 / 23,399"
 
-[node name="CoverageBar" type="ProgressBar" parent="Shell/MainMargin/MainScroll/MainContent/Lower/DataPanel/DataContent"]
+[node name="CoverageBar" type="ProgressBar" parent="Shell/MainMargin/MainContent/Lower/DataPanel/DataContent"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 value = 100.0
 show_percentage = false
 
-[node name="ProteinLabel" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Lower/DataPanel/DataContent"]
+[node name="ProteinLabel" type="Label" parent="Shell/MainMargin/MainContent/Lower/DataPanel/DataContent"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 11
 text = "精确蛋白质值 14,530 条"
 
-[node name="ProteinBar" type="ProgressBar" parent="Shell/MainMargin/MainScroll/MainContent/Lower/DataPanel/DataContent"]
+[node name="ProteinBar" type="ProgressBar" parent="Shell/MainMargin/MainContent/Lower/DataPanel/DataContent"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 value = 62.0
 show_percentage = false
 
-[node name="DictionaryLabel" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Lower/DataPanel/DataContent"]
+[node name="DictionaryLabel" type="Label" parent="Shell/MainMargin/MainContent/Lower/DataPanel/DataContent"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 11
 text = "三语食材词典 113 条"
 
-[node name="DictionaryBar" type="ProgressBar" parent="Shell/MainMargin/MainScroll/MainContent/Lower/DataPanel/DataContent"]
+[node name="DictionaryBar" type="ProgressBar" parent="Shell/MainMargin/MainContent/Lower/DataPanel/DataContent"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 value = 45.0
 show_percentage = false
 
-[node name="SafetyNote" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/Lower/DataPanel/DataContent"]
+[node name="SafetyNote" type="Label" parent="Shell/MainMargin/MainContent/Lower/DataPanel/DataContent"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.62, 0.373, 0.251, 1)
@@ -601,48 +721,48 @@ text = "⚠ 自动初筛不是人工医学审核\n食用前请核对原链接和
 vertical_alignment = 2
 autowrap_mode = 2
 
-[node name="ModulePage" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent"]
+[node name="ModulePage" type="PanelContainer" parent="Shell/MainMargin/MainContent"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="AssistantPage" parent="Shell/MainMargin/MainScroll/MainContent" instance=ExtResource("4_assistant")]
+[node name="AssistantPage" parent="Shell/MainMargin/MainContent" instance=ExtResource("4_assistant")]
 
-[node name="RecipeDetail" parent="Shell/MainMargin/MainScroll/MainContent" instance=ExtResource("5_detail")]
+[node name="RecipeDetail" parent="Shell/MainMargin/MainContent" instance=ExtResource("5_detail")]
 
-[node name="WeeklyPlanner" parent="Shell/MainMargin/MainScroll/MainContent" instance=ExtResource("6_planner")]
+[node name="WeeklyPlanner" parent="Shell/MainMargin/MainContent" instance=ExtResource("6_planner")]
 
-[node name="ShoppingList" parent="Shell/MainMargin/MainScroll/MainContent" instance=ExtResource("7_shopping")]
+[node name="ShoppingList" parent="Shell/MainMargin/MainContent" instance=ExtResource("7_shopping")]
 
-[node name="ModuleContent" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage"]
+[node name="ModuleContent" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage"]
 layout_mode = 2
 theme_override_constants/separation = 13
 
-[node name="ModuleIntro" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent"]
+[node name="ModuleIntro" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 18
 
-[node name="ModuleCopy" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleIntro"]
+[node name="ModuleCopy" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 3
 
-[node name="ModuleEyebrow" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleCopy"]
+[node name="ModuleEyebrow" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleCopy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.812, 0.345, 0.247, 1)
 theme_override_font_sizes/font_size = 11
 text = "本地知识库"
 
-[node name="ModuleTitle" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleCopy"]
+[node name="ModuleTitle" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleCopy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.075, 0.196, 0.149, 1)
 theme_override_font_sizes/font_size = 22
 text = "食谱浏览"
 
-[node name="ModuleDescription" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleCopy"]
+[node name="ModuleDescription" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleCopy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
@@ -650,19 +770,21 @@ theme_override_font_sizes/font_size = 12
 text = "浏览经过孕期安全初筛的 ICA 食谱"
 autowrap_mode = 2
 
-[node name="ModuleControls" type="HBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleIntro"]
+[node name="ModuleControls" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro"]
+custom_minimum_size = Vector2(430, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
+alignment = 2
 
-[node name="ModuleInput" type="LineEdit" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls"]
+[node name="ModuleInput" type="LineEdit" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(300, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "在当前精选中搜索"
 clear_button_enabled = true
 
-[node name="ModuleAction" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls"]
+[node name="ModuleAction" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(108, 42)
 layout_mode = 2
@@ -673,128 +795,128 @@ theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "筛选"
 
-[node name="ModuleMetrics" type="HBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent"]
+[node name="ModuleMetrics" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent"]
 custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Metric1" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics"]
+[node name="Metric1" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBox_stat_green")
 
-[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric1"]
+[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric1"]
 layout_mode = 2
 
-[node name="Metric1Value" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric1/Content"]
+[node name="Metric1Value" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric1/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.145, 0.4, 0.231, 1)
 theme_override_font_sizes/font_size = 20
 text = "23,399"
 
-[node name="Metric1Label" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric1/Content"]
+[node name="Metric1Label" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric1/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.278, 0.435, 0.325, 1)
 theme_override_font_sizes/font_size = 11
 text = "ICA 食谱"
 
-[node name="Metric2" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics"]
+[node name="Metric2" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBox_stat_gold")
 
-[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric2"]
+[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric2"]
 layout_mode = 2
 
-[node name="Metric2Value" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric2/Content"]
+[node name="Metric2Value" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric2/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.608, 0.424, 0.118, 1)
 theme_override_font_sizes/font_size = 20
 text = "8,733"
 
-[node name="Metric2Label" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric2/Content"]
+[node name="Metric2Label" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric2/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.514, 0.4, 0.22, 1)
 theme_override_font_sizes/font_size = 11
 text = "直接通过初筛"
 
-[node name="Metric3" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics"]
+[node name="Metric3" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBox_stat_blue")
 
-[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric3"]
+[node name="Content" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric3"]
 layout_mode = 2
 
-[node name="Metric3Value" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric3/Content"]
+[node name="Metric3Value" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric3/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.212, 0.416, 0.424, 1)
 theme_override_font_sizes/font_size = 20
 text = "6"
 
-[node name="Metric3Label" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric3/Content"]
+[node name="Metric3Label" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleMetrics/Metric3/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.329, 0.471, 0.475, 1)
 theme_override_font_sizes/font_size = 11
 text = "当前精选"
 
-[node name="ListHeader" type="HBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent"]
+[node name="ListHeader" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ListHeader"]
+[node name="Title" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ListHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.086, 0.224, 0.176, 1)
 theme_override_font_sizes/font_size = 16
 text = "精选内容"
 
-[node name="ModuleResultCount" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ListHeader"]
+[node name="ModuleResultCount" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ListHeader"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.416, 0.482, 0.447, 1)
 theme_override_font_sizes/font_size = 11
 text = "显示 4 条"
 
-[node name="ModuleRows" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent"]
+[node name="ModuleRows" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="Row1" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows"]
+[node name="Row1" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("StyleBox_stat_green")
 
-[node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row1"]
+[node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1"]
 layout_mode = 2
 
-[node name="Copy" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content"]
+[node name="Copy" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Row1Title" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content/Copy"]
+[node name="Row1Title" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.086, 0.224, 0.176, 1)
 theme_override_font_sizes/font_size = 14
 text = "精选内容 1"
 
-[node name="Row1Meta" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content/Copy"]
+[node name="Row1Meta" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 10
 text = "详情"
 
-[node name="Row1Badge" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content"]
+[node name="Row1Badge" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.196, 0.431, 0.267, 1)
@@ -802,7 +924,7 @@ theme_override_font_sizes/font_size = 11
 text = "可用"
 vertical_alignment = 1
 
-[node name="Row1Add" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content"]
+[node name="Row1Add" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(104, 38)
 layout_mode = 2
@@ -812,35 +934,35 @@ theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "＋ 加入本周"
 
-[node name="Row2" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows"]
+[node name="Row2" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("StyleBox_stat_gold")
 
-[node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row2"]
+[node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2"]
 layout_mode = 2
 
-[node name="Copy" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content"]
+[node name="Copy" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Row2Title" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content/Copy"]
+[node name="Row2Title" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.086, 0.224, 0.176, 1)
 theme_override_font_sizes/font_size = 14
 text = "精选内容 2"
 
-[node name="Row2Meta" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content/Copy"]
+[node name="Row2Meta" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 10
 text = "详情"
 
-[node name="Row2Badge" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content"]
+[node name="Row2Badge" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.514, 0.4, 0.22, 1)
@@ -848,7 +970,7 @@ theme_override_font_sizes/font_size = 11
 text = "可用"
 vertical_alignment = 1
 
-[node name="Row2Add" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content"]
+[node name="Row2Add" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(104, 38)
 layout_mode = 2
@@ -858,35 +980,35 @@ theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "＋ 加入本周"
 
-[node name="Row3" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows"]
+[node name="Row3" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("StyleBox_stat_blue")
 
-[node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row3"]
+[node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3"]
 layout_mode = 2
 
-[node name="Copy" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content"]
+[node name="Copy" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Row3Title" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content/Copy"]
+[node name="Row3Title" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.086, 0.224, 0.176, 1)
 theme_override_font_sizes/font_size = 14
 text = "精选内容 3"
 
-[node name="Row3Meta" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content/Copy"]
+[node name="Row3Meta" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 10
 text = "详情"
 
-[node name="Row3Badge" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content"]
+[node name="Row3Badge" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.212, 0.416, 0.424, 1)
@@ -894,7 +1016,7 @@ theme_override_font_sizes/font_size = 11
 text = "可用"
 vertical_alignment = 1
 
-[node name="Row3Add" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content"]
+[node name="Row3Add" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(104, 38)
 layout_mode = 2
@@ -904,35 +1026,35 @@ theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "＋ 加入本周"
 
-[node name="Row4" type="PanelContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows"]
+[node name="Row4" type="PanelContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("StyleBox_stat_coral")
 
-[node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row4"]
+[node name="Content" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4"]
 layout_mode = 2
 
-[node name="Copy" type="VBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content"]
+[node name="Copy" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Row4Title" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content/Copy"]
+[node name="Row4Title" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.086, 0.224, 0.176, 1)
 theme_override_font_sizes/font_size = 14
 text = "精选内容 4"
 
-[node name="Row4Meta" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content/Copy"]
+[node name="Row4Meta" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 10
 text = "详情"
 
-[node name="Row4Badge" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content"]
+[node name="Row4Badge" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.69, 0.259, 0.204, 1)
@@ -940,7 +1062,7 @@ theme_override_font_sizes/font_size = 11
 text = "可用"
 vertical_alignment = 1
 
-[node name="Row4Add" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content"]
+[node name="Row4Add" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(104, 38)
 layout_mode = 2
@@ -950,19 +1072,19 @@ theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
 text = "＋ 加入本周"
 
-[node name="Pagination" type="HBoxContainer" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent"]
+[node name="Pagination" type="HBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 2
 
-[node name="PreviousPage" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/Pagination"]
+[node name="PreviousPage" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(82, 36)
 layout_mode = 2
 text = "‹ 上一页"
 
-[node name="PageLabel" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/Pagination"]
+[node name="PageLabel" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 36)
 layout_mode = 2
@@ -972,131 +1094,18 @@ text = "第 1 / 1 页"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NextPage" type="Button" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/Pagination"]
+[node name="NextPage" type="Button" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(82, 36)
 layout_mode = 2
 text = "下一页 ›"
 
-[node name="ModuleFooter" type="Label" parent="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent"]
+[node name="ModuleFooter" type="Label" parent="Shell/MainMargin/MainContent/ModulePage/ModuleContent"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.416, 0.482, 0.447, 1)
 theme_override_font_sizes/font_size = 10
 text = "数据来自本地导出；自动初筛结果仍需核对原始来源。"
-
-[node name="BottomNav" type="PanelContainer" parent="Shell"]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBox_sidebar")
-
-[node name="BottomNavRow" type="HBoxContainer" parent="Shell/BottomNav"]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="Home" type="Button" parent="Shell/BottomNav/BottomNavRow"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 58)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.086, 0.224, 0.176, 1)
-theme_override_colors/font_hover_color = Color(0.086, 0.224, 0.176, 1)
-theme_override_styles/normal = SubResource("StyleBox_nav_active")
-theme_override_styles/hover = SubResource("StyleBox_nav_active")
-theme_override_font_sizes/font_size = 10
-text = "●
-概览"
-alignment = 1
-
-[node name="Recipes" type="Button" parent="Shell/BottomNav/BottomNavRow"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 58)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("StyleBox_nav")
-theme_override_styles/hover = SubResource("StyleBox_nav_hover")
-theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
-theme_override_font_sizes/font_size = 10
-text = "◇
-食谱"
-alignment = 1
-
-[node name="Assistant" type="Button" parent="Shell/BottomNav/BottomNavRow"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 58)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("StyleBox_nav")
-theme_override_styles/hover = SubResource("StyleBox_nav_hover")
-theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
-theme_override_font_sizes/font_size = 10
-text = "✦
-助手"
-alignment = 1
-
-[node name="Planner" type="Button" parent="Shell/BottomNav/BottomNavRow"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 58)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("StyleBox_nav")
-theme_override_styles/hover = SubResource("StyleBox_nav_hover")
-theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
-theme_override_font_sizes/font_size = 10
-text = "□
-计划"
-alignment = 1
-
-[node name="Shopping" type="Button" parent="Shell/BottomNav/BottomNavRow"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 58)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("StyleBox_nav")
-theme_override_styles/hover = SubResource("StyleBox_nav_hover")
-theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
-theme_override_font_sizes/font_size = 10
-text = "▱
-清单"
-alignment = 1
-
-[node name="Dictionary" type="Button" parent="Shell/BottomNav/BottomNavRow"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 58)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("StyleBox_nav")
-theme_override_styles/hover = SubResource("StyleBox_nav_hover")
-theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
-theme_override_font_sizes/font_size = 10
-text = "A
-词典"
-alignment = 1
-
-[node name="Review" type="Button" parent="Shell/BottomNav/BottomNavRow"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 58)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.89, 0.851, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("StyleBox_nav")
-theme_override_styles/hover = SubResource("StyleBox_nav_hover")
-theme_override_styles/pressed = SubResource("StyleBox_nav_hover")
-theme_override_font_sizes/font_size = 10
-text = "!
-审核"
-alignment = 1
 
 [node name="MealSlotDialog" parent="." instance=ExtResource("8_slot_dialog")]
 
@@ -1111,33 +1120,33 @@ autostart = true
 unique_name_in_owner = true
 timeout = 12.0
 
-[connection signal="pressed" from="Shell/BottomNav/BottomNavRow/Home" to="." method="_show_screen" binds=["今日概览"]]
-[connection signal="pressed" from="Shell/BottomNav/BottomNavRow/Recipes" to="." method="_show_screen" binds=["食谱浏览"]]
-[connection signal="pressed" from="Shell/BottomNav/BottomNavRow/Assistant" to="." method="_show_screen" binds=["AI 助手"]]
-[connection signal="pressed" from="Shell/BottomNav/BottomNavRow/Planner" to="." method="_show_screen" binds=["每周计划"]]
-[connection signal="pressed" from="Shell/BottomNav/BottomNavRow/Shopping" to="." method="_show_screen" binds=["购物清单"]]
-[connection signal="pressed" from="Shell/BottomNav/BottomNavRow/Dictionary" to="." method="_show_screen" binds=["食材词典"]]
-[connection signal="pressed" from="Shell/BottomNav/BottomNavRow/Review" to="." method="_show_screen" binds=["审核队列"]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions/OpenRecipe" to="." method="_open_featured_recipe"]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions/PreviousFeatured" to="." method="_previous_featured"]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions/NextFeatured" to="." method="_next_featured"]
+[connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Home" to="." method="_show_screen" binds=["今日概览"]]
+[connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Recipes" to="." method="_show_screen" binds=["食谱浏览"]]
+[connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Assistant" to="." method="_show_screen" binds=["AI 助手"]]
+[connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Planner" to="." method="_show_screen" binds=["每周计划"]]
+[connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Shopping" to="." method="_show_screen" binds=["购物清单"]]
+[connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Dictionary" to="." method="_show_screen" binds=["食材词典"]]
+[connection signal="pressed" from="Shell/Sidebar/SidebarMargin/SidebarContent/Review" to="." method="_show_screen" binds=["审核队列"]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions/OpenRecipe" to="." method="_open_featured_recipe"]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions/PreviousFeatured" to="." method="_previous_featured"]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/Hero/HeroPadding/HeroRow/HeroCopy/HeroActions/NextFeatured" to="." method="_next_featured"]
 [connection signal="timeout" from="FeaturedTimer" to="." method="_next_featured"]
 [connection signal="request_completed" from="FeaturedImageRequest" to="." method="_featured_image_completed"]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters/Under30" to="." method="_apply_quick_filter" binds=["30 分钟内"]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters/IronBeef" to="." method="_apply_quick_filter" binds=["补铁牛肉"]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters/HighFiber" to="." method="_apply_quick_filter" binds=["高纤维"]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters/Salmon" to="." method="_apply_quick_filter" binds=["三文鱼"]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters/LowBloating" to="." method="_apply_quick_filter" binds=["低胀气"]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/Lower/QuickPanel/QuickContent/Filters/Freezer" to="." method="_apply_quick_filter" binds=["可冷冻"]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls/ModuleAction" to="." method="_module_action"]
-[connection signal="text_submitted" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls/ModuleInput" to="." method="_module_search_submitted"]
-[connection signal="gui_input" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row1" to="." method="_row_gui_input" binds=[0]]
-[connection signal="gui_input" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row2" to="." method="_row_gui_input" binds=[1]]
-[connection signal="gui_input" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row3" to="." method="_row_gui_input" binds=[2]]
-[connection signal="gui_input" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row4" to="." method="_row_gui_input" binds=[3]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content/Row1Add" to="." method="_row_add" binds=[0]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content/Row2Add" to="." method="_row_add" binds=[1]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content/Row3Add" to="." method="_row_add" binds=[2]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content/Row4Add" to="." method="_row_add" binds=[3]]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/Pagination/PreviousPage" to="." method="_previous_page"]
-[connection signal="pressed" from="Shell/MainMargin/MainScroll/MainContent/ModulePage/ModuleContent/Pagination/NextPage" to="." method="_next_page"]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters/Under30" to="." method="_apply_quick_filter" binds=["30 分钟内"]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters/IronBeef" to="." method="_apply_quick_filter" binds=["补铁牛肉"]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters/HighFiber" to="." method="_apply_quick_filter" binds=["高纤维"]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters/Salmon" to="." method="_apply_quick_filter" binds=["三文鱼"]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters/LowBloating" to="." method="_apply_quick_filter" binds=["低胀气"]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/Lower/QuickPanel/QuickContent/Filters/Freezer" to="." method="_apply_quick_filter" binds=["可冷冻"]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls/ModuleAction" to="." method="_module_action"]
+[connection signal="text_submitted" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleIntro/ModuleControls/ModuleInput" to="." method="_module_search_submitted"]
+[connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1" to="." method="_row_gui_input" binds=[0]]
+[connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2" to="." method="_row_gui_input" binds=[1]]
+[connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3" to="." method="_row_gui_input" binds=[2]]
+[connection signal="gui_input" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4" to="." method="_row_gui_input" binds=[3]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row1/Content/Row1Add" to="." method="_row_add" binds=[0]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row2/Content/Row2Add" to="." method="_row_add" binds=[1]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row3/Content/Row3Add" to="." method="_row_add" binds=[2]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content/Row4Add" to="." method="_row_add" binds=[3]]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination/PreviousPage" to="." method="_previous_page"]
+[connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination/NextPage" to="." method="_next_page"]
