@@ -44,7 +44,7 @@ const DAILY_FEATURED_COUNT: int = 8
 @onready var stats: GridContainer = %Stats
 @onready var lower: VBoxContainer = %Lower
 
-@onready var module_page: PanelContainer = %ModulePage
+@onready var module_scroll: ScrollContainer = %ModuleScroll
 @onready var assistant_page: AssistantPage = $Shell/MainMargin/MainContent/AssistantPage
 @onready var detail_page: RecipeDetailPage = $Shell/MainMargin/MainContent/RecipeDetail
 @onready var planner_page: WeeklyPlannerPage = $Shell/MainMargin/MainContent/WeeklyPlanner
@@ -308,7 +308,7 @@ func _show_screen(name: String) -> void:
 	help_page.visible = false
 	planner_page.visible = is_planner
 	shopping_page.visible = is_shopping
-	module_page.visible = not is_home and not is_assistant and not is_planner and not is_shopping
+	module_scroll.visible = not is_home and not is_assistant and not is_planner and not is_shopping
 	if is_home:
 		screen_title.text = "今天也要好好吃饭"
 		var total: int = int(summary_data.get("total_recipes", 0))
@@ -598,7 +598,7 @@ func _show_recipe_detail(recipe_id: int) -> void:
 	hero.visible = false
 	stats.visible = false
 	lower.visible = false
-	module_page.visible = false
+	module_scroll.visible = false
 	assistant_page.visible = false
 	planner_page.visible = false
 	shopping_page.visible = false
@@ -620,7 +620,7 @@ func _show_help() -> void:
 	hero.visible = false
 	stats.visible = false
 	lower.visible = false
-	module_page.visible = false
+	module_scroll.visible = false
 	assistant_page.visible = false
 	planner_page.visible = false
 	shopping_page.visible = false
