@@ -5,15 +5,13 @@ signal planner_requested(week_start: String)
 
 @onready var week_label: Label = %ShoppingWeek
 @onready var stats_label: Label = %ShoppingStats
-@onready var tree: Tree = %ShoppingTree
+@onready var items_list: VBoxContainer = %ItemsList
 
 var store: PlannerRepository
 var week_start: String = ""
-var _rendering: bool = false
 
 
 func _ready() -> void:
-	_configure_tree()
 	if store == null:
 		store = PlannerRepository.new()
 	if week_start.is_empty():
@@ -58,86 +56,84 @@ func _update_stats(items: Array) -> void:
 
 
 func _render_items(items: Array) -> void:
-	# Clearing a Tree while a checkbox edit is being committed can synchronously
-	# emit item_edited. Ignore that re-entrant signal or the nested refresh clears
-	# the TreeItems that this render is still building.
-	_rendering = true
-	tree.clear()
-	var root: TreeItem = tree.create_item()
-	if root == null:
-		_rendering = false
-		stats_label.text = "采购清单渲染失败，请重试。"
-		return
-	var department_rows: Dictionary = {}
+	for child: Node in items_list.get_children():
+		child.queue_free()
+	var department_sections: Dictionary = {}
 	for item_value: Variant in items:
 		if item_value is not Dictionary:
 			continue
 		var item: Dictionary = item_value
 		var department: String = str(item.get("department", "其他"))
-		if not department_rows.has(department):
-			var header: TreeItem = tree.create_item(root)
-			if header == null:
-				continue
-			header.set_text(0, department)
-			header.set_text(1, "")
-			header.set_custom_bg_color(0, Color("e5ede3"))
-			header.set_custom_bg_color(1, Color("e5ede3"))
-			header.set_selectable(0, false)
-			department_rows[department] = header
-		var parent: TreeItem = department_rows[department]
-		var row: TreeItem = tree.create_item(parent)
-		if row == null:
-			continue
-		row.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
-		row.set_editable(0, true)
-		row.set_checked(0, int(item.get("checked", 0)) == 1)
-		row.set_text(0, str(item.get("display_name", "未命名食材")))
-		row.set_text(1, _quantity_text(item))
-		var references_value: Variant = item.get("recipe_references", [])
-		var references: Array = references_value if references_value is Array else []
-		var reference_strings: PackedStringArray = []
-		for reference: Variant in references:
-			reference_strings.append(str(reference))
-		row.set_text(2, "、".join(reference_strings))
-		row.set_text(3, str(item.get("search_term", "")))
-		row.set_metadata(0, int(item.get("id", 0)))
-		row.collapsed = false
-	_rendering = false
+		if not department_sections.has(department):
+			var section: VBoxContainer = VBoxContainer.new()
+			section.add_theme_constant_override("separation", 4)
+			var header: Label = Label.new()
+			header.text = department
+			header.add_theme_font_size_override("font_size", 13)
+			header.add_theme_color_override("font_color", Color("16392d"))
+			section.add_child(header)
+			items_list.add_child(section)
+			department_sections[department] = section
+		var section: VBoxContainer = department_sections[department]
+		section.add_child(_build_item_row(item))
 
 
-func _configure_tree() -> void:
-	tree.columns = 4
-	tree.hide_root = true
-	tree.column_titles_visible = true
-	tree.set_column_title(0, "食材")
-	tree.set_column_title(1, "需要数量")
-	tree.set_column_title(2, "用于菜谱")
-	tree.set_column_title(3, "ICA 搜索词")
-	tree.set_column_expand(0, true)
-	tree.set_column_expand(1, false)
-	tree.set_column_custom_minimum_width(1, 105)
-	tree.set_column_expand(2, true)
-	tree.set_column_expand(3, true)
+func _build_item_row(item: Dictionary) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.custom_minimum_size = Vector2(0, 44)
+	row.add_theme_constant_override("separation", 10)
+
+	var check: CheckBox = CheckBox.new()
+	check.button_pressed = int(item.get("checked", 0)) == 1
+	var item_id: int = int(item.get("id", 0))
+	check.toggled.connect(_on_item_toggled.bind(item_id))
+	row.add_child(check)
+
+	var texts: VBoxContainer = VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.add_theme_constant_override("separation", 1)
+	row.add_child(texts)
+
+	var name_label: Label = Label.new()
+	name_label.text = str(item.get("display_name", "未命名食材"))
+	name_label.add_theme_color_override("font_color", Color("16503e"))
+	texts.add_child(name_label)
+
+	var references_value: Variant = item.get("recipe_references", [])
+	var references: Array = references_value if references_value is Array else []
+	var reference_strings: PackedStringArray = []
+	for reference: Variant in references:
+		reference_strings.append(str(reference))
+	var detail_parts: PackedStringArray = [str(item.get("search_term", ""))]
+	if not reference_strings.is_empty():
+		detail_parts.append("用于 " + "、".join(reference_strings))
+	var detail_label: Label = Label.new()
+	detail_label.text = " · ".join(detail_parts)
+	detail_label.add_theme_font_size_override("font_size", 11)
+	detail_label.add_theme_color_override("font_color", Color("7f8d85"))
+	detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texts.add_child(detail_label)
+
+	var quantity_label: Label = Label.new()
+	quantity_label.text = _quantity_text(item)
+	quantity_label.add_theme_color_override("font_color", Color("38443c"))
+	quantity_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(quantity_label)
+
+	return row
 
 
-func _item_edited() -> void:
-	if _rendering:
+func _on_item_toggled(pressed: bool, item_id: int) -> void:
+	if item_id <= 0:
 		return
-	var item: TreeItem = tree.get_edited()
-	if item == null:
+	var update: Dictionary = store.toggle_shopping_item(item_id, pressed)
+	if not bool(update.get("ok", false)):
+		stats_label.text = str(update.get("error", store.last_error()))
 		return
-	var item_id: int = int(item.get_metadata(0))
-	if item_id > 0:
-		var update: Dictionary = store.toggle_shopping_item(item_id, item.is_checked(0))
-		if not bool(update.get("ok", false)):
-			stats_label.text = str(update.get("error", store.last_error()))
-			return
-		# The edited TreeItem already has the new checkbox value. Updating only the
-		# summary avoids clearing the Tree from inside its own item_edited signal.
-		var result: Dictionary = store.shopping_list(week_start)
-		var items_value: Variant = result.get("items", [])
-		if bool(result.get("ok", false)) and items_value is Array:
-			_update_stats(items_value)
+	var result: Dictionary = store.shopping_list(week_start)
+	var items_value: Variant = result.get("items", [])
+	if bool(result.get("ok", false)) and items_value is Array:
+		_update_stats(items_value)
 
 
 func _generate() -> void:

@@ -53,7 +53,7 @@ func open_slot(next_week_start: String, next_date: String, next_slot: String) ->
 	search_input.text = ""
 	message_label.text = "搜索本地 23,399 道 ICA 菜谱，选中后保存即可替换当前餐次。"
 	_search()
-	popup_centered(Vector2i(680, 530))
+	popup_centered_ratio(0.92)
 	search_input.grab_focus()
 
 

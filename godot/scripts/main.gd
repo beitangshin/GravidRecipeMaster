@@ -20,7 +20,7 @@ const DAILY_FEATURED_COUNT: int = 8
 @onready var featured_timer: Timer = %FeaturedTimer
 @onready var hero_image: TextureRect = %HeroImage
 @onready var featured_image_request: HTTPRequest = %FeaturedImageRequest
-@onready var featured_copy: VBoxContainer = $Shell/MainMargin/MainScroll/MainContent/Hero/HeroPadding/HeroRow/HeroCopy
+@onready var featured_copy: VBoxContainer = $Shell/MainMargin/MainContent/HomeScroll/HomeContent/Hero/HeroPadding/HeroRow/HeroCopy
 @onready var safe_value: Label = %SafeValue
 @onready var modify_value: Label = %ModifyValue
 @onready var avoid_value: Label = %AvoidValue
@@ -39,15 +39,16 @@ const DAILY_FEATURED_COUNT: int = 8
 @onready var shopping_button: Button = %Shopping
 @onready var dictionary_button: Button = %Dictionary
 @onready var review_button: Button = %Review
+@onready var home_scroll: Control = $Shell/MainMargin/MainContent/HomeScroll
 @onready var hero: PanelContainer = %Hero
 @onready var stats: GridContainer = %Stats
 @onready var lower: VBoxContainer = %Lower
 
 @onready var module_page: PanelContainer = %ModulePage
-@onready var assistant_page: AssistantPage = $Shell/MainMargin/MainScroll/MainContent/AssistantPage
-@onready var detail_page: RecipeDetailPage = $Shell/MainMargin/MainScroll/MainContent/RecipeDetail
-@onready var planner_page: WeeklyPlannerPage = $Shell/MainMargin/MainScroll/MainContent/WeeklyPlanner
-@onready var shopping_page: ShoppingListPage = $Shell/MainMargin/MainScroll/MainContent/ShoppingList
+@onready var assistant_page: AssistantPage = $Shell/MainMargin/MainContent/AssistantPage
+@onready var detail_page: RecipeDetailPage = $Shell/MainMargin/MainContent/RecipeDetail
+@onready var planner_page: WeeklyPlannerPage = $Shell/MainMargin/MainContent/WeeklyPlanner
+@onready var shopping_page: ShoppingListPage = $Shell/MainMargin/MainContent/ShoppingList
 @onready var meal_slot_dialog: MealSlotDialog = $MealSlotDialog
 @onready var add_to_plan_dialog: AddToPlanDialog = $AddToPlanDialog
 @onready var module_eyebrow: Label = %ModuleEyebrow
@@ -296,6 +297,7 @@ func _show_screen(name: String) -> void:
 	var is_planner: bool = name == "每周计划"
 	var is_shopping: bool = name == "购物清单"
 	featured_timer.paused = not is_home
+	home_scroll.visible = is_home
 	hero.visible = is_home
 	stats.visible = is_home
 	lower.visible = is_home
@@ -589,6 +591,7 @@ func _show_recipe_detail(recipe_id: int) -> void:
 		return
 	detail_return_screen = current_screen
 	featured_timer.paused = true
+	home_scroll.visible = false
 	hero.visible = false
 	stats.visible = false
 	lower.visible = false

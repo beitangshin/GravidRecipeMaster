@@ -9,7 +9,7 @@ const SLOT_NAMES: Dictionary = {"BREAKFAST": "早餐", "LUNCH": "午餐", "DINNE
 
 @onready var week_label: Label = %PlannerWeek
 @onready var stats_label: Label = %PlannerStats
-@onready var tree: Tree = %PlannerTree
+@onready var days_list: VBoxContainer = %DaysList
 @onready var clear_confirmation: ConfirmationDialog = %PlannerClearConfirmation
 
 var store: PlannerRepository
@@ -17,7 +17,6 @@ var week_start: String = ""
 
 
 func _ready() -> void:
-	_configure_tree()
 	if store == null:
 		store = PlannerRepository.new()
 	if week_start.is_empty():
@@ -55,61 +54,42 @@ func refresh() -> void:
 			by_slot[_slot_key(str(item.get("meal_date", "")), str(item.get("meal_slot", "")))] = item
 	week_label.text = "%s ～ %s" % [week_start, store.date_for_offset(week_start, 6)]
 	stats_label.text = "已安排 %d / 21 餐 · 点击任意餐格即可搜索、替换或移除" % items.size()
-	tree.clear()
-	var root: TreeItem = tree.create_item()
+	for child: Node in days_list.get_children():
+		child.queue_free()
 	for day_index: int in range(7):
 		var date: String = store.date_for_offset(week_start, day_index)
-		var row: TreeItem = tree.create_item(root)
-		row.set_text(0, "%s\n%s" % [DAY_NAMES[day_index], date.substr(5)])
-		row.set_metadata(0, date)
-		for slot_index: int in range(3):
-			var slot: String = PlannerRepository.MEAL_SLOTS[slot_index]
-			var key: String = _slot_key(date, slot)
-			var planned_value: Variant = by_slot.get(key, {})
-			var planned: Dictionary = planned_value if planned_value is Dictionary else {}
-			var recipe_value: Variant = planned.get("recipe", {})
-			var recipe: Dictionary = recipe_value if recipe_value is Dictionary else {}
-			var title: String = _recipe_title(recipe)
-			row.set_text(slot_index + 1, title if not title.is_empty() else "＋ 添加")
-			row.set_tooltip_text(slot_index + 1, "点击编辑%s%s" % [SLOT_NAMES[slot], "：" + title if not title.is_empty() else ""])
-			row.set_metadata(slot_index + 1, {
-				"week_start": week_start, "meal_date": date, "meal_slot": slot,
-				"recipe_id": int(planned.get("recipe_id", 0)),
-			})
-			if title.is_empty():
-				row.set_custom_color(slot_index + 1, Color("7f8d85"))
-			else:
-				row.set_custom_color(slot_index + 1, Color("16503e"))
+		days_list.add_child(_build_day_section(date, DAY_NAMES[day_index], by_slot))
 
 
-func _configure_tree() -> void:
-	tree.columns = 4
-	tree.hide_root = true
-	tree.column_titles_visible = true
-	tree.set_column_title(0, "日期")
-	tree.set_column_title(1, "早餐")
-	tree.set_column_title(2, "午餐")
-	tree.set_column_title(3, "晚餐")
-	tree.set_column_expand(0, false)
-	tree.set_column_custom_minimum_width(0, 96)
-	for column: int in range(1, 4):
-		tree.set_column_expand(column, true)
+func _build_day_section(date: String, day_name: String, by_slot: Dictionary) -> Control:
+	var section: VBoxContainer = VBoxContainer.new()
+	section.add_theme_constant_override("separation", 6)
+	var header: Label = Label.new()
+	header.text = "%s · %s" % [day_name, date.substr(5)]
+	header.add_theme_font_size_override("font_size", 13)
+	header.add_theme_color_override("font_color", Color("16392d"))
+	section.add_child(header)
+	for slot_index: int in range(3):
+		var slot: String = PlannerRepository.MEAL_SLOTS[slot_index]
+		var key: String = _slot_key(date, slot)
+		var planned_value: Variant = by_slot.get(key, {})
+		var planned: Dictionary = planned_value if planned_value is Dictionary else {}
+		var recipe_value: Variant = planned.get("recipe", {})
+		var recipe: Dictionary = recipe_value if recipe_value is Dictionary else {}
+		var title: String = _recipe_title(recipe)
+		var row: Button = Button.new()
+		row.custom_minimum_size = Vector2(0, 48)
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.text = "%s   %s" % [SLOT_NAMES[slot], title if not title.is_empty() else "＋ 添加"]
+		row.tooltip_text = "点击编辑%s%s" % [SLOT_NAMES[slot], "：" + title if not title.is_empty() else ""]
+		row.add_theme_color_override("font_color", Color("16503e") if not title.is_empty() else Color("7f8d85"))
+		row.pressed.connect(_on_slot_pressed.bind(date, slot))
+		section.add_child(row)
+	return section
 
 
-func _selected_cell() -> void:
-	var selected: TreeItem = tree.get_selected()
-	var column: int = tree.get_selected_column()
-	if selected == null or column <= 0:
-		return
-	var metadata: Variant = selected.get_metadata(column)
-	if metadata is not Dictionary:
-		return
-	var cell: Dictionary = metadata
-	slot_edit_requested.emit(
-		str(cell.get("week_start", week_start)),
-		str(cell.get("meal_date", "")),
-		str(cell.get("meal_slot", "")),
-	)
+func _on_slot_pressed(date: String, slot: String) -> void:
+	slot_edit_requested.emit(week_start, date, slot)
 
 
 func _previous_week() -> void:

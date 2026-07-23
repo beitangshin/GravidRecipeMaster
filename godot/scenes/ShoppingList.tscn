@@ -74,34 +74,35 @@ theme_override_constants/margin_bottom = 18
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+[node name="Copy" type="VBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
-theme_override_constants/separation = 8
 
-[node name="Copy" type="VBoxContainer" parent="Margin/Layout/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Title" type="Label" parent="Margin/Layout/Header/Copy"]
+[node name="Title" type="Label" parent="Margin/Layout/Copy"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.075, 0.196, 0.149, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "采购清单"
 
-[node name="ShoppingWeek" type="Label" parent="Margin/Layout/Header/Copy"]
+[node name="ShoppingWeek" type="Label" parent="Margin/Layout/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 11
 text = "本周"
 
+[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
 [node name="OpenPlanner" type="Button" parent="Margin/Layout/Header"]
-custom_minimum_size = Vector2(116, 40)
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "返回周食谱"
 
 [node name="Generate" type="Button" parent="Margin/Layout/Header"]
-custom_minimum_size = Vector2(132, 40)
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -117,19 +118,16 @@ theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 11
 text = "采购条目"
 
-[node name="ShoppingTree" type="Tree" parent="Margin/Layout"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 440)
+[node name="ShoppingScroll" type="ScrollContainer" parent="Margin/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.12, 0.224, 0.184, 1)
-theme_override_colors/font_selected_color = Color(0.075, 0.196, 0.149, 1)
-theme_override_colors/font_hovered_color = Color(0.075, 0.196, 0.149, 1)
-theme_override_colors/guide_color = Color(0.82, 0.84, 0.8, 1)
-theme_override_styles/panel = SubResource("StyleBox_tree")
-theme_override_styles/selected = SubResource("StyleBox_tree_selected")
-theme_override_styles/selected_focus = SubResource("StyleBox_tree_selected")
-theme_override_styles/hovered = SubResource("StyleBox_tree_hover")
+horizontal_scroll_mode = 0
+
+[node name="ItemsList" type="VBoxContainer" parent="Margin/Layout/ShoppingScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
 
 [node name="Hint" type="Label" parent="Margin/Layout"]
 layout_mode = 2
@@ -139,4 +137,3 @@ text = "数量按周食谱份数缩放；无法可靠换算的食材保留“按
 
 [connection signal="pressed" from="Margin/Layout/Header/OpenPlanner" to="." method="_open_planner"]
 [connection signal="pressed" from="Margin/Layout/Header/Generate" to="." method="_generate"]
-[connection signal="item_edited" from="Margin/Layout/ShoppingTree" to="." method="_item_edited"]

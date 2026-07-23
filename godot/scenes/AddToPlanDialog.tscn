@@ -4,16 +4,21 @@
 
 [node name="AddToPlanDialog" type="ConfirmationDialog"]
 title = "加入我的周食谱"
-size = Vector2i(520, 330)
+size = Vector2i(360, 360)
 ok_button_text = "保存到这个餐次"
 cancel_button_text = "取消"
 script = ExtResource("1_script")
 
 [node name="Layout" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = 14.0
 offset_top = 14.0
-offset_right = 506.0
-offset_bottom = 275.0
+offset_right = -14.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 10
 
 [node name="AddRecipeTitle" type="Label" parent="Layout"]
@@ -39,13 +44,13 @@ theme_override_constants/separation = 10
 
 [node name="AddMeal" type="OptionButton" parent="Layout/MealRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 40)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="AddServings" type="SpinBox" parent="Layout/MealRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 40)
+custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
 min_value = 0.5
 max_value = 12.0

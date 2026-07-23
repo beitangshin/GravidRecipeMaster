@@ -48,9 +48,9 @@ theme_override_constants/margin_bottom = 18
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+[node name="Header" type="VBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="Copy" type="VBoxContainer" parent="Margin/Layout/Header"]
 layout_mode = 2
@@ -60,7 +60,8 @@ size_flags_horizontal = 3
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.075, 0.196, 0.149, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 2
 text = "菜谱详情"
 
 [node name="DetailSubtitle" type="Label" parent="Margin/Layout/Header/Copy"]
@@ -77,20 +78,27 @@ theme_override_colors/font_color = Color(0.196, 0.431, 0.267, 1)
 theme_override_font_sizes/font_size = 11
 text = "初筛状态"
 
-[node name="Back" type="Button" parent="Margin/Layout/Header"]
-custom_minimum_size = Vector2(82, 40)
+[node name="Actions" type="HBoxContainer" parent="Margin/Layout/Header"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Back" type="Button" parent="Margin/Layout/Header/Actions"]
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "返回"
 
-[node name="DetailSource" type="Button" parent="Margin/Layout/Header"]
+[node name="DetailSource" type="Button" parent="Margin/Layout/Header/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(98, 40)
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "ICA 原页 ↗"
 
-[node name="DetailAdd" type="Button" parent="Margin/Layout/Header"]
+[node name="DetailAdd" type="Button" parent="Margin/Layout/Header/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(132, 40)
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -110,6 +118,6 @@ bbcode_enabled = true
 scroll_active = true
 selection_enabled = true
 
-[connection signal="pressed" from="Margin/Layout/Header/Back" to="." method="_back"]
-[connection signal="pressed" from="Margin/Layout/Header/DetailSource" to="." method="_open_source"]
-[connection signal="pressed" from="Margin/Layout/Header/DetailAdd" to="." method="_add"]
+[connection signal="pressed" from="Margin/Layout/Header/Actions/Back" to="." method="_back"]
+[connection signal="pressed" from="Margin/Layout/Header/Actions/DetailSource" to="." method="_open_source"]
+[connection signal="pressed" from="Margin/Layout/Header/Actions/DetailAdd" to="." method="_add"]

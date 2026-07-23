@@ -46,7 +46,7 @@ func open_recipe(next_recipe_id: int, next_week_start: String = "") -> void:
 	meal_option.select(2)
 	servings.value = 2.0
 	message_label.text = "如果该餐次已有菜谱，保存后会明确替换它。"
-	popup_centered(Vector2i(520, 330))
+	popup_centered()
 
 
 func _confirm_add() -> void:

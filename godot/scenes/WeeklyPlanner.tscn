@@ -74,54 +74,59 @@ theme_override_constants/margin_bottom = 18
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+[node name="Copy" type="VBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
-theme_override_constants/separation = 8
 
-[node name="Copy" type="VBoxContainer" parent="Margin/Layout/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Title" type="Label" parent="Margin/Layout/Header/Copy"]
+[node name="Title" type="Label" parent="Margin/Layout/Copy"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.075, 0.196, 0.149, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "我的周食谱"
 
-[node name="PlannerWeek" type="Label" parent="Margin/Layout/Header/Copy"]
+[node name="PlannerWeek" type="Label" parent="Margin/Layout/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 11
 text = "本周"
 
-[node name="Previous" type="Button" parent="Margin/Layout/Header"]
+[node name="NavRow" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Previous" type="Button" parent="Margin/Layout/NavRow"]
 custom_minimum_size = Vector2(42, 40)
 layout_mode = 2
 text = "‹"
 
-[node name="Today" type="Button" parent="Margin/Layout/Header"]
-custom_minimum_size = Vector2(76, 40)
+[node name="Today" type="Button" parent="Margin/Layout/NavRow"]
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "本周"
 
-[node name="Next" type="Button" parent="Margin/Layout/Header"]
+[node name="Next" type="Button" parent="Margin/Layout/NavRow"]
 custom_minimum_size = Vector2(42, 40)
 layout_mode = 2
 text = "›"
 
-[node name="Create" type="Button" parent="Margin/Layout/Header"]
-custom_minimum_size = Vector2(112, 40)
+[node name="ActionsRow" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Create" type="Button" parent="Margin/Layout/ActionsRow"]
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "创建并填晚餐"
 
-[node name="Clear" type="Button" parent="Margin/Layout/Header"]
-custom_minimum_size = Vector2(76, 40)
+[node name="Clear" type="Button" parent="Margin/Layout/ActionsRow"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "清空"
 
-[node name="GenerateShopping" type="Button" parent="Margin/Layout/Header"]
-custom_minimum_size = Vector2(148, 40)
+[node name="GenerateShopping" type="Button" parent="Margin/Layout"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -137,20 +142,16 @@ theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
 theme_override_font_sizes/font_size = 11
 text = "点击任意餐格即可编辑"
 
-[node name="PlannerTree" type="Tree" parent="Margin/Layout"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 430)
+[node name="PlannerScroll" type="ScrollContainer" parent="Margin/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.12, 0.224, 0.184, 1)
-theme_override_colors/font_selected_color = Color(0.075, 0.196, 0.149, 1)
-theme_override_colors/font_hovered_color = Color(0.075, 0.196, 0.149, 1)
-theme_override_colors/guide_color = Color(0.82, 0.84, 0.8, 1)
-theme_override_styles/panel = SubResource("StyleBox_tree")
-theme_override_styles/selected = SubResource("StyleBox_tree_selected")
-theme_override_styles/selected_focus = SubResource("StyleBox_tree_selected")
-theme_override_styles/hovered = SubResource("StyleBox_tree_hover")
-allow_reselect = true
+horizontal_scroll_mode = 0
+
+[node name="DaysList" type="VBoxContainer" parent="Margin/Layout/PlannerScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
 
 [node name="Hint" type="Label" parent="Margin/Layout"]
 layout_mode = 2
@@ -165,11 +166,10 @@ dialog_text = "确定移除这一周已安排的所有早餐、午餐和晚餐�
 ok_button_text = "清空"
 cancel_button_text = "取消"
 
-[connection signal="pressed" from="Margin/Layout/Header/Previous" to="." method="_previous_week"]
-[connection signal="pressed" from="Margin/Layout/Header/Today" to="." method="_this_week"]
-[connection signal="pressed" from="Margin/Layout/Header/Next" to="." method="_next_week"]
-[connection signal="pressed" from="Margin/Layout/Header/Create" to="." method="_create_week"]
-[connection signal="pressed" from="Margin/Layout/Header/Clear" to="." method="_request_clear"]
-[connection signal="pressed" from="Margin/Layout/Header/GenerateShopping" to="." method="_generate_shopping"]
-[connection signal="cell_selected" from="Margin/Layout/PlannerTree" to="." method="_selected_cell"]
+[connection signal="pressed" from="Margin/Layout/NavRow/Previous" to="." method="_previous_week"]
+[connection signal="pressed" from="Margin/Layout/NavRow/Today" to="." method="_this_week"]
+[connection signal="pressed" from="Margin/Layout/NavRow/Next" to="." method="_next_week"]
+[connection signal="pressed" from="Margin/Layout/ActionsRow/Create" to="." method="_create_week"]
+[connection signal="pressed" from="Margin/Layout/ActionsRow/Clear" to="." method="_request_clear"]
+[connection signal="pressed" from="Margin/Layout/GenerateShopping" to="." method="_generate_shopping"]
 [connection signal="confirmed" from="PlannerClearConfirmation" to="." method="_confirm_clear"]
