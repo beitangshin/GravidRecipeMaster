@@ -1,7 +1,7 @@
 class_name SqliteRepository
 extends RefCounted
 
-const DATABASE_PATH: String = "res://data/pregnancy_recipe_database.sqlite"
+const DATABASE_PATH: String = "res://game_data/pregnancy_recipe_database.sqlite"
 
 var _database: SQLite = SQLite.new()
 var _available: bool = false
