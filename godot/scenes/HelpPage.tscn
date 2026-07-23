@@ -1,0 +1,112 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/help_page.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_page"]
+bg_color = Color(1, 0.996, 0.984, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.91, 0.88, 0.82, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0.12, 0.18, 0.15, 0.08)
+shadow_size = 8
+
+[node name="HelpPage" type="PanelContainer"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBox_page")
+script = ExtResource("1_script")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Copy" type="VBoxContainer" parent="Margin/Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Margin/Layout/Header/Copy"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.075, 0.196, 0.149, 1)
+theme_override_font_sizes/font_size = 20
+text = "帮助与常见问题"
+
+[node name="Subtitle" type="Label" parent="Margin/Layout/Header/Copy"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.388, 0.459, 0.424, 1)
+theme_override_font_sizes/font_size = 11
+autowrap_mode = 2
+text = "怎么用这个 App，以及一些提示语是什么意思"
+
+[node name="Back" type="Button" parent="Margin/Layout/Header"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "返回"
+
+[node name="Content" type="RichTextLabel" parent="Margin/Layout"]
+custom_minimum_size = Vector2(0, 430)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.18, 0.25, 0.215, 1)
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+scroll_active = true
+selection_enabled = true
+text = "[b]快速上手[/b]
+
+[color=#0f6b3e]今日概览[/color] — 首页每天随机推荐一道本地菜谱，下方是数据库整体统计（自动初筛通过 / 简单调整后可用 / 建议避开 / 待人工复核）和几个常用快速筛选入口。
+
+[color=#0f6b3e]食谱浏览[/color] — 可以直接用中文描述需求，例如「30分钟内、高纤维、不要洋葱的鸡肉菜」，系统会自动理解耗时、营养目标、忌口、蛋白质来源等条件，不需要按固定格式填空。
+
+[color=#0f6b3e]AI 助手[/color] — 可以对话式提问，例如「我想吃低胀气的晚餐」或「记住我不吃坚果，以后都避开」。AI 会优先用本地数据库回答，资料不足或明确要求最新信息时才会联网搜索；推荐的菜可以直接点击加入周食谱。
+
+[color=#0f6b3e]每周计划[/color] — 点击任意一餐（早/午/晚）可以搜索替换或移除；右上角「一键生成采购清单」会自动按本周排好的食谱汇总需要买的食材。
+
+[color=#0f6b3e]购物清单[/color] — 勾选已经买到的食材，勾选状态会保留；重新生成清单不会覆盖已勾选的项目的数量计算逻辑。
+
+[color=#0f6b3e]食材词典[/color] — 中文 / 英文 / 瑞典语三语食材对照查询，包含孕期注意事项和超市常见标签名，方便对照采购。
+
+[color=#0f6b3e]审核队列[/color] — 这里是系统还没能自动判定安全等级、需要人工核实的食谱条目，仅供参考排查用。
+
+
+[b]常见提示是什么意思[/b]
+
+[color=#b5651d]「自动初筛不是人工医学审核」[/color]
+应用会根据食材、烹饪方式等自动给每道食谱标一个孕期安全等级（可食用 / 调整后可用 / 建议避开 / 待审核），这是程序自动判断的结果，不能替代医生或营养师的专业建议。食用前请核对原始来源和最新官方建议。
+
+[color=#b5651d]「未配置 DeepSeek API Key」[/color]
+AI 助手的对话功能需要配置一个 DeepSeek API key 才能使用；本地食谱搜索、周计划、购物清单等其他功能不受影响。需要在应用同目录的 .env 文件里填入有效的 key。
+
+[color=#b5651d]「本地指南库不可用」[/color]
+用于给 AI 提供孕期营养指南依据的本地数据库暂时没有数据。AI 仍然可以基于食谱数据库正常回答，但涉及权威指南出处的问题可能会受限或被拦截显示。
+
+[color=#b5651d]「DeepSeek 的回答未通过指南证据校验，已阻止显示」[/color]
+这是一个安全保护机制：当 AI 的回答涉及孕期安全或权威建议，但没有真正引用本地指南或联网搜索到的资料作为依据时，应用会主动拦下这条回答，避免把没有出处的内容当成「已核实」的建议展示给你。这种情况下可以换个问法，或明确要求联网查询。
+
+[color=#b5651d]「联网搜索已关闭」[/color]
+当本地资料不足以回答一个需要最新信息的问题，且联网搜索功能被关闭时，AI 会如实告知你，而不是编造答案。
+
+[color=#b5651d]「请求失败，你的消息仍保留」[/color]
+网络请求超时或调用失败时，你刚才输入的问题不会丢失，确认网络连接或 API 配置无误后可以直接重试发送。
+
+[color=#b5651d]搜索没有结果[/color]
+试着减少限定条件，或换一种说法——系统支持中文、英文、瑞典语食材名混合搜索，也支持按耗时、营养目标、忌口组合查询。"
+
+[connection signal="pressed" from="Margin/Layout/Header/Back" to="." method="_back"]

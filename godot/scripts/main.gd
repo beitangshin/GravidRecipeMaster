@@ -49,6 +49,7 @@ const DAILY_FEATURED_COUNT: int = 8
 @onready var detail_page: RecipeDetailPage = $Shell/MainMargin/MainContent/RecipeDetail
 @onready var planner_page: WeeklyPlannerPage = $Shell/MainMargin/MainContent/WeeklyPlanner
 @onready var shopping_page: ShoppingListPage = $Shell/MainMargin/MainContent/ShoppingList
+@onready var help_page: HelpPage = $Shell/MainMargin/MainContent/HelpPage
 @onready var meal_slot_dialog: MealSlotDialog = $MealSlotDialog
 @onready var add_to_plan_dialog: AddToPlanDialog = $AddToPlanDialog
 @onready var module_eyebrow: Label = %ModuleEyebrow
@@ -114,6 +115,7 @@ var row_metas: Array[Label] = []
 var row_badges: Array[Label] = []
 var row_add_buttons: Array[Button] = []
 var detail_return_screen: String = "食谱浏览"
+var help_return_screen: String = "今日概览"
 var nav_active_style: StyleBox
 var nav_normal_style: StyleBox
 var nav_hover_style: StyleBox
@@ -303,6 +305,7 @@ func _show_screen(name: String) -> void:
 	lower.visible = is_home
 	assistant_page.visible = is_assistant
 	detail_page.visible = false
+	help_page.visible = false
 	planner_page.visible = is_planner
 	shopping_page.visible = is_shopping
 	module_page.visible = not is_home and not is_assistant and not is_planner and not is_shopping
@@ -599,6 +602,7 @@ func _show_recipe_detail(recipe_id: int) -> void:
 	assistant_page.visible = false
 	planner_page.visible = false
 	shopping_page.visible = false
+	help_page.visible = false
 	detail_page.visible = true
 	screen_title.text = "本地菜谱详情"
 	header_subtitle.text = "配料、份量、完整做法和孕期调整均直接从本地 SQLite 读取"
@@ -607,6 +611,27 @@ func _show_recipe_detail(recipe_id: int) -> void:
 
 func _back_from_detail() -> void:
 	_show_screen(detail_return_screen)
+
+
+func _show_help() -> void:
+	help_return_screen = current_screen
+	featured_timer.paused = true
+	home_scroll.visible = false
+	hero.visible = false
+	stats.visible = false
+	lower.visible = false
+	module_page.visible = false
+	assistant_page.visible = false
+	planner_page.visible = false
+	shopping_page.visible = false
+	detail_page.visible = false
+	help_page.visible = true
+	screen_title.text = "帮助与常见问题"
+	header_subtitle.text = "怎么用这个 App，以及一些提示语是什么意思"
+
+
+func _back_from_help() -> void:
+	_show_screen(help_return_screen)
 
 
 func _open_add_dialog(recipe_id: int) -> void:

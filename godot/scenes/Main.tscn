@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://godot/scenes/ShoppingList.tscn" id="7_shopping"]
 [ext_resource type="PackedScene" path="res://godot/scenes/MealSlotDialog.tscn" id="8_slot_dialog"]
 [ext_resource type="PackedScene" path="res://godot/scenes/AddToPlanDialog.tscn" id="9_add_dialog"]
+[ext_resource type="PackedScene" path="res://godot/scenes/HelpPage.tscn" id="10_help"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_sidebar"]
 bg_color = Color(0.086, 0.192, 0.157, 1)
@@ -202,17 +203,22 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 8
 
-[node name="Brand" type="HBoxContainer" parent="Shell/TopBar/TopBarMargin"]
+[node name="Row" type="HBoxContainer" parent="Shell/TopBar/TopBarMargin"]
 layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Brand" type="HBoxContainer" parent="Shell/TopBar/TopBarMargin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 11
 
-[node name="Logo" type="PanelContainer" parent="Shell/TopBar/TopBarMargin/Brand"]
+[node name="Logo" type="PanelContainer" parent="Shell/TopBar/TopBarMargin/Row/Brand"]
 custom_minimum_size = Vector2(38, 38)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBox_logo")
 
-[node name="Mark" type="Label" parent="Shell/TopBar/TopBarMargin/Brand/Logo"]
+[node name="Mark" type="Label" parent="Shell/TopBar/TopBarMargin/Row/Brand/Logo"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 18
@@ -220,22 +226,31 @@ text = "G"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BrandText" type="VBoxContainer" parent="Shell/TopBar/TopBarMargin/Brand"]
+[node name="BrandText" type="VBoxContainer" parent="Shell/TopBar/TopBarMargin/Row/Brand"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = -2
 
-[node name="Name" type="Label" parent="Shell/TopBar/TopBarMargin/Brand/BrandText"]
+[node name="Name" type="Label" parent="Shell/TopBar/TopBarMargin/Row/Brand/BrandText"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.963, 0.98, 0.953, 1)
 theme_override_font_sizes/font_size = 17
 text = "孕味"
 
-[node name="Subname" type="Label" parent="Shell/TopBar/TopBarMargin/Brand/BrandText"]
+[node name="Subname" type="Label" parent="Shell/TopBar/TopBarMargin/Row/Brand/BrandText"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.64, 0.769, 0.698, 1)
 theme_override_font_sizes/font_size = 10
 text = "GRAVID RECIPE"
+
+[node name="HelpButton" type="Button" parent="Shell/TopBar/TopBarMargin/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.963, 0.98, 0.953, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+text = "?"
 
 [node name="MainMargin" type="MarginContainer" parent="Shell"]
 layout_mode = 2
@@ -620,6 +635,8 @@ size_flags_vertical = 3
 [node name="WeeklyPlanner" parent="Shell/MainMargin/MainContent" instance=ExtResource("6_planner")]
 
 [node name="ShoppingList" parent="Shell/MainMargin/MainContent" instance=ExtResource("7_shopping")]
+
+[node name="HelpPage" parent="Shell/MainMargin/MainContent" instance=ExtResource("10_help")]
 
 [node name="ModuleContent" type="VBoxContainer" parent="Shell/MainMargin/MainContent/ModulePage"]
 layout_mode = 2
@@ -1147,3 +1164,5 @@ timeout = 12.0
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/ModuleRows/Row4/Content/Row4Add" to="." method="_row_add" binds=[3]]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination/PreviousPage" to="." method="_previous_page"]
 [connection signal="pressed" from="Shell/MainMargin/MainContent/ModulePage/ModuleContent/Pagination/NextPage" to="." method="_next_page"]
+[connection signal="pressed" from="Shell/TopBar/TopBarMargin/Row/HelpButton" to="." method="_show_help"]
+[connection signal="back_requested" from="Shell/MainMargin/MainContent/HelpPage" to="." method="_back_from_help"]
