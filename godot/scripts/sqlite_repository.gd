@@ -36,6 +36,14 @@ func daily_featured_recipes(day_seed: int, requested_count: int = 8) -> Dictiona
 	if not _available:
 		return _error_result()
 	var count: int = clampi(requested_count, 1, 12)
+	# day_seed is a date like 20260723, so it only ever increments by ~1 from
+	# one day to the next. Combining it directly with r.id (as the old query
+	# did) barely perturbs the sort key day-to-day, so "today's picks" ended
+	# up nearly identical to yesterday's (empirically: 7/8 recipes repeated).
+	# Hash day_seed through a large multiplicative constant first so
+	# consecutive days land on unrelated-looking values before it's combined
+	# with r.id.
+	var day_hash: int = (day_seed * 2654435761) % 2147483647
 	var items: Array = _query(
 		"""
 		SELECT r.id, source.source_code AS source,
@@ -54,12 +62,12 @@ func daily_featured_recipes(day_seed: int, requested_count: int = 8) -> Dictiona
 		  AND details.status = 'COMPLETED'
 		  AND details.step_count > 0
 		ORDER BY abs(
-		  ((r.id * 1103515245) + (? * ((r.id % 97) + 1) * 12345))
+		  ((r.id * 1103515245) + (? * ((r.id % 97) + 1)))
 		  % 2147483647
 		), r.id
 		LIMIT ?
 		""",
-		[day_seed, count],
+		[day_hash, count],
 	)
 	if items.is_empty():
 		return _error_result()
