@@ -1,4 +1,4 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import Recipes from './pages/Recipes'
 import RecipeDetail from './pages/RecipeDetail'
@@ -51,6 +51,17 @@ export default function App() {
           <Route path="/dictionary" element={<Dictionary />} />
           <Route path="/review" element={<Review />} />
           <Route path="/help" element={<Help />} />
+          <Route
+            path="*"
+            element={
+              <div className="panel">
+                <h1>页面不存在</h1>
+                <p>
+                  找不到这个页面。<Link to="/">返回今日概览</Link>
+                </p>
+              </div>
+            }
+          />
         </Routes>
       </main>
     </div>

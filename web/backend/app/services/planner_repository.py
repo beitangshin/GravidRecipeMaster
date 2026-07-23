@@ -197,6 +197,18 @@ def list_favorites(session_id: str, page: int = 0, page_size: int = 20) -> dict[
     return {"ok": True, "items": items, "total": total, "page": page, "page_count": page_count, "summary": "我的收藏"}
 
 
+def favorite_ids_among(session_id: str, recipe_ids: list[int]) -> list[int]:
+    if not recipe_ids:
+        return []
+    with db.planner_db() as conn:
+        placeholders = ",".join(["?"] * len(recipe_ids))
+        rows = conn.execute(
+            f"SELECT recipe_id FROM favorite_recipes WHERE session_id = ? AND recipe_id IN ({placeholders})",
+            [session_id, *recipe_ids],
+        ).fetchall()
+        return [row["recipe_id"] for row in rows]
+
+
 def record_search(session_id: str, query: str) -> None:
     clean_query = query.strip()
     if not clean_query:

@@ -85,6 +85,13 @@ def is_favorite(recipe_id: int, request: Request, response: Response):
     return {"favorite": planner_repository.is_favorite(session_id, recipe_id)}
 
 
+@router.get("/favorites-status")
+def favorites_status(ids: str, request: Request, response: Response):
+    session_id = get_or_create_session_id(request, response)
+    recipe_ids = [int(i) for i in ids.split(",") if i.strip().isdigit()]
+    return {"favorite_ids": planner_repository.favorite_ids_among(session_id, recipe_ids)}
+
+
 @router.get("/search-history")
 def recent_searches(request: Request, response: Response, limit: int = 8):
     session_id = get_or_create_session_id(request, response)

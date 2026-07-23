@@ -110,3 +110,20 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .help-content h2 { margin-top: 24px; }
 
 a { color: var(--brand); }
+
+@media (max-width: 720px) {
+  .top-bar { padding: 10px 14px; }
+  .brand-title { font-size: 16px; }
+  .nav-row { gap: 4px; width: 100%; justify-content: space-between; }
+  .nav-link { padding: 6px 8px; font-size: 12px; }
+  .main-content { padding: 14px; }
+  .page-header h1 { font-size: 18px; }
+  .panel { padding: 14px; border-radius: 14px; }
+  .search-row { flex-direction: column; }
+  .search-row input { width: 100%; }
+  .search-row button { width: 100%; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .recipe-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .recipe-row .actions { width: 100%; justify-content: space-between; }
+  .chat-message.user { max-width: 95%; }
+}

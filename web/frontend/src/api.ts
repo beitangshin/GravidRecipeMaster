@@ -80,6 +80,11 @@ export const api = {
   isFavorite: (recipeId: number) =>
     request<{ favorite: boolean }>(`/api/planner/favorites/${recipeId}`),
 
+  favoritesStatus: (recipeIds: number[]) =>
+    recipeIds.length === 0
+      ? Promise.resolve({ favorite_ids: [] as number[] })
+      : request<{ favorite_ids: number[] }>(`/api/planner/favorites-status?ids=${recipeIds.join(',')}`),
+
   searchHistory: () => request<{ queries: string[] }>(`/api/planner/search-history`),
 
   assistantStatus: () =>

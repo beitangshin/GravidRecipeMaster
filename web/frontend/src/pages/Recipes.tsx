@@ -14,16 +14,22 @@ export default function Recipes() {
   const [history, setHistory] = useState<string[]>([])
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set())
   const [addingRecipeId, setAddingRecipeId] = useState<number | null>(null)
+  const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
 
   async function runQuery(nextPage = 0, favorites = showFavorites) {
+    setLoading(true)
     const result = favorites ? await api.favorites(nextPage, 8) : await api.searchRecipes(query, nextPage, 8)
-    setItems(result.items || [])
+    const nextItems = result.items || []
+    setItems(nextItems)
     setTotal(result.total || 0)
     setPage(result.page || 0)
     setPageCount(result.page_count || 1)
     setSummary(result.summary || '')
+    setLoading(false)
     if (!favorites) refreshHistory()
+    const status = await api.favoritesStatus(nextItems.map((item) => item.id))
+    setFavoriteIds(new Set(status.favorite_ids))
   }
 
   async function refreshHistory() {
@@ -95,7 +101,14 @@ export default function Recipes() {
 
         <p style={{ fontSize: 13, color: 'var(--muted)' }}>共 {total.toLocaleString()} 条 · {summary}</p>
 
-        {items.map((recipe) => (
+        {loading && <p style={{ color: 'var(--muted)' }}>加载中…</p>}
+        {!loading && items.length === 0 && (
+          <p style={{ color: 'var(--muted)' }}>
+            {showFavorites ? '还没有收藏任何食谱，去食谱列表点 ☆ 试试。' : '没有匹配的食谱，换个关键词试试。'}
+          </p>
+        )}
+
+        {!loading && items.map((recipe) => (
           <div key={recipe.id} className="recipe-row" onClick={() => navigate(`/recipes/${recipe.id}`)}>
             <div>
               <div className="title">{recipeTitle(recipe)}</div>

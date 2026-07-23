@@ -7,13 +7,16 @@ export default function Dictionary() {
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(0)
   const [pageCount, setPageCount] = useState(1)
+  const [loading, setLoading] = useState(true)
 
   async function run(nextPage = 0) {
+    setLoading(true)
     const result = await api.dictionary(query, nextPage, 8)
     setItems(result.items || [])
     setTotal(result.total || 0)
     setPage(result.page || 0)
     setPageCount(result.page_count || 1)
+    setLoading(false)
   }
 
   useEffect(() => {
@@ -33,7 +36,9 @@ export default function Dictionary() {
           <button className="primary" onClick={() => run(0)}>查询</button>
         </div>
         <p style={{ fontSize: 13, color: 'var(--muted)' }}>共 {total.toLocaleString()} 条</p>
-        {items.map((item) => (
+        {loading && <p style={{ color: 'var(--muted)' }}>加载中…</p>}
+        {!loading && items.length === 0 && <p style={{ color: 'var(--muted)' }}>没有匹配的食材，换个关键词试试。</p>}
+        {!loading && items.map((item) => (
           <div className="recipe-row" key={item.id} style={{ cursor: 'default' }}>
             <div>
               <div className="title">{item.chinese_simplified}</div>
