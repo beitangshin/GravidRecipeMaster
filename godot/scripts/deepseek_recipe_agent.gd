@@ -963,7 +963,14 @@ func _load_configuration() -> void:
 
 
 func _load_dotenv() -> void:
-	var candidates: Array[String] = ["res://.env.local", "res://.env"]
+	# .env ships as a loose file next to the exe (client + folder
+	# distribution), not embedded in the .pck - see ExternalDataPath.
+	var candidates: Array[String] = [
+		ExternalDataPath.resolve_next_to_executable(".env.local"),
+		ExternalDataPath.resolve_next_to_executable(".env"),
+		"res://.env.local",
+		"res://.env",
+	]
 	var configured_path: String = OS.get_environment("OPEN_CLAUDE_AGENT_ENV_FILE")
 	if not configured_path.is_empty():
 		candidates.push_front(configured_path)

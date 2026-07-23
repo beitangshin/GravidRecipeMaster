@@ -3,11 +3,6 @@
 /android/
 /build/
 
-# Regenerated snapshot of the 4 data/exports files Godot actually needs to
-# embed at export time (see build_windows.ps1's prep step) - not the source
-# of truth, don't commit duplicates of already-LFS-tracked data.
-/game_data/
-
 # Secrets
 .env
 .env.local

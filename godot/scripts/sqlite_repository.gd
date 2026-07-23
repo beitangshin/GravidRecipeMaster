@@ -1,7 +1,7 @@
 class_name SqliteRepository
 extends RefCounted
 
-const DATABASE_PATH: String = "res://game_data/pregnancy_recipe_database.sqlite"
+const DATABASE_FILENAME: String = "pregnancy_recipe_database.sqlite"
 
 var _database: SQLite = SQLite.new()
 var _available: bool = false
@@ -10,7 +10,7 @@ var _ingredient_terms: Array[Dictionary] = []
 
 
 func _init() -> void:
-	_database.path = LocalFileCache.ensure_local_copy(DATABASE_PATH)
+	_database.path = ExternalDataPath.resolve(DATABASE_FILENAME)
 	_database.verbosity_level = SQLite.QUIET
 	_available = _database.open_db()
 	if not _available:

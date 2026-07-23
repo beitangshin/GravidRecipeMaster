@@ -1,21 +1,21 @@
 class_name GuidelineService
 extends RefCounted
 
-const DEFAULT_DATABASE_PATH: String = "res://game_data/guidelines.sqlite"
+const DEFAULT_DATABASE_FILENAME: String = "guidelines.sqlite"
 const DEFAULT_RESULT_LIMIT: int = 6
 const MAX_RESULT_LIMIT: int = 10
 
 var _database: SQLite = SQLite.new()
-var _database_path: String = DEFAULT_DATABASE_PATH
+var _database_path: String = DEFAULT_DATABASE_FILENAME
 var _available: bool = false
 var _last_error: String = ""
 var _document_count: int = 0
 var _generated_at: String = ""
 
 
-func _init(database_path: String = DEFAULT_DATABASE_PATH) -> void:
-	_database_path = database_path
-	_database.path = LocalFileCache.ensure_local_copy(database_path)
+func _init(database_filename: String = DEFAULT_DATABASE_FILENAME) -> void:
+	_database_path = database_filename
+	_database.path = ExternalDataPath.resolve(database_filename)
 	_database.verbosity_level = SQLite.QUIET
 	_available = _database.open_db()
 	if not _available:
