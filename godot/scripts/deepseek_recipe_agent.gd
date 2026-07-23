@@ -963,7 +963,7 @@ func _load_configuration() -> void:
 
 
 func _load_dotenv() -> void:
-	var candidates: Array[String] = ["res://.env.local", "res://.env"]
+	var candidates: Array[String] = ["res://.env.local", "res://.env", "res://game_data/.env"]
 	var configured_path: String = OS.get_environment("OPEN_CLAUDE_AGENT_ENV_FILE")
 	if not configured_path.is_empty():
 		candidates.push_front(configured_path)

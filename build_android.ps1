@@ -40,6 +40,19 @@ Copy-Item -Path (Join-Path $projectRoot "data\guidelines\guidelines.sqlite") -De
 Copy-Item -Path (Join-Path $projectRoot "exports\app_summary.json") -Destination (Join-Path $gameData "app_summary.json") -Force
 Copy-Item -Path (Join-Path $projectRoot "exports\recipes.json") -Destination (Join-Path $gameData "recipes.json") -Force
 
+# Unlike Windows (where .env just sits next to the exe as a loose file), a
+# mobile APK has no "next to the exe" - the DeepSeek key has to travel inside
+# the package itself, so it goes through the same game_data/ include_filter
+# mechanism as the databases above. Anyone who unpacks the APK (apktool etc.)
+# can recover it; this is a sideload-to-your-own-phone tradeoff, not meant
+# for public distribution.
+$envSource = Join-Path $projectRoot ".env"
+if (Test-Path $envSource) {
+    Copy-Item -Path $envSource -Destination (Join-Path $gameData ".env") -Force
+} else {
+    Write-Warning ".env not found at $envSource - the built APK will ship without a DeepSeek API key."
+}
+
 Write-Host "Using Godot: $godotExe"
 Write-Host "Exporting to: $outputApk"
 
