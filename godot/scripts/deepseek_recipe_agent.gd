@@ -10,6 +10,8 @@ const WEB_RESEARCH_SERVICE: Script = preload("res://godot/scripts/web_research_s
 const GUIDELINE_SERVICE: Script = preload("res://godot/scripts/guideline_service.gd")
 
 var _repository: SqliteRepository = SqliteRepository.new()
+var _planner: PlannerRepository = PlannerRepository.new()
+var _known_recipe_ids: Dictionary = {}
 var _store: AssistantMemoryStore
 var _storage_root: String = AssistantMemoryStore.DEFAULT_ROOT
 var _history: Array[Dictionary] = []
@@ -452,9 +454,15 @@ func _execute_tool_call(tool_call: Dictionary) -> Dictionary:
 			var page: int = clampi(int(arguments.get("page", 0)), 0, 1000)
 			if query.is_empty():
 				return {"ok": false, "error": "query is required"}
-			return _repository.search_recipes(query, page, SEARCH_PAGE_SIZE)
+			var search_recipes_result: Dictionary = _repository.search_recipes(query, page, SEARCH_PAGE_SIZE)
+			_register_known_recipes(search_recipes_result)
+			return search_recipes_result
 		"get_recipe_details":
-			return _repository.recipe_details(int(arguments.get("recipe_id", 0)))
+			var recipe_details_result: Dictionary = _repository.recipe_details(int(arguments.get("recipe_id", 0)))
+			_register_known_recipes(recipe_details_result)
+			return recipe_details_result
+		"save_weekly_menu":
+			return _save_weekly_menu(arguments)
 		"search_ingredients":
 			var ingredient_query: String = str(arguments.get("query", "")).strip_edges()
 			if ingredient_query.is_empty():
@@ -540,6 +548,66 @@ func _execute_tool_call(tool_call: Dictionary) -> Dictionary:
 			return _forget_preference(str(arguments.get("key", "")).strip_edges())
 		_:
 			return {"ok": false, "error": "Unknown tool: " + function_name}
+
+
+func _register_known_recipes(result: Dictionary) -> void:
+	if not bool(result.get("ok", false)):
+		return
+	var items_value: Variant = result.get("items", null)
+	if items_value is Array:
+		for item_value: Variant in items_value:
+			if item_value is Dictionary and item_value.has("id"):
+				_known_recipe_ids[int(item_value["id"])] = true
+	var recipe_value: Variant = result.get("recipe", null)
+	if recipe_value is Dictionary and recipe_value.has("id"):
+		_known_recipe_ids[int(recipe_value["id"])] = true
+
+
+func _save_weekly_menu(arguments: Dictionary) -> Dictionary:
+	if not _planner.is_available():
+		return {"ok": false, "error": "周计划数据库不可用：" + _planner.last_error()}
+	var week_kind: String = str(arguments.get("week", "current")).strip_edges().to_lower()
+	var week_start: String = _planner.current_week_start()
+	if week_kind == "next":
+		week_start = _planner.date_for_offset(week_start, 7)
+	var entries_value: Variant = arguments.get("entries", [])
+	if entries_value is not Array or entries_value.is_empty():
+		return {"ok": false, "error": "entries is required and must be a non-empty array"}
+	var saved: Array[Dictionary] = []
+	var failed: Array[Dictionary] = []
+	for entry_value: Variant in entries_value:
+		if entry_value is not Dictionary:
+			continue
+		var entry: Dictionary = entry_value
+		var recipe_id: int = int(entry.get("recipe_id", 0))
+		var meal_slot: String = str(entry.get("meal_slot", "")).strip_edges().to_upper()
+		var day_offset: int = clampi(int(entry.get("day_offset", -1)), 0, 6)
+		if not _known_recipe_ids.has(recipe_id):
+			failed.append({
+				"day_offset": day_offset, "meal_slot": meal_slot, "recipe_id": recipe_id,
+				"error": "recipe_id must come from an earlier search_recipes/get_recipe_details result in this conversation",
+			})
+			continue
+		var meal_date: String = _planner.date_for_offset(week_start, day_offset)
+		var servings: float = maxf(0.5, float(entry.get("servings", 2.0)))
+		var result: Dictionary = _planner.set_meal(week_start, meal_date, meal_slot, recipe_id, servings)
+		if bool(result.get("ok", false)):
+			saved.append({
+				"day_offset": day_offset, "meal_date": meal_date,
+				"meal_slot": meal_slot, "recipe_id": recipe_id,
+			})
+		else:
+			failed.append({
+				"day_offset": day_offset, "meal_slot": meal_slot, "recipe_id": recipe_id,
+				"error": str(result.get("error", "")),
+			})
+	return {
+		"ok": not saved.is_empty(),
+		"week_start": week_start,
+		"saved": saved,
+		"saved_count": saved.size(),
+		"failed": failed,
+	}
 
 
 func _remember_preference(key: String, value: String) -> Dictionary:
@@ -791,6 +859,7 @@ func _system_prompt() -> String:
 8. 这是菜谱筛选与证据整理，不是医疗诊断；存在个体病史、过敏或高风险情况时建议咨询助产士或医生。
 9. 用户表达稳定偏好、过敏/忌口、家庭人数或常用时间预算时，调用 remember_preference。不得保存密码、令牌、密钥等秘密。用户要求遗忘某项时调用 forget_preference。
 10. 如果精确结果不足，要说明放宽了什么条件，不要假装完全匹配。用用户当前使用的语言回答，默认简洁中文。
+11. 用户要求生成一周菜单/周计划并保存时，先通过 search_recipes/get_recipe_details 挑选出足够的 SAFE 或 SAFE_WITH_MODIFICATION 食谱（结合已记住的忌口、人数、时间偏好），再调用 save_weekly_menu 一次性写入，entries 里的 recipe_id 必须是本次对话里工具真实返回过的 id。写入后用自然语言总结每天安排，并说明用户可以在“每周计划”页面查看或调整。
 
 长期偏好记忆：
 %s
@@ -889,6 +958,38 @@ func _tool_definitions() -> Array[Dictionary]:
 					"type": "object",
 					"properties": {"url": {"type": "string"}},
 					"required": ["url"],
+				},
+			},
+		},
+		{
+			"type": "function",
+			"function": {
+				"name": "save_weekly_menu",
+				"description": "Save a full week's meal plan into the user's Weekly Planner (每周计划) so it appears in the app immediately. Every recipe_id must come from a search_recipes or get_recipe_details result already returned earlier in this conversation - never invent an id.",
+				"parameters": {
+					"type": "object",
+					"properties": {
+						"week": {
+							"type": "string",
+							"enum": ["current", "next"],
+							"description": "Which week to save into (Monday-start). Defaults to current.",
+						},
+						"entries": {
+							"type": "array",
+							"description": "Up to 21 meal entries (7 days x breakfast/lunch/dinner).",
+							"items": {
+								"type": "object",
+								"properties": {
+									"day_offset": {"type": "integer", "minimum": 0, "maximum": 6, "description": "0 = Monday of that week, 6 = Sunday"},
+									"meal_slot": {"type": "string", "enum": ["BREAKFAST", "LUNCH", "DINNER"]},
+									"recipe_id": {"type": "integer", "minimum": 1},
+									"servings": {"type": "number", "minimum": 0.5, "description": "Defaults to 2"},
+								},
+								"required": ["day_offset", "meal_slot", "recipe_id"],
+							},
+						},
+					},
+					"required": ["entries"],
 				},
 			},
 		},
