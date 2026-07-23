@@ -15,7 +15,7 @@ var _generated_at: String = ""
 
 func _init(database_path: String = DEFAULT_DATABASE_PATH) -> void:
 	_database_path = database_path
-	_database.path = ProjectSettings.globalize_path(database_path)
+	_database.path = LocalFileCache.ensure_local_copy(database_path)
 	_database.verbosity_level = SQLite.QUIET
 	_available = _database.open_db()
 	if not _available:

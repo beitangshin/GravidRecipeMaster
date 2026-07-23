@@ -10,7 +10,7 @@ var _ingredient_terms: Array[Dictionary] = []
 
 
 func _init() -> void:
-	_database.path = ProjectSettings.globalize_path(DATABASE_PATH)
+	_database.path = LocalFileCache.ensure_local_copy(DATABASE_PATH)
 	_database.verbosity_level = SQLite.QUIET
 	_available = _database.open_db()
 	if not _available:
