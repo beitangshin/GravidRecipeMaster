@@ -10,7 +10,16 @@ static func ensure_local_copy(res_path: String) -> String:
 	var user_path: String = res_path.replace("res://", "user://")
 	if not FileAccess.file_exists(user_path):
 		DirAccess.make_dir_recursive_absolute(user_path.get_base_dir())
-		var error: Error = DirAccess.copy_absolute(res_path, user_path)
-		if error != OK:
-			push_error("LocalFileCache: failed to copy %s to %s (error %d)" % [res_path, user_path, error])
+		var source: FileAccess = FileAccess.open(res_path, FileAccess.READ)
+		if source == null:
+			push_error("LocalFileCache: source %s not found/openable (error %d)" % [res_path, FileAccess.get_open_error()])
+			return ProjectSettings.globalize_path(user_path)
+		var bytes: PackedByteArray = source.get_buffer(source.get_length())
+		source.close()
+		var dest: FileAccess = FileAccess.open(user_path, FileAccess.WRITE)
+		if dest == null:
+			push_error("LocalFileCache: failed to open destination %s (error %d)" % [user_path, FileAccess.get_open_error()])
+			return ProjectSettings.globalize_path(user_path)
+		dest.store_buffer(bytes)
+		dest.close()
 	return ProjectSettings.globalize_path(user_path)

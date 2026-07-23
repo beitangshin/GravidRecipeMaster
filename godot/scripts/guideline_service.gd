@@ -1,7 +1,7 @@
 class_name GuidelineService
 extends RefCounted
 
-const DEFAULT_DATABASE_PATH: String = "res://data/guidelines/guidelines.sqlite"
+const DEFAULT_DATABASE_PATH: String = "res://game_data/guidelines.sqlite"
 const DEFAULT_RESULT_LIMIT: int = 6
 const MAX_RESULT_LIMIT: int = 10
 
