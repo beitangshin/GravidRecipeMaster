@@ -130,18 +130,27 @@ def _parse_recipe_query(conn, query: str) -> dict[str, Any]:
     ingredient_rows = conn.execute(
         """
         SELECT i.chinese_simplified AS chinese, i.english AS english,
-               COALESCE(NULLIF(i.ica_search_term, ''), i.swedish) AS swedish,
-               i.supermarket_label_sv AS supermarket
+               i.swedish AS swedish, i.ica_search_term AS ica_search_term
         FROM ingredients i WHERE i.chinese_simplified != ''
         """
     ).fetchall()
     for row in ingredient_rows:
         chinese = (row["chinese"] or "").strip()
-        swedish = (row["swedish"] or "").strip().lower()
         if chinese and chinese in working:
             working = working.replace(chinese, " ")
-            if swedish and swedish not in text_terms:
-                text_terms.append(swedish)
+            # Use every known name variant (plain Swedish word, English, and
+            # the more specific ICA search term) as OR alternatives rather
+            # than requiring one exact qualified phrase - e.g. "土豆" maps to
+            # ica_search_term "fast potatis", but real recipe text usually
+            # just says "potatis"/"potatisar"; requiring the full qualified
+            # phrase silently zeroed out real matches.
+            words: set[str] = set()
+            for field in (row["swedish"], row["english"], row["ica_search_term"]):
+                for word in (field or "").strip().lower().split():
+                    if word:
+                        words.add(word)
+            if words:
+                text_terms.append(sorted(words))
             if chinese not in descriptions:
                 descriptions.append(chinese)
 
@@ -153,9 +162,10 @@ def _parse_recipe_query(conn, query: str) -> dict[str, Any]:
         # must not become required exact-match text_terms - they'd almost
         # never appear in a Swedish recipe title/description/ingredient,
         # silently collapsing real matches to zero results.
-        if len(token) >= 2 and token not in text_terms:
-            text_terms.append(token)
-            descriptions.append(token)
+        if len(token) >= 2:
+            text_terms.append([token])
+            if token not in descriptions:
+                descriptions.append(token)
 
     summary = " · ".join(descriptions) if descriptions else "孕期可用"
     sort = ", ".join(sort_fields) if sort_fields else "scores.overall_score DESC"
@@ -166,23 +176,28 @@ def _parse_recipe_query(conn, query: str) -> dict[str, Any]:
     }
 
 
-def _text_filter(terms: list[str], require_all: bool) -> tuple[str, list[Any]]:
-    if not terms:
-        return "", []
-    clauses = []
-    bindings: list[Any] = []
-    for term in terms:
-        clauses.append(
-            """
-            (lower(COALESCE(r.title_sv, '') || ' ' || COALESCE(r.title_en, '') || ' ' || COALESCE(r.title_zh, '')) LIKE ? ESCAPE '!'
-              OR lower(COALESCE(r.description, '')) LIKE ? ESCAPE '!'
-              OR EXISTS (SELECT 1 FROM recipe_ingredients ri WHERE ri.recipe_id = r.id AND lower(ri.original_text) LIKE ? ESCAPE '!'))
-            """
-        )
-        pattern = _like_pattern(term)
-        bindings.extend([pattern, pattern, pattern])
-    joiner = " AND " if require_all else " OR "
-    return "(" + joiner.join(clauses) + ")", bindings
+_FTS_WORD_RE = re.compile(r"[^\w]+", re.UNICODE)
+
+
+def _fts_prefix_token(word: str) -> str | None:
+    cleaned = _FTS_WORD_RE.sub("", word)
+    if not cleaned:
+        return None
+    return f'"{cleaned}"*'
+
+
+def _build_fts_query(concepts: list[list[str]]) -> str:
+    """Build a recipe_search_fts MATCH expression: each concept becomes an
+    OR-group of prefix-matched synonym words, concepts are ANDed together.
+    Using FTS5's own tokenizer + prefix matching (instead of hand-rolled
+    substring LIKE checks) means word inflections (potatis/potatisar) and
+    partial matches work without requiring one exact qualified phrase."""
+    groups = []
+    for words in concepts:
+        tokens = [t for t in (_fts_prefix_token(w) for w in words) if t]
+        if tokens:
+            groups.append("(" + " OR ".join(tokens) + ")")
+    return " AND ".join(groups)
 
 
 def search_recipes(query: str, page: int, page_size: int) -> dict[str, Any]:
@@ -191,15 +206,21 @@ def search_recipes(query: str, page: int, page_size: int) -> dict[str, Any]:
         hard_conditions = ["r.pregnancy_status IN ('SAFE', 'SAFE_WITH_MODIFICATION')"] + parsed["conditions"]
         conditions = hard_conditions + parsed["goal_conditions"]
         bindings = list(parsed["bindings"]) + list(parsed["goal_bindings"])
-        text_condition, text_bindings = _text_filter(parsed["text_terms"], True)
-        if text_condition:
-            conditions.append(text_condition)
-            bindings.extend(text_bindings)
+
         base_join = """
             FROM recipes r
             JOIN recipe_sources source ON source.id = r.source_id
             LEFT JOIN recipe_scores scores ON scores.recipe_id = r.id
         """
+        order_by = f"{parsed['sort']}, scores.overall_score DESC, r.total_minutes, r.id"
+
+        fts_query = _build_fts_query(parsed["text_terms"])
+        if fts_query:
+            base_join += " JOIN recipe_search_fts ON recipe_search_fts.recipe_id = r.id "
+            conditions.append("recipe_search_fts MATCH ?")
+            bindings.append(fts_query)
+            order_by = f"bm25(recipe_search_fts), {order_by}"
+
         where_clause = " WHERE " + " AND ".join(conditions)
         total = conn.execute(
             f"SELECT COUNT(*) AS c {base_join} {where_clause}", bindings
@@ -213,7 +234,7 @@ def search_recipes(query: str, page: int, page_size: int) -> dict[str, Any]:
                    scores.protein_score, scores.iron_score, scores.fiber_score,
                    scores.overall_score
             {base_join} {where_clause}
-            ORDER BY {parsed['sort']}, scores.overall_score DESC, r.total_minutes, r.id
+            ORDER BY {order_by}
             LIMIT ? OFFSET ?
         """
         rows = conn.execute(sql, bindings + [page_size, page * page_size]).fetchall()
