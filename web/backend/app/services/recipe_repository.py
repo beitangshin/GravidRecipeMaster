@@ -148,7 +148,12 @@ def _parse_recipe_query(conn, query: str) -> dict[str, Any]:
     working = _remove_terms(working, _STOPWORDS)
     for token in working.split():
         token = token.strip()
-        if token and token not in text_terms:
+        # Ported from _add_term in sqlite_repository.gd: single leftover
+        # characters (particles like 点/的/了 not caught by _STOPWORDS)
+        # must not become required exact-match text_terms - they'd almost
+        # never appear in a Swedish recipe title/description/ingredient,
+        # silently collapsing real matches to zero results.
+        if len(token) >= 2 and token not in text_terms:
             text_terms.append(token)
             descriptions.append(token)
 
