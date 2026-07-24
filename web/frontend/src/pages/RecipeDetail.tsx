@@ -31,6 +31,14 @@ export default function RecipeDetail() {
     <div>
       <div className="panel">
         <button onClick={() => navigate(-1)}>← 返回</button>
+        {recipe.image_url && (
+          <img
+            src={recipe.image_url}
+            alt={title}
+            style={{ width: '100%', maxHeight: 320, objectFit: 'cover', borderRadius: 12, margin: '12px 0' }}
+            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+          />
+        )}
         <h1 style={{ marginBottom: 4 }}>{title}</h1>
         <p style={{ color: 'var(--muted)', fontSize: 13 }}>
           {recipe.source} · {recipe.servings ? `${recipe.servings} 人份` : '份量待补齐'} · {recipe.total_minutes ? `${recipe.total_minutes} 分钟` : '时间未知'}

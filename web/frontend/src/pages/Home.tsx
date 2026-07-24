@@ -22,6 +22,14 @@ export default function Home() {
 
       {featured && (
         <div className="panel">
+          {featured.image_url && (
+            <img
+              src={featured.image_url}
+              alt={recipeTitle(featured)}
+              style={{ width: '100%', maxHeight: 260, objectFit: 'cover', borderRadius: 12, marginBottom: 12 }}
+              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+            />
+          )}
           <div className="badge">今日随机精选 · {featured.total_minutes} 分钟</div>
           <h2 style={{ margin: '10px 0' }}>{recipeTitle(featured)}</h2>
           <p style={{ color: 'var(--muted)', fontSize: 13 }}>

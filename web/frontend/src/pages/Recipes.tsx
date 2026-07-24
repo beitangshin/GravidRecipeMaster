@@ -110,10 +110,20 @@ export default function Recipes() {
 
         {!loading && items.map((recipe) => (
           <div key={recipe.id} className="recipe-row" onClick={() => navigate(`/recipes/${recipe.id}`)}>
-            <div>
-              <div className="title">{recipeTitle(recipe)}</div>
-              <div className="meta">
-                {recipe.source} · {recipe.total_minutes} 分钟 · 综合 {recipe.overall_score?.toFixed(1)}
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              {recipe.image_url && (
+                <img
+                  src={recipe.image_url}
+                  alt=""
+                  style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }}
+                  onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+                />
+              )}
+              <div>
+                <div className="title">{recipeTitle(recipe)}</div>
+                <div className="meta">
+                  {recipe.source} · {recipe.total_minutes} 分钟 · 综合 {recipe.overall_score?.toFixed(1)}
+                </div>
               </div>
             </div>
             <div className="actions" onClick={(e) => e.stopPropagation()}>

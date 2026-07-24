@@ -208,7 +208,7 @@ def search_recipes(query: str, page: int, page_size: int) -> dict[str, Any]:
         page = max(0, min(page, page_count - 1))
         sql = f"""
             SELECT r.id, source.source_code AS source, r.source_recipe_id, r.canonical_url,
-                   r.title_sv, r.title_en, r.title_zh, r.main_protein,
+                   r.title_sv, r.title_en, r.title_zh, r.main_protein, r.image_url,
                    r.total_minutes, r.pregnancy_status, r.safety_confidence,
                    scores.protein_score, scores.iron_score, scores.fiber_score,
                    scores.overall_score
@@ -228,7 +228,7 @@ def recipe_details(recipe_id: int) -> dict[str, Any]:
         row = conn.execute(
             """
             SELECT r.id, source.source_code AS source, r.source_recipe_id, r.canonical_url,
-                   r.title_sv, r.title_en, r.title_zh, r.description, r.servings,
+                   r.title_sv, r.title_en, r.title_zh, r.description, r.servings, r.image_url,
                    r.total_minutes, r.difficulty, r.pregnancy_status, r.safety_confidence,
                    r.required_modifications_json, r.pregnancy_reasons_json,
                    scores.overall_score, scores.protein_score, scores.iron_score, scores.fiber_score
@@ -287,7 +287,7 @@ def daily_featured_recipes(day_seed: int, count: int = 8) -> dict[str, Any]:
     with db.recipe_db() as conn:
         rows = conn.execute(
             """
-            SELECT r.id, source.source_code AS source, r.title_sv, r.title_zh,
+            SELECT r.id, source.source_code AS source, r.title_sv, r.title_zh, r.image_url,
                    r.total_minutes, r.pregnancy_status, r.safety_confidence,
                    scores.overall_score, scores.protein_score, scores.iron_score, scores.fiber_score
             FROM recipes r

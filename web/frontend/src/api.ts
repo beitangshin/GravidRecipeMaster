@@ -20,6 +20,7 @@ export type Recipe = {
   title_zh?: string | null
   title_en?: string | null
   canonical_url?: string
+  image_url?: string | null
   total_minutes?: number | null
   pregnancy_status?: string
   safety_confidence?: string
