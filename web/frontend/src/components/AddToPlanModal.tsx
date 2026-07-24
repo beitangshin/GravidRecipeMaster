@@ -1,13 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { api } from '../api'
-
-const SLOTS = [
-  { value: 'BREAKFAST', label: '早餐' },
-  { value: 'LUNCH', label: '午餐' },
-  { value: 'DINNER', label: '晚餐' },
-]
-
-const DAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+import { useLanguage } from '../i18n/LanguageContext'
 
 function currentWeekStart(): string {
   const today = new Date()
@@ -27,33 +20,41 @@ export default function AddToPlanModal({ recipeId, onClose }: { recipeId: number
   const [dayOffset, setDayOffset] = useState(0)
   const [slot, setSlot] = useState('DINNER')
   const [status, setStatus] = useState<string>('')
+  const { t } = useLanguage()
+
+  const SLOTS = [
+    { value: 'BREAKFAST', label: t('planner.breakfast') },
+    { value: 'LUNCH', label: t('planner.lunch') },
+    { value: 'DINNER', label: t('planner.dinner') },
+  ]
+  const DAY_KEYS = ['planner.mon', 'planner.tue', 'planner.wed', 'planner.thu', 'planner.fri', 'planner.sat', 'planner.sun']
 
   const weekStart = currentWeekStart()
 
   async function handleAdd() {
-    setStatus('保存中…')
+    setStatus(t('modal.saving'))
     const mealDate = dateForOffset(weekStart, dayOffset)
     const result = await api.setMeal({ week_start: weekStart, meal_date: mealDate, meal_slot: slot, recipe_id: recipeId })
     if ((result as any).ok) {
-      setStatus('已加入本周计划！')
+      setStatus(t('modal.saved'))
       setTimeout(onClose, 900)
     } else {
-      setStatus((result as any).error || '保存失败')
+      setStatus((result as any).error || t('modal.saveFailed'))
     }
   }
 
   return (
     <div style={overlayStyle} onClick={onClose}>
       <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
-        <h3 style={{ marginTop: 0 }}>加入本周计划</h3>
+        <h3 style={{ marginTop: 0 }}>{t('modal.addToWeek')}</h3>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-          {DAY_LABELS.map((label, index) => (
+          {DAY_KEYS.map((dayKey, index) => (
             <button
-              key={label}
+              key={dayKey}
               className={dayOffset === index ? 'toggle active' : ''}
               onClick={() => setDayOffset(index)}
             >
-              {label}
+              {t(dayKey)}
             </button>
           ))}
         </div>
@@ -65,8 +66,8 @@ export default function AddToPlanModal({ recipeId, onClose }: { recipeId: number
           ))}
         </div>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <button onClick={onClose}>取消</button>
-          <button className="primary" onClick={handleAdd}>确认加入</button>
+          <button onClick={onClose}>{t('modal.cancel')}</button>
+          <button className="primary" onClick={handleAdd}>{t('modal.confirm')}</button>
         </div>
         {status && <p style={{ marginTop: 10, fontSize: 13, color: '#6a7b71' }}>{status}</p>}
       </div>

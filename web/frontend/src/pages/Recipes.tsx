@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, recipeTitle, type Recipe } from '../api'
 import AddToPlanModal from '../components/AddToPlanModal'
+import { useLanguage } from '../i18n/LanguageContext'
 
 export default function Recipes() {
   const [query, setQuery] = useState('')
@@ -16,6 +17,7 @@ export default function Recipes() {
   const [addingRecipeId, setAddingRecipeId] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
+  const { lang, t } = useLanguage()
 
   async function runQuery(nextPage = 0, favorites = showFavorites) {
     setLoading(true)
@@ -63,22 +65,22 @@ export default function Recipes() {
   return (
     <div>
       <div className="page-header">
-        <h1>食谱浏览</h1>
-        <p>可组合菜名、任意食材、中英瑞别名、营养目标、耗时、忌口和烹饪类型；结果来自 23,426 道真实菜谱。</p>
+        <h1>{t('recipes.title')}</h1>
+        <p>{t('recipes.subtitle')}</p>
       </div>
 
       <div className="panel">
         <div className="search-row">
           <input
-            placeholder="例如：30分钟内、高纤维、无乳糖、不要洋葱的鸡肉"
+            placeholder={t('recipes.searchPlaceholder')}
             value={query}
             disabled={showFavorites}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && runQuery(0, false)}
           />
-          <button className="primary" disabled={showFavorites} onClick={() => runQuery(0, false)}>搜索</button>
+          <button className="primary" disabled={showFavorites} onClick={() => runQuery(0, false)}>{t('recipes.search')}</button>
           <button className={showFavorites ? 'toggle active' : 'toggle'} onClick={toggleFavoritesView}>
-            {showFavorites ? '★' : '☆'} 我的收藏
+            {showFavorites ? '★' : '☆'} {t('recipes.myFavorites')}
           </button>
         </div>
 
@@ -95,16 +97,16 @@ export default function Recipes() {
         <div className="metrics">
           <div className="metric blue">
             <div className="value">{total.toLocaleString()}</div>
-            <div className="label">查询结果</div>
+            <div className="label">{t('recipes.resultCount')}</div>
           </div>
         </div>
 
-        <p style={{ fontSize: 13, color: 'var(--muted)' }}>共 {total.toLocaleString()} 条 · {summary}</p>
+        <p style={{ fontSize: 13, color: 'var(--muted)' }}>{t('recipes.totalSummary', { total: total.toLocaleString(), summary })}</p>
 
-        {loading && <p style={{ color: 'var(--muted)' }}>加载中…</p>}
+        {loading && <p style={{ color: 'var(--muted)' }}>{t('recipes.loading')}</p>}
         {!loading && items.length === 0 && (
           <p style={{ color: 'var(--muted)' }}>
-            {showFavorites ? '还没有收藏任何食谱，去食谱列表点 ☆ 试试。' : '没有匹配的食谱，换个关键词试试。'}
+            {showFavorites ? t('recipes.noFavorites') : t('recipes.noResults')}
           </p>
         )}
 
@@ -120,15 +122,15 @@ export default function Recipes() {
                 />
               )}
               <div>
-                <div className="title">{recipeTitle(recipe)}</div>
+                <div className="title">{recipeTitle(recipe, lang)}</div>
                 <div className="meta">
-                  {recipe.source} · {recipe.total_minutes} 分钟 · 综合 {recipe.overall_score?.toFixed(1)}
+                  {recipe.source} · {recipe.total_minutes} {t('home.minutes')} · {t('home.scoreOverall')} {recipe.overall_score?.toFixed(1)}
                 </div>
               </div>
             </div>
             <div className="actions" onClick={(e) => e.stopPropagation()}>
-              <span className="badge">{recipe.pregnancy_status === 'SAFE' ? '初筛通过' : recipe.pregnancy_status}</span>
-              <button className="primary" onClick={() => setAddingRecipeId(recipe.id)}>＋ 加入本周</button>
+              <span className="badge">{recipe.pregnancy_status === 'SAFE' ? t('recipes.passed') : recipe.pregnancy_status}</span>
+              <button className="primary" onClick={() => setAddingRecipeId(recipe.id)}>{t('recipes.addToWeek')}</button>
               <button onClick={() => toggleFavorite(recipe.id)}>{favoriteIds.has(recipe.id) ? '★' : '☆'}</button>
             </div>
           </div>
@@ -136,9 +138,9 @@ export default function Recipes() {
 
         {!showFavorites && (
           <div className="pagination">
-            <button disabled={page <= 0} onClick={() => runQuery(page - 1, false)}>‹ 上一页</button>
-            <span style={{ fontSize: 13 }}>第 {page + 1} / {pageCount} 页</span>
-            <button disabled={page >= pageCount - 1} onClick={() => runQuery(page + 1, false)}>下一页 ›</button>
+            <button disabled={page <= 0} onClick={() => runQuery(page - 1, false)}>{t('recipes.prevPage')}</button>
+            <span style={{ fontSize: 13 }}>{t('recipes.pageOf', { page: page + 1, count: pageCount })}</span>
+            <button disabled={page >= pageCount - 1} onClick={() => runQuery(page + 1, false)}>{t('recipes.nextPage')}</button>
           </div>
         )}
       </div>

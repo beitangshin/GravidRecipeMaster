@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import AddToPlanModal from '../components/AddToPlanModal'
+import { useLanguage } from '../i18n/LanguageContext'
 
 export default function RecipeDetail() {
   const { id } = useParams()
@@ -10,17 +11,23 @@ export default function RecipeDetail() {
   const [data, setData] = useState<any>(null)
   const [isFavorite, setIsFavorite] = useState(false)
   const [showAdd, setShowAdd] = useState(false)
+  const { lang, t } = useLanguage()
 
   useEffect(() => {
     api.recipeDetails(recipeId).then(setData)
     api.isFavorite(recipeId).then((r) => setIsFavorite(r.favorite))
   }, [recipeId])
 
-  if (!data) return <p>加载中…</p>
-  if (!data.ok) return <p>{data.error || '菜谱暂时无法读取'}</p>
+  if (!data) return <p>{t('recipes.loading')}</p>
+  if (!data.ok) return <p>{data.error || t('detail.notFound')}</p>
 
   const recipe = data.recipe
-  const title = recipe.title_zh || recipe.title_sv || '未命名食谱'
+  const title =
+    lang === 'en'
+      ? recipe.title_en || recipe.title_zh || recipe.title_sv
+      : lang === 'sv'
+        ? recipe.title_sv || recipe.title_en || recipe.title_zh
+        : recipe.title_zh || recipe.title_sv || recipe.title_en
 
   async function toggleFavorite() {
     const result = await api.toggleFavorite(recipeId)
@@ -30,7 +37,7 @@ export default function RecipeDetail() {
   return (
     <div>
       <div className="panel">
-        <button onClick={() => navigate(-1)}>← 返回</button>
+        <button onClick={() => navigate(-1)}>{t('detail.back')}</button>
         {recipe.image_url && (
           <img
             src={recipe.image_url}
@@ -41,27 +48,27 @@ export default function RecipeDetail() {
         )}
         <h1 style={{ marginBottom: 4 }}>{title}</h1>
         <p style={{ color: 'var(--muted)', fontSize: 13 }}>
-          {recipe.source} · {recipe.servings ? `${recipe.servings} 人份` : '份量待补齐'} · {recipe.total_minutes ? `${recipe.total_minutes} 分钟` : '时间未知'}
+          {recipe.source} · {recipe.servings ? t('detail.servings', { n: recipe.servings }) : t('detail.servingsUnknown')} · {recipe.total_minutes ? t('detail.minutes', { n: recipe.total_minutes }) : t('detail.timeUnknown')}
         </p>
         <p>
-          {recipe.pregnancy_status === 'SAFE' ? '✓ 初筛通过' : '⚠ 调整后可用'} · {recipe.safety_confidence} 置信度
+          {recipe.pregnancy_status === 'SAFE' ? t('detail.safe') : t('detail.needsMod')} · {recipe.safety_confidence} {t('detail.confidence')}
         </p>
         <div style={{ display: 'flex', gap: 10, margin: '14px 0' }}>
-          {recipe.canonical_url && <a href={recipe.canonical_url} target="_blank" rel="noreferrer"><button>ICA 原页 ↗</button></a>}
-          <button onClick={toggleFavorite}>{isFavorite ? '★ 已收藏' : '☆ 收藏'}</button>
-          <button className="primary" onClick={() => setShowAdd(true)}>＋ 加入周食谱</button>
+          {recipe.canonical_url && <a href={recipe.canonical_url} target="_blank" rel="noreferrer"><button>{t('detail.originalPage')}</button></a>}
+          <button onClick={toggleFavorite}>{isFavorite ? t('fav.saved') : t('fav.save')}</button>
+          <button className="primary" onClick={() => setShowAdd(true)}>{t('detail.addToWeek')}</button>
         </div>
 
         {recipe.description && <p>{recipe.description}</p>}
 
         {recipe.required_modifications?.length > 0 && (
           <div style={{ background: '#fff0e8', color: '#9b4632', padding: 12, borderRadius: 12, marginBottom: 14 }}>
-            <b>孕期调整</b>
+            <b>{t('detail.modifications')}</b>
             <ul>{recipe.required_modifications.map((m: string, i: number) => <li key={i}>{m}</li>)}</ul>
           </div>
         )}
 
-        <h3>配料</h3>
+        <h3>{t('detail.ingredients')}</h3>
         <ul>
           {(data.ingredients || []).map((ing: any, i: number) => (
             <li key={i}>
@@ -72,15 +79,15 @@ export default function RecipeDetail() {
           ))}
         </ul>
 
-        <h3>做法</h3>
+        <h3>{t('detail.steps')}</h3>
         {(data.steps || []).length === 0 ? (
-          <p style={{ color: '#9b4632' }}>这道菜的原站步骤仍在断点抓取队列中；完成前不会伪造步骤。</p>
+          <p style={{ color: '#9b4632' }}>{t('detail.noSteps')}</p>
         ) : (
           <ol>{data.steps.map((s: any) => <li key={s.position}>{s.instruction}</li>)}</ol>
         )}
 
-        <h3>评分</h3>
-        <p>综合 {recipe.overall_score?.toFixed(1)} · 蛋白 {recipe.protein_score} · 铁 {recipe.iron_score} · 纤维 {recipe.fiber_score}</p>
+        <h3>{t('detail.scores')}</h3>
+        <p>{t('home.scoreOverall')} {recipe.overall_score?.toFixed(1)} · {t('home.scoreProtein')} {recipe.protein_score} · {t('home.scoreIron')} {recipe.iron_score} · {t('home.scoreFiber')} {recipe.fiber_score}</p>
       </div>
 
       {showAdd && <AddToPlanModal recipeId={recipeId} onClose={() => setShowAdd(false)} />}

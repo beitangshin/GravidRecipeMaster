@@ -43,6 +43,12 @@ body { margin: 0; background: var(--bg); color: var(--ink); }
 .nav-link:hover { background: #1f4633; }
 .nav-link.active { background: #edf1e2; color: #16392d; }
 
+.lang-select {
+  background: #1f4633; color: white; border: 1px solid #2f5a44; border-radius: 8px;
+  padding: 6px 10px; font-size: 13px; cursor: pointer;
+}
+.lang-select option { color: #16392d; }
+
 .main-content { padding: 20px 24px; max-width: 1100px; width: 100%; margin: 0 auto; }
 
 .page-header { margin-bottom: 16px; }

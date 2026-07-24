@@ -1,28 +1,31 @@
+import { useLanguage } from '../i18n/LanguageContext'
+
 export default function Help() {
+  const { t } = useLanguage()
   return (
     <div>
       <div className="page-header">
-        <h1>帮助与常见问题</h1>
-        <p>怎么用这个网站，以及一些提示语是什么意思</p>
+        <h1>{t('help.title')}</h1>
+        <p>{t('help.subtitle')}</p>
       </div>
       <div className="panel help-content">
-        <h2>今日概览</h2>
-        <p>每天随机展示一道本地知识库里的孕期安全菜谱，点击可查看完整配料和做法。</p>
+        <h2>{t('help.homeTitle')}</h2>
+        <p>{t('help.homeBody')}</p>
 
-        <h2>食谱浏览</h2>
-        <p>支持中英瑞混合搜索：菜名、食材、营养目标（如"高纤维"）、时间限制、忌口（如"无乳糖"）等都可以组合查询。点击"☆ 我的收藏"可以只看你收藏过的菜谱，收藏的菜也能直接加入本周计划。</p>
+        <h2>{t('help.recipesTitle')}</h2>
+        <p>{t('help.recipesBody')}</p>
 
-        <h2>AI 助手</h2>
-        <p>基于 DeepSeek，只会推荐本地数据库里真实存在的菜谱，并且只有当轮工具真实返回过的菜谱才会出现"查看/加入本周/收藏"按钮。可以直接说"帮我生成一周晚餐计划并保存"，AI 会自动挑选菜谱并写入你的每周计划。</p>
+        <h2>{t('help.assistantTitle')}</h2>
+        <p>{t('help.assistantBody')}</p>
 
-        <h2>每周计划 / 购物清单</h2>
-        <p>每周计划里可以查看/移除已安排的三餐；点"一键生成购物清单"会按食材部门自动汇总本周所有菜谱需要的食材。</p>
+        <h2>{t('help.plannerTitle')}</h2>
+        <p>{t('help.plannerBody')}</p>
 
-        <h2>常见问题</h2>
+        <h2>{t('help.faqTitle')}</h2>
         <ul>
-          <li><b>自动初筛不是人工医学审核</b>：数据库里的 SAFE/SAFE_WITH_MODIFICATION 状态是自动规则判断的结果，不代表医生已经审核过，食用前请核对官方最新建议。</li>
-          <li><b>未配置 DeepSeek API Key</b>：说明网站后台还没有配置 AI 密钥，请联系管理员。</li>
-          <li><b>本地指南库不可用</b>：官方孕期营养指南数据库还没有生成，AI 只能依赖菜谱数据库回答。</li>
+          <li><b>{t('help.faq1Title')}</b>：{t('help.faq1Body')}</li>
+          <li><b>{t('help.faq2Title')}</b>：{t('help.faq2Body')}</li>
+          <li><b>{t('help.faq3Title')}</b>：{t('help.faq3Body')}</li>
         </ul>
       </div>
     </div>

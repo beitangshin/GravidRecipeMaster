@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { useLanguage } from '../i18n/LanguageContext'
 
 export default function Shopping() {
   const [items, setItems] = useState<any[]>([])
+  const { t } = useLanguage()
 
   async function load() {
     const result = await api.shoppingList()
@@ -27,12 +29,12 @@ export default function Shopping() {
   return (
     <div>
       <div className="page-header">
-        <h1>购物清单</h1>
-        <p>根据本周计划自动汇总配料；在「每周计划」页面点击"一键生成购物清单"刷新。</p>
+        <h1>{t('shopping.title')}</h1>
+        <p>{t('shopping.subtitle')}</p>
       </div>
 
       <div className="panel">
-        {items.length === 0 && <p style={{ color: 'var(--muted)' }}>暂无购物清单，请先在「每周计划」页面生成。</p>}
+        {items.length === 0 && <p style={{ color: 'var(--muted)' }}>{t('shopping.empty')}</p>}
         {Object.entries(grouped).map(([department, deptItems]) => (
           <div key={department} style={{ marginBottom: 16 }}>
             <h3>{department}</h3>

@@ -8,20 +8,24 @@ import Shopping from './pages/Shopping'
 import Dictionary from './pages/Dictionary'
 import Review from './pages/Review'
 import Help from './pages/Help'
+import { useLanguage } from './i18n/LanguageContext'
+import { LANGS, type Lang } from './i18n/translations'
 import './App.css'
 
-const NAV_ITEMS = [
-  { to: '/', label: '今日概览', end: true },
-  { to: '/recipes', label: '食谱浏览' },
-  { to: '/assistant', label: 'AI 助手' },
-  { to: '/planner', label: '每周计划' },
-  { to: '/shopping', label: '购物清单' },
-  { to: '/dictionary', label: '食材词典' },
-  { to: '/review', label: '审核队列' },
-  { to: '/help', label: '帮助' },
-]
-
 export default function App() {
+  const { lang, setLang, t } = useLanguage()
+
+  const NAV_ITEMS = [
+    { to: '/', label: t('nav.home'), end: true },
+    { to: '/recipes', label: t('nav.recipes') },
+    { to: '/assistant', label: t('nav.assistant') },
+    { to: '/planner', label: t('nav.planner') },
+    { to: '/shopping', label: t('nav.shopping') },
+    { to: '/dictionary', label: t('nav.dictionary') },
+    { to: '/review', label: t('nav.review') },
+    { to: '/help', label: t('nav.help') },
+  ]
+
   return (
     <div className="shell">
       <header className="top-bar">
@@ -39,6 +43,18 @@ export default function App() {
             </NavLink>
           ))}
         </nav>
+        <select
+          className="lang-select"
+          value={lang}
+          onChange={(e) => setLang(e.target.value as Lang)}
+          aria-label="Language"
+        >
+          {LANGS.map((l) => (
+            <option key={l.value} value={l.value}>
+              {l.label}
+            </option>
+          ))}
+        </select>
       </header>
       <main className="main-content">
         <Routes>
@@ -55,9 +71,9 @@ export default function App() {
             path="*"
             element={
               <div className="panel">
-                <h1>页面不存在</h1>
+                <h1>{t('notfound.title')}</h1>
                 <p>
-                  找不到这个页面。<Link to="/">返回今日概览</Link>
+                  {t('notfound.body')} <Link to="/">{t('notfound.back')}</Link>
                 </p>
               </div>
             }

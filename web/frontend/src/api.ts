@@ -107,6 +107,8 @@ export const api = {
   newConversation: () => request(`/api/assistant/new-conversation`, { method: 'POST' }),
 }
 
-export function recipeTitle(recipe: Recipe): string {
-  return recipe.title_zh || recipe.title_sv || recipe.title_en || '未命名食谱'
+export function recipeTitle(recipe: Recipe, lang: 'zh' | 'en' | 'sv' = 'zh'): string {
+  if (lang === 'en') return recipe.title_en || recipe.title_zh || recipe.title_sv || 'Untitled recipe'
+  if (lang === 'sv') return recipe.title_sv || recipe.title_en || recipe.title_zh || 'Namnlöst recept'
+  return recipe.title_zh || recipe.title_en || recipe.title_sv || '未命名食谱'
 }
