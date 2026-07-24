@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { api, type Recipe } from '../api'
 import AddToPlanModal from '../components/AddToPlanModal'
 
@@ -91,7 +93,13 @@ export default function Assistant() {
           )}
           {messages.map((m, i) => (
             <div key={i} className={`chat-message ${m.role}`}>
-              {m.content}
+              {m.role === 'assistant' ? (
+                <div className="markdown-body">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                </div>
+              ) : (
+                m.content
+              )}
               {m.role === 'assistant' && (m.recipe_ids || []).length > 0 && (
                 <div className="recipe-actions">
                   {m.recipe_ids!.map((id) => {
