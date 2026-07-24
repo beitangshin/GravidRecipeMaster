@@ -50,3 +50,10 @@ CORS_ORIGINS = [
 ]
 
 SESSION_COOKIE_NAME = "grm_session"
+
+# Set COOKIE_CROSS_ORIGIN=true when the frontend is deployed as a separate
+# origin from this backend (e.g. two different Render services) - see
+# session.py for why this changes the cookie's SameSite/Secure attributes.
+# Leave unset for local dev (frontend origin is proxied to this backend, so
+# the browser sees them as same-site).
+COOKIE_CROSS_ORIGIN = os.environ.get("COOKIE_CROSS_ORIGIN", "false").lower() in ("1", "true", "yes")

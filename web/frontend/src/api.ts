@@ -1,4 +1,9 @@
-const BASE = ''
+// In local dev this stays empty and Vite's proxy (vite.config.ts) forwards
+// /api/* to the backend on :8000. In production the frontend is deployed as
+// a separate static site with its own origin, so it needs the backend's
+// real URL baked in at build time via VITE_API_BASE_URL (Vite only exposes
+// env vars prefixed with VITE_, and only at build time, not runtime).
+const BASE = import.meta.env.VITE_API_BASE_URL || ''
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${BASE}${path}`, {
