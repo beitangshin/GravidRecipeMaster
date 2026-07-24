@@ -249,7 +249,7 @@ def recipe_details(recipe_id: int) -> dict[str, Any]:
         row = conn.execute(
             """
             SELECT r.id, source.source_code AS source, r.source_recipe_id, r.canonical_url,
-                   r.title_sv, r.title_en, r.title_zh, r.description, r.servings, r.image_url,
+                   r.title_sv, r.title_en, r.title_zh, r.description, r.description_zh, r.servings, r.image_url,
                    r.total_minutes, r.difficulty, r.pregnancy_status, r.safety_confidence,
                    r.required_modifications_json, r.pregnancy_reasons_json,
                    scores.overall_score, scores.protein_score, scores.iron_score, scores.fiber_score
@@ -268,7 +268,7 @@ def recipe_details(recipe_id: int) -> dict[str, Any]:
         recipe["pregnancy_reasons"] = json.loads(recipe.pop("pregnancy_reasons_json") or "[]")
         ingredients = conn.execute(
             """
-            SELECT ri.position, ri.original_text, ri.quantity, ri.unit, ri.preparation_note,
+            SELECT ri.position, ri.original_text, ri.original_text_zh, ri.quantity, ri.unit, ri.preparation_note,
                    i.chinese_simplified, i.english, i.swedish, i.supermarket_label_sv, i.category
             FROM recipe_ingredients ri
             LEFT JOIN ingredients i ON i.id = ri.ingredient_id
@@ -277,7 +277,7 @@ def recipe_details(recipe_id: int) -> dict[str, Any]:
             [recipe_id],
         ).fetchall()
         steps = conn.execute(
-            "SELECT position, instruction FROM recipe_steps WHERE recipe_id = ? ORDER BY position",
+            "SELECT position, instruction, instruction_zh FROM recipe_steps WHERE recipe_id = ? ORDER BY position",
             [recipe_id],
         ).fetchall()
         return {

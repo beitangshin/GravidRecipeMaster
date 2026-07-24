@@ -59,7 +59,7 @@ export default function RecipeDetail() {
           <button className="primary" onClick={() => setShowAdd(true)}>{t('detail.addToWeek')}</button>
         </div>
 
-        {recipe.description && <p>{recipe.description}</p>}
+        {recipe.description && <p>{lang === 'zh' && recipe.description_zh ? recipe.description_zh : recipe.description}</p>}
 
         {recipe.required_modifications?.length > 0 && (
           <div style={{ background: '#fff0e8', color: '#9b4632', padding: 12, borderRadius: 12, marginBottom: 14 }}>
@@ -73,7 +73,7 @@ export default function RecipeDetail() {
           {(data.ingredients || []).map((ing: any, i: number) => (
             <li key={i}>
               {ing.preparation_note && <b>{ing.preparation_note}: </b>}
-              {ing.original_text}
+              {lang === 'zh' && ing.original_text_zh ? ing.original_text_zh : ing.original_text}
               {ing.supermarket_label_sv && <span style={{ color: 'var(--muted)' }}> ({ing.supermarket_label_sv})</span>}
             </li>
           ))}
@@ -83,7 +83,7 @@ export default function RecipeDetail() {
         {(data.steps || []).length === 0 ? (
           <p style={{ color: '#9b4632' }}>{t('detail.noSteps')}</p>
         ) : (
-          <ol>{data.steps.map((s: any) => <li key={s.position}>{s.instruction}</li>)}</ol>
+          <ol>{data.steps.map((s: any) => <li key={s.position}>{lang === 'zh' && s.instruction_zh ? s.instruction_zh : s.instruction}</li>)}</ol>
         )}
 
         <h3>{t('detail.scores')}</h3>
