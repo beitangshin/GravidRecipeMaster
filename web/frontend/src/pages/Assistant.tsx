@@ -73,6 +73,7 @@ export default function Assistant() {
   return (
     <div>
       <div className="page-header">
+        <span className="badge" style={{ marginBottom: 6, display: 'inline-block' }}>DEEPSEEK + LOCAL KNOWLEDGE</span>
         <h1>AI 菜谱助手</h1>
         <p>菜谱与指南证据均在服务器端查询本地数据库；DeepSeek Key 和提示词模板从不下发到浏览器。</p>
       </div>
@@ -84,6 +85,10 @@ export default function Assistant() {
           </span>
           <button onClick={newConversation}>↺ 新会话</button>
         </div>
+
+        <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 0 }}>
+          提示：本地优先，只把命中的菜谱或指南片段发给 DeepSeek；资料不足、过期或明确要求最新时才联网。未读取来源时禁止声称已核实。
+        </p>
 
         <div className="chat-transcript">
           {messages.length === 0 && (
