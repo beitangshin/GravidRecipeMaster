@@ -3,6 +3,22 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
 
+
+def _load_dotenv(path: Path) -> None:
+    """Minimal .env loader (no extra dependency) - real env vars always win."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip().strip('"').strip("'")
+        os.environ.setdefault(key, value)
+
+
+_load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
 # Read-only source data (the same files the Godot apps read from data/).
 RECIPE_DB_PATH = os.environ.get(
     "RECIPE_DB_PATH", str(BASE_DIR / "data" / "pregnancy_recipe_database.sqlite")
