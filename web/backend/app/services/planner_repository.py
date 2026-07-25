@@ -9,6 +9,7 @@ import sqlite3
 from typing import Any
 
 from .. import db, security
+from ..d1_client import D1IntegrityError
 from . import recipe_repository
 
 MEAL_SLOTS = ["BREAKFAST", "LUNCH", "DINNER"]
@@ -379,6 +380,10 @@ def create_user(username: str, password: str) -> dict[str, Any]:
     username = username.strip()
     if not username or not password:
         return {"ok": False, "error": "用户名和密码不能为空"}
+    if not (3 <= len(username) <= 32):
+        return {"ok": False, "error": "用户名长度需在3-32个字符之间"}
+    if len(password) < 6:
+        return {"ok": False, "error": "密码至少需要6个字符"}
     password_hash, salt = security.hash_password(password)
     try:
         with db.planner_db() as conn:
@@ -387,7 +392,7 @@ def create_user(username: str, password: str) -> dict[str, Any]:
                 [username, password_hash, salt],
             )
             return {"ok": True, "user_id": cursor.lastrowid, "username": username}
-    except sqlite3.IntegrityError:
+    except (sqlite3.IntegrityError, D1IntegrityError):
         return {"ok": False, "error": "用户名已被使用"}
 
 

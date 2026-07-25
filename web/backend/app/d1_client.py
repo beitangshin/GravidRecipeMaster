@@ -7,6 +7,12 @@ import httpx
 _API_BASE = "https://api.cloudflare.com/client/v4"
 
 
+class D1IntegrityError(Exception):
+    """Raised for SQLite constraint violations (UNIQUE/CHECK/FK) reported by
+    D1 - mirrors sqlite3.IntegrityError so callers can catch one thing
+    regardless of which backend planner_db() picked."""
+
+
 class D1Cursor:
     def __init__(self, rows: list[dict], last_row_id: int | None):
         self._rows = rows
@@ -31,10 +37,16 @@ class D1Connection:
             json={"sql": sql, "params": list(params)},
             timeout=30,
         )
-        resp.raise_for_status()
-        body = resp.json()
+        # D1 returns a normal JSON body (with `errors`) even on 4xx - parse
+        # that first so constraint violations can be told apart from
+        # network/auth failures, instead of just raise_for_status()-ing.
+        body = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {}
         if not body.get("success"):
-            raise RuntimeError(f"D1 query failed: {body.get('errors')}")
+            message = "; ".join(e.get("message", "") for e in body.get("errors", [])) or resp.text
+            if "SQLITE_CONSTRAINT" in message:
+                raise D1IntegrityError(message)
+            resp.raise_for_status()
+            raise RuntimeError(f"D1 query failed: {message}")
         result = body["result"][0]
         if not result.get("success", True):
             raise RuntimeError(f"D1 query failed: {result.get('error')}")

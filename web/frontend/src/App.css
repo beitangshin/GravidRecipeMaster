@@ -82,6 +82,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); }
   color: white; font-size: 13px; cursor: pointer;
 }
 .account-submit:hover { background: var(--brand-dark); }
+.account-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .main-content { padding: 20px 24px; max-width: 1100px; width: 100%; margin: 0 auto; }
 
