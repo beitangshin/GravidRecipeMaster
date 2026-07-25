@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { api, recipeTitle, type Recipe } from '../api'
@@ -114,7 +115,7 @@ export default function Assistant() {
                     const title = recipe ? recipeTitle(recipe, lang) : `#${id}`
                     return (
                       <span key={id} style={{ display: 'inline-flex', gap: 6, alignItems: 'center', background: '#fff', borderRadius: 10, padding: '4px 8px' }}>
-                        <a href={`/recipes/${id}`}>{t('assistant.viewRecipe', { title })}</a>
+                        <Link to={`/recipes/${id}`}>{t('assistant.viewRecipe', { title })}</Link>
                         <button onClick={() => setAddingRecipeId(id)}>{t('recipes.addToWeek')}</button>
                         <button onClick={() => toggleFavorite(id)}>{favoriteIds.has(id) ? t('fav.saved') : t('fav.save')}</button>
                       </span>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useLanguage } from '../i18n/LanguageContext'
 
@@ -90,7 +91,7 @@ export default function Planner() {
                       <span>{slot.label}</span>
                       {item ? (
                         <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                          <a href={`/recipes/${item.recipe_id}`}>{recipeTitleFor(item.recipe) || `#${item.recipe_id}`}</a>
+                          <Link to={`/recipes/${item.recipe_id}`}>{recipeTitleFor(item.recipe) || `#${item.recipe_id}`}</Link>
                           <button onClick={() => removeMeal(dayOffset, slot.value)}>{t('planner.remove')}</button>
                         </span>
                       ) : (
