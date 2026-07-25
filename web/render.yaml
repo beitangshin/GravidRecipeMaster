@@ -8,11 +8,14 @@
 # paid plan with a persistent disk (or swap PLANNER_DB_PATH for a managed
 # Postgres) before relying on this for real users.
 #
-# The recipe database is NOT baked into the Docker image or tracked in git -
-# it's downloaded on first boot from RECIPE_DB_URL (see app/main.py). Point
-# this at the public object storage URL (e.g. a Cloudflare R2 public bucket
-# URL) where the current pregnancy_recipe_database.sqlite lives; re-upload
-# that file to storage whenever the data changes, no git commit needed.
+# The recipe database can be downloaded on first boot from a private
+# Cloudflare R2 bucket instead of being baked into the Docker image or
+# tracked in git (see app/main.py's _fetch_recipe_db_if_missing). Fill in
+# R2_ACCOUNT_ID/R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY/R2_BUCKET/
+# R2_RECIPE_DB_KEY once the bucket + a read-only API token exist, and
+# remove the `COPY data/pregnancy_recipe_database.sqlite` line from
+# web/Dockerfile - until then the file ships baked into the image as a
+# working fallback (see web/Dockerfile's comment).
 services:
   - type: web
     name: gravidrecipemaster-web
@@ -29,5 +32,13 @@ services:
         value: deepseek-chat
       - key: CORS_ORIGINS
         value: ""
-      - key: RECIPE_DB_URL
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_RECIPE_DB_KEY
         sync: false

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import httpx
+import boto3
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -23,18 +23,25 @@ app.add_middleware(
 
 def _fetch_recipe_db_if_missing() -> None:
     """Download the read-only recipe database on first boot if it's not
-    already on disk. Lets the Docker image ship without the ~200MB sqlite
-    file baked in (RECIPE_DB_URL points at object storage instead)."""
+    already on disk, from a private Cloudflare R2 bucket (S3-compatible API,
+    authenticated with an R2 API token) - lets the Docker image ship without
+    the ~200MB sqlite file baked in."""
     path = Path(config.RECIPE_DB_PATH)
-    if path.is_file() or not config.RECIPE_DB_URL:
+    if path.is_file():
+        return
+    if not (config.R2_ACCOUNT_ID and config.R2_ACCESS_KEY_ID and config.R2_SECRET_ACCESS_KEY
+            and config.R2_BUCKET and config.R2_RECIPE_DB_KEY):
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = path.with_suffix(path.suffix + ".download")
-    with httpx.stream("GET", config.RECIPE_DB_URL, timeout=120, follow_redirects=True) as resp:
-        resp.raise_for_status()
-        with tmp_path.open("wb") as f:
-            for chunk in resp.iter_bytes():
-                f.write(chunk)
+    client = boto3.client(
+        "s3",
+        endpoint_url=f"https://{config.R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
+        aws_access_key_id=config.R2_ACCESS_KEY_ID,
+        aws_secret_access_key=config.R2_SECRET_ACCESS_KEY,
+        region_name="auto",
+    )
+    client.download_file(config.R2_BUCKET, config.R2_RECIPE_DB_KEY, str(tmp_path))
     tmp_path.replace(path)
 
 
