@@ -9,6 +9,10 @@ export const LANGS: { value: Lang; label: string }[] = [
 type Dict = Record<string, Record<Lang, string>>
 
 export const translations: Dict = {
+  // Brand
+  'brand.title': { zh: '孕味', en: 'Gravid Recipe', sv: 'Gravid Recept' },
+  'brand.subtitle': { zh: 'GRAVID RECIPE', en: 'PREGNANCY-SAFE RECIPES', sv: 'GRAVIDITETSSÄKRA RECEPT' },
+
   // Nav
   'nav.home': { zh: '今日概览', en: 'Overview', sv: 'Dagens översikt' },
   'nav.recipes': { zh: '食谱浏览', en: 'Recipes', sv: 'Recept' },

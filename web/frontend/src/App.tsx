@@ -33,8 +33,8 @@ export default function App() {
         <div className="brand">
           <div className="logo">G</div>
           <div>
-            <div className="brand-title">孕味</div>
-            <div className="brand-subtitle">GRAVID RECIPE</div>
+            <div className="brand-title">{t('brand.title')}</div>
+            <div className="brand-subtitle">{t('brand.subtitle')}</div>
           </div>
         </div>
         <nav className="nav-row">
