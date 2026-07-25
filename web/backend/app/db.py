@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from . import config
+from .d1_client import D1Connection
 
 
 def _connect(path: str, read_only: bool) -> sqlite3.Connection:
@@ -35,6 +36,14 @@ def guideline_db():
 
 @contextmanager
 def planner_db():
+    """Yields something execute()/fetchone()/fetchall()-compatible for
+    planner_repository.py's queries. Backed by Cloudflare D1 (over HTTP) if
+    D1_ACCOUNT_ID/D1_API_TOKEN/D1_DATABASE_ID are set - so it survives
+    container restarts/redeploys - otherwise falls back to the local
+    PLANNER_DB_PATH sqlite file (e.g. local dev)."""
+    if config.D1_ACCOUNT_ID and config.D1_API_TOKEN and config.D1_DATABASE_ID:
+        yield D1Connection(config.D1_ACCOUNT_ID, config.D1_API_TOKEN, config.D1_DATABASE_ID)
+        return
     conn = _connect(config.PLANNER_DB_PATH, read_only=False)
     try:
         conn.execute("PRAGMA foreign_keys = ON")

@@ -44,6 +44,14 @@ PLANNER_DB_PATH = os.environ.get(
     "PLANNER_DB_PATH", str(BASE_DIR / "web" / "backend" / "data" / "planner.sqlite")
 )
 
+# If all three are set, planner data (users/favorites/planner/etc.) is
+# stored in Cloudflare D1 over its HTTP API instead of the local sqlite
+# file above - survives container restarts/redeploys, unlike PLANNER_DB_PATH
+# on Render's free tier. Leave unset for local dev to keep using sqlite.
+D1_ACCOUNT_ID = os.environ.get("D1_ACCOUNT_ID", "")
+D1_API_TOKEN = os.environ.get("D1_API_TOKEN", "")
+D1_DATABASE_ID = os.environ.get("D1_DATABASE_ID", "")
+
 # DeepSeek credentials - server-side only. Never sent to the client, never
 # logged in a response body.
 DEEPSEEK_API_KEY = os.environ.get("OPEN_CLAUDE_AGENT_DEEPSEEK_API_KEY", "")
