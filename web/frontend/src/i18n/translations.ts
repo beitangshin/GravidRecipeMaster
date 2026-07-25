@@ -158,6 +158,18 @@ export const translations: Dict = {
   'help.faq3Title': { zh: '本地指南库不可用', en: 'Local guideline library unavailable', sv: 'Lokalt riktlinjebibliotek otillgängligt' },
   'help.faq3Body': { zh: '官方孕期营养指南数据库还没有生成，AI 只能依赖菜谱数据库回答。', en: 'The official pregnancy nutrition guideline database hasn\'t been built yet, so the AI can only answer using the recipe database.', sv: 'Den officiella databasen för graviditetsnäringsråd har inte byggts än, så AI:n kan bara svara med hjälp av receptdatabasen.' },
 
+  // Account
+  'account.loginRegister': { zh: '登录 / 注册', en: 'Log in / Sign up', sv: 'Logga in / Registrera' },
+  'account.login': { zh: '登录', en: 'Log in', sv: 'Logga in' },
+  'account.register': { zh: '注册', en: 'Sign up', sv: 'Registrera' },
+  'account.logout': { zh: '退出登录', en: 'Log out', sv: 'Logga ut' },
+  'account.username': { zh: '用户名', en: 'Username', sv: 'Användarnamn' },
+  'account.password': { zh: '密码', en: 'Password', sv: 'Lösenord' },
+  'account.genericError': { zh: '操作失败', en: 'Something went wrong', sv: 'Något gick fel' },
+  'account.usernameTaken': { zh: '用户名已被使用', en: 'Username is already taken', sv: 'Användarnamnet är upptaget' },
+  'account.badCredentials': { zh: '用户名或密码不正确', en: 'Incorrect username or password', sv: 'Fel användarnamn eller lösenord' },
+  'account.missingFields': { zh: '用户名和密码不能为空', en: 'Username and password are required', sv: 'Användarnamn och lösenord krävs' },
+
   // AddToPlanModal
   'modal.addToWeek': { zh: '加入本周计划', en: 'Add to weekly plan', sv: 'Lägg till i veckoplan' },
   'modal.cancel': { zh: '取消', en: 'Cancel', sv: 'Avbryt' },
