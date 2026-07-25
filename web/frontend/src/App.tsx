@@ -8,6 +8,7 @@ import Shopping from './pages/Shopping'
 import Dictionary from './pages/Dictionary'
 import Review from './pages/Review'
 import Help from './pages/Help'
+import AccountMenu from './components/AccountMenu'
 import { useLanguage } from './i18n/LanguageContext'
 import { LANGS, type Lang } from './i18n/translations'
 import './App.css'
@@ -55,6 +56,7 @@ export default function App() {
             </option>
           ))}
         </select>
+        <AccountMenu />
       </header>
       <main className="main-content">
         <Routes>

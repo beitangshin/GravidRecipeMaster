@@ -105,6 +105,22 @@ export const api = {
     }),
 
   newConversation: () => request(`/api/assistant/new-conversation`, { method: 'POST' }),
+
+  me: () => request<{ logged_in: boolean; username?: string }>(`/api/auth/me`),
+
+  register: (username: string, password: string) =>
+    request<{ ok: boolean; username?: string; error?: string }>(`/api/auth/register`, {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    }),
+
+  login: (username: string, password: string) =>
+    request<{ ok: boolean; username?: string; error?: string }>(`/api/auth/login`, {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    }),
+
+  logout: () => request<{ ok: boolean }>(`/api/auth/logout`, { method: 'POST' }),
 }
 
 export function recipeTitle(recipe: Recipe, lang: 'zh' | 'en' | 'sv' = 'zh'): string {

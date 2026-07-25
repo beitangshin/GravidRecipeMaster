@@ -2,7 +2,7 @@ from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 
 from ..services import deepseek_agent, guideline_service, recipe_repository
-from ..session import get_or_create_session_id
+from ..session import resolve_owner_id
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 
@@ -27,20 +27,20 @@ def status():
 
 @router.get("/history")
 def get_history(request: Request, response: Response):
-    session_id = get_or_create_session_id(request, response)
-    return {"messages": deepseek_agent.history(session_id)}
+    owner_id = resolve_owner_id(request, response)
+    return {"messages": deepseek_agent.history(owner_id)}
 
 
 @router.post("/ask")
 def ask(body: AskBody, request: Request, response: Response):
-    session_id = get_or_create_session_id(request, response)
-    return deepseek_agent.ask(session_id, body.message)
+    owner_id = resolve_owner_id(request, response)
+    return deepseek_agent.ask(owner_id, body.message)
 
 
 @router.post("/new-conversation")
 def new_conversation(request: Request, response: Response):
-    session_id = get_or_create_session_id(request, response)
-    deepseek_agent.clear_conversation(session_id)
+    owner_id = resolve_owner_id(request, response)
+    deepseek_agent.clear_conversation(owner_id)
     return {"ok": True}
 
 

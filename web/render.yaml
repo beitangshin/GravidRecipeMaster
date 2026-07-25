@@ -7,6 +7,12 @@
 # will reset on every redeploy or restart. Fine for a demo; upgrade to a
 # paid plan with a persistent disk (or swap PLANNER_DB_PATH for a managed
 # Postgres) before relying on this for real users.
+#
+# The recipe database is NOT baked into the Docker image or tracked in git -
+# it's downloaded on first boot from RECIPE_DB_URL (see app/main.py). Point
+# this at the public object storage URL (e.g. a Cloudflare R2 public bucket
+# URL) where the current pregnancy_recipe_database.sqlite lives; re-upload
+# that file to storage whenever the data changes, no git commit needed.
 services:
   - type: web
     name: gravidrecipemaster-web
@@ -23,3 +29,5 @@ services:
         value: deepseek-chat
       - key: CORS_ORIGINS
         value: ""
+      - key: RECIPE_DB_URL
+        sync: false

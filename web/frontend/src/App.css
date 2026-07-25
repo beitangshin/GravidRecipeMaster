@@ -53,6 +53,36 @@ body { margin: 0; background: var(--bg); color: var(--ink); }
 }
 .lang-select option { background-color: #ffffff; color: #16392d; }
 
+.account-menu { position: relative; display: flex; align-items: center; gap: 8px; }
+.account-username { font-size: 13px; color: #d1e3d9; }
+.account-btn {
+  background-color: #1f4633; color: white; border: 1px solid #2f5a44; border-radius: 8px;
+  padding: 6px 12px; font-size: 13px; cursor: pointer;
+}
+.account-btn:hover { background-color: #2f5a44; }
+.account-popover {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 20;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px; width: 220px;
+  display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+.account-tabs { display: flex; gap: 4px; }
+.account-tabs button {
+  flex: 1; padding: 6px; border: 1px solid var(--border); background: var(--bg);
+  border-radius: 6px; font-size: 13px; cursor: pointer;
+}
+.account-tabs button.active { background: var(--brand); color: white; border-color: var(--brand); }
+.account-popover input {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+}
+.account-error { color: var(--accent); font-size: 12px; }
+.account-submit {
+  padding: 8px; border: none; border-radius: 6px; background: var(--brand);
+  color: white; font-size: 13px; cursor: pointer;
+}
+.account-submit:hover { background: var(--brand-dark); }
+
 .main-content { padding: 20px 24px; max-width: 1100px; width: 100%; margin: 0 auto; }
 
 .page-header { margin-bottom: 16px; }

@@ -22,8 +22,9 @@ RUN pip install --no-cache-dir -r web/backend/requirements.txt
 COPY web/backend/ web/backend/
 COPY --from=frontend-build /app/web/frontend/dist web/frontend/dist
 
-# Read-only source data the backend queries at runtime.
-COPY data/pregnancy_recipe_database.sqlite data/pregnancy_recipe_database.sqlite
+# Read-only source data the backend queries at runtime. The recipe database
+# (~200MB) is NOT baked into the image - app/main.py downloads it from
+# RECIPE_DB_URL on first boot instead, so it never has to live in git.
 COPY data/guidelines/guidelines.sqlite data/guidelines/guidelines.sqlite
 
 ENV PYTHONUNBUFFERED=1

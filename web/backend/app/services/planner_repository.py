@@ -4,9 +4,11 @@ other's data.
 """
 import datetime
 import math
+import secrets
+import sqlite3
 from typing import Any
 
-from .. import db
+from .. import db, security
 from . import recipe_repository
 
 MEAL_SLOTS = ["BREAKFAST", "LUNCH", "DINNER"]
@@ -50,6 +52,15 @@ CREATE TABLE IF NOT EXISTS shopping_list_items(
 CREATE TABLE IF NOT EXISTS assistant_state(
   session_id TEXT PRIMARY KEY, history_json TEXT NOT NULL DEFAULT '[]',
   memory_json TEXT NOT NULL DEFAULT '{}', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS users(
+  id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL, salt TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS user_sessions(
+  session_id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 """
 
@@ -306,8 +317,20 @@ def shopping_list(session_id: str, week_start: str) -> dict[str, Any]:
     return {"ok": True, "items": items}
 
 
-def toggle_shopping_item(item_id: int, checked: bool) -> dict[str, Any]:
+def toggle_shopping_item(session_id: str, item_id: int, checked: bool) -> dict[str, Any]:
     with db.planner_db() as conn:
+        owner = conn.execute(
+            """
+            SELECT menu_plans.session_id AS session_id
+            FROM shopping_list_items
+            JOIN shopping_lists ON shopping_lists.id = shopping_list_items.shopping_list_id
+            JOIN menu_plans ON menu_plans.id = shopping_lists.menu_plan_id
+            WHERE shopping_list_items.id = ?
+            """,
+            [item_id],
+        ).fetchone()
+        if owner is None or owner["session_id"] != session_id:
+            return {"ok": False, "error": "购物清单项不存在或无权修改"}
         conn.execute("UPDATE shopping_list_items SET checked = ? WHERE id = ?", [int(checked), item_id])
     return {"ok": True}
 
@@ -350,3 +373,58 @@ def save_assistant_state(session_id: str, history: list[dict], memory: dict) -> 
 def clear_assistant_state(session_id: str) -> None:
     with db.planner_db() as conn:
         conn.execute("DELETE FROM assistant_state WHERE session_id = ?", [session_id])
+
+
+def create_user(username: str, password: str) -> dict[str, Any]:
+    username = username.strip()
+    if not username or not password:
+        return {"ok": False, "error": "用户名和密码不能为空"}
+    password_hash, salt = security.hash_password(password)
+    try:
+        with db.planner_db() as conn:
+            cursor = conn.execute(
+                "INSERT INTO users(username, password_hash, salt) VALUES (?, ?, ?)",
+                [username, password_hash, salt],
+            )
+            return {"ok": True, "user_id": cursor.lastrowid, "username": username}
+    except sqlite3.IntegrityError:
+        return {"ok": False, "error": "用户名已被使用"}
+
+
+def verify_user(username: str, password: str) -> dict[str, Any] | None:
+    with db.planner_db() as conn:
+        row = conn.execute(
+            "SELECT id, password_hash, salt FROM users WHERE username = ?", [username.strip()]
+        ).fetchone()
+    if row is None:
+        return None
+    if not security.verify_password(password, row["salt"], row["password_hash"]):
+        return None
+    return {"user_id": row["id"], "username": username.strip()}
+
+
+def create_user_session(user_id: int) -> str:
+    session_id = secrets.token_hex(32)
+    with db.planner_db() as conn:
+        conn.execute(
+            "INSERT INTO user_sessions(session_id, user_id) VALUES (?, ?)", [session_id, user_id]
+        )
+    return session_id
+
+
+def get_user_for_session(session_id: str) -> dict[str, Any] | None:
+    with db.planner_db() as conn:
+        row = conn.execute(
+            """
+            SELECT users.id AS user_id, users.username AS username
+            FROM user_sessions JOIN users ON users.id = user_sessions.user_id
+            WHERE user_sessions.session_id = ?
+            """,
+            [session_id],
+        ).fetchone()
+    return dict(row) if row is not None else None
+
+
+def delete_user_session(session_id: str) -> None:
+    with db.planner_db() as conn:
+        conn.execute("DELETE FROM user_sessions WHERE session_id = ?", [session_id])

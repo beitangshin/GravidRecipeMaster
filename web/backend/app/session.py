@@ -3,6 +3,7 @@ import uuid
 from fastapi import Request, Response
 
 from . import config
+from .services import planner_repository
 
 
 def get_or_create_session_id(request: Request, response: Response) -> str:
@@ -34,3 +35,28 @@ def get_or_create_session_id(request: Request, response: Response) -> str:
             samesite="lax",
         )
     return session_id
+
+
+def set_session_cookie(response: Response, session_id: str) -> None:
+    """Overwrite the session cookie with a specific value - used after
+    login/register to switch from an anonymous session to a user one."""
+    if config.COOKIE_CROSS_ORIGIN:
+        response.set_cookie(
+            config.SESSION_COOKIE_NAME, session_id, max_age=60 * 60 * 24 * 365,
+            httponly=True, samesite="none", secure=True,
+        )
+    else:
+        response.set_cookie(
+            config.SESSION_COOKIE_NAME, session_id, max_age=60 * 60 * 24 * 365,
+            httponly=True, samesite="lax",
+        )
+
+
+def resolve_owner_id(request: Request, response: Response) -> str:
+    """Like get_or_create_session_id, but if the cookie's session_id is
+    linked to a logged-in user, returns "user:<id>" instead so all the
+    session-scoped data (favorites, planner, etc.) becomes user-scoped
+    once someone logs in."""
+    session_id = get_or_create_session_id(request, response)
+    user = planner_repository.get_user_for_session(session_id)
+    return f"user:{user['user_id']}" if user else session_id
