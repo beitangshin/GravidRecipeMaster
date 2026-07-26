@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api'
+import { api, AuthRequiredError } from '../api'
 import { useLanguage } from '../i18n/LanguageContext'
 
 export default function Shopping() {
   const [items, setItems] = useState<any[]>([])
+  const [error, setError] = useState('')
   const { t } = useLanguage()
 
   async function load() {
@@ -16,8 +17,13 @@ export default function Shopping() {
   }, [])
 
   async function toggle(id: number, checked: boolean) {
-    await api.toggleShoppingItem(id, !checked)
-    load()
+    try {
+      await api.toggleShoppingItem(id, !checked)
+      load()
+    } catch (e) {
+      if (e instanceof AuthRequiredError) setError(t('account.loginRequired'))
+      else throw e
+    }
   }
 
   const grouped: Record<string, any[]> = {}
@@ -34,6 +40,7 @@ export default function Shopping() {
       </div>
 
       <div className="panel">
+        {error && <p style={{ color: 'var(--accent)' }}>{error}</p>}
         {items.length === 0 && <p style={{ color: 'var(--muted)' }}>{t('shopping.empty')}</p>}
         {Object.entries(grouped).map(([department, deptItems]) => (
           <div key={department} style={{ marginBottom: 16 }}>

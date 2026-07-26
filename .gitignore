@@ -6,6 +6,7 @@ __pycache__/
 .env.local
 .env.*
 !.env.example
+*.local.md
 data/*.sqlite-shm
 data/*.sqlite-wal
 data/pregnancy_recipe_database.sqlite

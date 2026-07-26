@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { api } from '../api'
+import { api, AuthRequiredError } from '../api'
 import AddToPlanModal from '../components/AddToPlanModal'
 import { useLanguage } from '../i18n/LanguageContext'
 
@@ -41,12 +41,16 @@ export default function Assistant() {
   const [error, setError] = useState('')
   const [addingRecipeId, setAddingRecipeId] = useState<number | null>(null)
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set())
+  const [needsLogin, setNeedsLogin] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const { t } = useLanguage()
 
   useEffect(() => {
     api.assistantStatus().then(setStatus)
-    api.assistantHistory().then((r) => setMessages(r.messages || []))
+    api.assistantHistory().then((r) => setMessages(r.messages || [])).catch((e) => {
+      if (e instanceof AuthRequiredError) setNeedsLogin(true)
+      else throw e
+    })
   }, [])
 
   useEffect(() => {
@@ -60,28 +64,56 @@ export default function Assistant() {
     setError('')
     setSending(true)
     setMessages((prev) => [...prev, { role: 'user', content: text }])
-    const result = await api.ask(text)
-    if (result.ok) {
-      setMessages((prev) => [...prev, { role: 'assistant', content: result.answer || '', recipe_ids: result.recommended_recipe_ids }])
-    } else {
-      setError(result.error || '未知错误')
+    try {
+      const result = await api.ask(text)
+      if (result.ok) {
+        setMessages((prev) => [...prev, { role: 'assistant', content: result.answer || '', recipe_ids: result.recommended_recipe_ids }])
+      } else {
+        setError(result.error || '未知错误')
+      }
+    } catch (e) {
+      if (e instanceof AuthRequiredError) setNeedsLogin(true)
+      else throw e
     }
     setSending(false)
   }
 
   async function toggleFavorite(id: number) {
-    const result = await api.toggleFavorite(id)
-    setFavoriteIds((prev) => {
-      const next = new Set(prev)
-      if (result.favorite) next.add(id)
-      else next.delete(id)
-      return next
-    })
+    try {
+      const result = await api.toggleFavorite(id)
+      setFavoriteIds((prev) => {
+        const next = new Set(prev)
+        if (result.favorite) next.add(id)
+        else next.delete(id)
+        return next
+      })
+    } catch (e) {
+      if (e instanceof AuthRequiredError) setNeedsLogin(true)
+      else throw e
+    }
   }
 
   async function newConversation() {
-    await api.newConversation()
-    setMessages([])
+    try {
+      await api.newConversation()
+      setMessages([])
+    } catch (e) {
+      if (e instanceof AuthRequiredError) setNeedsLogin(true)
+      else throw e
+    }
+  }
+
+  if (needsLogin) {
+    return (
+      <div>
+        <div className="page-header">
+          <h1>{t('assistant.title')}</h1>
+        </div>
+        <div className="panel">
+          <p style={{ color: 'var(--muted)' }}>{t('account.loginRequired')}</p>
+        </div>
+      </div>
+    )
   }
 
   return (

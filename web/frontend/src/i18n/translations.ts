@@ -177,6 +177,7 @@ export const translations: Dict = {
   'account.passwordLength': { zh: '密码至少需要6个字符', en: 'Password must be at least 6 characters', sv: 'Lösenordet måste vara minst 6 tecken' },
   'account.networkError': { zh: '网络错误，请稍后重试', en: 'Network error - please try again', sv: 'Nätverksfel – försök igen' },
   'account.submitting': { zh: '提交中…', en: 'Submitting…', sv: 'Skickar…' },
+  'account.loginRequired': { zh: '这个功能需要先登录账号（右上角"登录/注册"）。', en: 'This feature requires logging in first (top-right "Log in / Sign up").', sv: 'Den här funktionen kräver inloggning (uppe till höger, "Logga in / Registrera").' },
 
   // AddToPlanModal
   'modal.addToWeek': { zh: '加入本周计划', en: 'Add to weekly plan', sv: 'Lägg till i veckoplan' },

@@ -1,6 +1,6 @@
 import uuid
 
-from fastapi import Request, Response
+from fastapi import HTTPException, Request, Response
 
 from . import config
 from .services import planner_repository
@@ -60,3 +60,15 @@ def resolve_owner_id(request: Request, response: Response) -> str:
     session_id = get_or_create_session_id(request, response)
     user = planner_repository.get_user_for_session(session_id)
     return f"user:{user['user_id']}" if user else session_id
+
+
+def require_owner_id(request: Request, response: Response) -> str:
+    """Like resolve_owner_id, but rejects anonymous callers instead of
+    falling back to a throwaway session_id. Used for endpoints that write
+    personal data (favorites, planner, shopping list, assistant chat) so
+    logged-out use never creates orphaned rows with no way back to an
+    account."""
+    owner_id = resolve_owner_id(request, response)
+    if not owner_id.startswith("user:"):
+        raise HTTPException(status_code=401, detail="请先登录")
+    return owner_id

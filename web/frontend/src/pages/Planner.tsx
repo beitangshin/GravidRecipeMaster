@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../api'
+import { api, AuthRequiredError } from '../api'
 import { useLanguage } from '../i18n/LanguageContext'
 
 export default function Planner() {
   const [plan, setPlan] = useState<any>(null)
   const [items, setItems] = useState<any[]>([])
   const [message, setMessage] = useState('')
+  const [needsLogin, setNeedsLogin] = useState(false)
   const { lang, t } = useLanguage()
 
   const SLOTS = [
@@ -17,9 +18,14 @@ export default function Planner() {
   const DAY_KEYS = ['planner.mon', 'planner.tue', 'planner.wed', 'planner.thu', 'planner.fri', 'planner.sat', 'planner.sun']
 
   async function load() {
-    const result = await api.week()
-    setPlan(result.plan)
-    setItems(result.items || [])
+    try {
+      const result = await api.week()
+      setPlan(result.plan)
+      setItems(result.items || [])
+    } catch (e) {
+      if (e instanceof AuthRequiredError) setNeedsLogin(true)
+      else throw e
+    }
   }
 
   useEffect(() => {
@@ -55,6 +61,7 @@ export default function Planner() {
     load()
   }
 
+  if (needsLogin) return <p style={{ color: 'var(--muted)' }}>{t('account.loginRequired')}</p>
   if (!plan) return <p>{t('recipes.loading')}</p>
 
   function recipeTitleFor(recipe: any) {

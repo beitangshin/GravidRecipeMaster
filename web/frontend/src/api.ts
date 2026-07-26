@@ -5,12 +5,19 @@
 // env vars prefixed with VITE_, and only at build time, not runtime).
 const BASE = import.meta.env.VITE_API_BASE_URL || ''
 
+// Thrown by request() for any 401 - endpoints that write personal data
+// (favorites, planner, shopping list, assistant chat) require a logged-in
+// account so logged-out use never creates orphaned data with no way back
+// to an account. Callers catch this to show a "please log in" prompt.
+export class AuthRequiredError extends Error {}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${BASE}${path}`, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     ...init,
   })
+  if (response.status === 401) throw new AuthRequiredError()
   return response.json() as Promise<T>
 }
 

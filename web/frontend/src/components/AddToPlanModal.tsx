@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react'
-import { api } from '../api'
+import { api, AuthRequiredError } from '../api'
 import { useLanguage } from '../i18n/LanguageContext'
 
 function currentWeekStart(): string {
@@ -33,13 +33,17 @@ export default function AddToPlanModal({ recipeId, onClose }: { recipeId: number
 
   async function handleAdd() {
     setStatus(t('modal.saving'))
-    const mealDate = dateForOffset(weekStart, dayOffset)
-    const result = await api.setMeal({ week_start: weekStart, meal_date: mealDate, meal_slot: slot, recipe_id: recipeId })
-    if ((result as any).ok) {
-      setStatus(t('modal.saved'))
-      setTimeout(onClose, 900)
-    } else {
-      setStatus((result as any).error || t('modal.saveFailed'))
+    try {
+      const mealDate = dateForOffset(weekStart, dayOffset)
+      const result = await api.setMeal({ week_start: weekStart, meal_date: mealDate, meal_slot: slot, recipe_id: recipeId })
+      if ((result as any).ok) {
+        setStatus(t('modal.saved'))
+        setTimeout(onClose, 900)
+      } else {
+        setStatus((result as any).error || t('modal.saveFailed'))
+      }
+    } catch (e) {
+      setStatus(e instanceof AuthRequiredError ? t('account.loginRequired') : t('modal.saveFailed'))
     }
   }
 

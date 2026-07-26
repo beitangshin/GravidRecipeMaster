@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { api, recipeTitle, type Recipe } from '../api'
+import { api, AuthRequiredError, recipeTitle, type Recipe } from '../api'
 import AddToPlanModal from '../components/AddToPlanModal'
 import { useLanguage } from '../i18n/LanguageContext'
 
@@ -17,6 +17,7 @@ export default function Recipes() {
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set())
   const [addingRecipeId, setAddingRecipeId] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const navigate = useNavigate()
   const { lang, t } = useLanguage()
 
@@ -55,14 +56,19 @@ export default function Recipes() {
   }
 
   async function toggleFavorite(recipeId: number) {
-    const result = await api.toggleFavorite(recipeId)
-    setFavoriteIds((prev) => {
-      const next = new Set(prev)
-      if (result.favorite) next.add(recipeId)
-      else next.delete(recipeId)
-      return next
-    })
-    if (showFavorites) runQuery(page, true)
+    try {
+      const result = await api.toggleFavorite(recipeId)
+      setFavoriteIds((prev) => {
+        const next = new Set(prev)
+        if (result.favorite) next.add(recipeId)
+        else next.delete(recipeId)
+        return next
+      })
+      if (showFavorites) runQuery(page, true)
+    } catch (e) {
+      if (e instanceof AuthRequiredError) setError(t('account.loginRequired'))
+      else throw e
+    }
   }
 
   return (
@@ -105,6 +111,7 @@ export default function Recipes() {
         </div>
 
         <p style={{ fontSize: 13, color: 'var(--muted)' }}>{t('recipes.totalSummary', { total: total.toLocaleString(), summary })}</p>
+        {error && <p style={{ color: 'var(--accent)' }}>{error}</p>}
 
         {loading && <p style={{ color: 'var(--muted)' }}>{t('recipes.loading')}</p>}
         {!loading && items.length === 0 && (
