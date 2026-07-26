@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api, recipeTitle, type Recipe } from '../api'
 import AddToPlanModal from '../components/AddToPlanModal'
 import { useLanguage } from '../i18n/LanguageContext'
 
 export default function Recipes() {
-  const [query, setQuery] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [query, setQuery] = useState(searchParams.get('q') || '')
   const [items, setItems] = useState<Recipe[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(0)
   const [pageCount, setPageCount] = useState(1)
   const [summary, setSummary] = useState('')
-  const [showFavorites, setShowFavorites] = useState(false)
+  const [showFavorites, setShowFavorites] = useState(searchParams.get('fav') === '1')
   const [history, setHistory] = useState<string[]>([])
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set())
   const [addingRecipeId, setAddingRecipeId] = useState<number | null>(null)
@@ -19,9 +20,10 @@ export default function Recipes() {
   const navigate = useNavigate()
   const { lang, t } = useLanguage()
 
-  async function runQuery(nextPage = 0, favorites = showFavorites) {
+  async function runQuery(nextPage = 0, favorites = showFavorites, q = query) {
     setLoading(true)
-    const result = favorites ? await api.favorites(nextPage, 8) : await api.searchRecipes(query, nextPage, 8)
+    setSearchParams(favorites ? { fav: '1', page: String(nextPage) } : { q, page: String(nextPage) }, { replace: true })
+    const result = favorites ? await api.favorites(nextPage, 8) : await api.searchRecipes(q, nextPage, 8)
     const nextItems = result.items || []
     setItems(nextItems)
     setTotal(result.total || 0)
@@ -40,7 +42,8 @@ export default function Recipes() {
   }
 
   useEffect(() => {
-    runQuery(0, false)
+    const initialPage = Number(searchParams.get('page')) || 0
+    runQuery(initialPage, searchParams.get('fav') === '1', searchParams.get('q') || '')
     refreshHistory()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -87,7 +90,7 @@ export default function Recipes() {
         {history.length > 0 && !showFavorites && (
           <div className="history-row">
             {history.map((q) => (
-              <button key={q} className="history-chip" onClick={() => { setQuery(q); runQuery(0, false) }}>
+              <button key={q} className="history-chip" onClick={() => { setQuery(q); runQuery(0, false, q) }}>
                 🕘 {q}
               </button>
             ))}
