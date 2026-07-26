@@ -93,7 +93,7 @@ export const translations: Dict = {
   'assistant.newConversation': { zh: '↺ 新会话', en: '↺ New conversation', sv: '↺ Ny konversation' },
   'assistant.disclaimer': { zh: '提示：本地优先，只把命中的菜谱或指南片段发给 DeepSeek；资料不足、过期或明确要求最新时才联网。未读取来源时禁止声称已核实。', en: 'Note: local-first — only matched recipe or guideline snippets are sent to DeepSeek; the web is only used when local data is insufficient, outdated, or the latest info is explicitly requested. It must never claim to have verified a source it did not read.', sv: 'Obs: lokalt först – endast matchande recept- eller riktlinjeutdrag skickas till DeepSeek; webben används bara när lokal data saknas, är föråldrad eller senaste info uttryckligen efterfrågas. Den får aldrig påstå sig ha verifierat en källa den inte läst.' },
   'assistant.emptyHint': { zh: '可以直接问："我想吃 30 分钟内、补铁又不容易便秘的牛肉菜" 或 "帮我生成一周晚餐计划并保存"。', en: 'Try asking: "I want a beef dish under 30 minutes that\'s iron-rich and won\'t cause constipation" or "Generate and save a weekly dinner plan for me".', sv: 'Prova att fråga: "Jag vill ha en nötköttsrätt under 30 minuter som är järnrik och inte ger förstoppning" eller "Skapa och spara en veckomeny för middagar".' },
-  'assistant.viewRecipe': { zh: '查看 {title}', en: 'View {title}', sv: 'Visa {title}' },
+  'assistant.viewRecipe': { zh: '查看', en: 'View', sv: 'Visa' },
   'assistant.error': { zh: '错误：{msg}', en: 'Error: {msg}', sv: 'Fel: {msg}' },
   'assistant.placeholder': { zh: '描述口味、食材、忌口、时间和营养目标…', en: 'Describe taste, ingredients, restrictions, time and nutrition goals…', sv: 'Beskriv smak, ingredienser, restriktioner, tid och näringsmål…' },
   'assistant.sending': { zh: '查询中…', en: 'Asking…', sv: 'Frågar…' },

@@ -1,12 +1,37 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { api, recipeTitle, type Recipe } from '../api'
+import { api } from '../api'
 import AddToPlanModal from '../components/AddToPlanModal'
 import { useLanguage } from '../i18n/LanguageContext'
 
 type Message = { role: string; content: string; recipe_ids?: number[] }
+
+// The assistant writes `[操作](recipe:123)` markdown links right after each
+// dish it mentions - this renders those as an inline action cluster instead
+// of a plain link, so "add to week / favorite / view" sit next to the exact
+// dish being discussed rather than in one big list at the end of the reply.
+function RecipeActionLink(
+  { href, favoriteIds, onToggleFavorite, onAddToWeek, t }: {
+    href?: string
+    favoriteIds: Set<number>
+    onToggleFavorite: (id: number) => void
+    onAddToWeek: (id: number) => void
+    t: (key: string, vars?: Record<string, string | number>) => string
+  },
+) {
+  const match = href?.match(/^recipe:(\d+)$/)
+  if (!match) return null
+  const id = Number(match[1])
+  return (
+    <span className="recipe-inline-actions">
+      <Link to={`/recipes/${id}`}>{t('assistant.viewRecipe')}</Link>
+      <button onClick={() => onAddToWeek(id)}>{t('recipes.addToWeek')}</button>
+      <button onClick={() => onToggleFavorite(id)}>{favoriteIds.has(id) ? t('fav.saved') : t('fav.save')}</button>
+    </span>
+  )
+}
 
 export default function Assistant() {
   const [status, setStatus] = useState<{ configured: boolean; database_available: boolean; guideline_library_available: boolean } | null>(null)
@@ -14,11 +39,10 @@ export default function Assistant() {
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
-  const [recipeCache, setRecipeCache] = useState<Record<number, Recipe>>({})
   const [addingRecipeId, setAddingRecipeId] = useState<number | null>(null)
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set())
   const bottomRef = useRef<HTMLDivElement>(null)
-  const { lang, t } = useLanguage()
+  const { t } = useLanguage()
 
   useEffect(() => {
     api.assistantStatus().then(setStatus)
@@ -27,19 +51,6 @@ export default function Assistant() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
-
-  useEffect(() => {
-    const ids = new Set<number>()
-    messages.forEach((m) => (m.recipe_ids || []).forEach((id) => ids.add(id)))
-    ids.forEach((id) => {
-      if (!recipeCache[id]) {
-        api.recipeDetails(id).then((r) => {
-          if (r.ok) setRecipeCache((prev) => ({ ...prev, [id]: r.recipe }))
-        })
-      }
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages])
 
   async function send() {
@@ -103,25 +114,31 @@ export default function Assistant() {
             <div key={i} className={`chat-message ${m.role}`}>
               {m.role === 'assistant' ? (
                 <div className="markdown-body">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    urlTransform={(url) => (url.startsWith('recipe:') ? url : defaultUrlTransform(url))}
+                    components={{
+                      a: ({ href, children }) => {
+                        if (href?.startsWith('recipe:')) {
+                          return (
+                            <RecipeActionLink
+                              href={href}
+                              favoriteIds={favoriteIds}
+                              onToggleFavorite={toggleFavorite}
+                              onAddToWeek={setAddingRecipeId}
+                              t={t}
+                            />
+                          )
+                        }
+                        return <a href={href}>{children}</a>
+                      },
+                    }}
+                  >
+                    {m.content}
+                  </ReactMarkdown>
                 </div>
               ) : (
                 m.content
-              )}
-              {m.role === 'assistant' && (m.recipe_ids || []).length > 0 && (
-                <div className="recipe-actions">
-                  {m.recipe_ids!.map((id) => {
-                    const recipe = recipeCache[id]
-                    const title = recipe ? recipeTitle(recipe, lang) : `#${id}`
-                    return (
-                      <span key={id} style={{ display: 'inline-flex', gap: 6, alignItems: 'center', background: '#fff', borderRadius: 10, padding: '4px 8px' }}>
-                        <Link to={`/recipes/${id}`}>{t('assistant.viewRecipe', { title })}</Link>
-                        <button onClick={() => setAddingRecipeId(id)}>{t('recipes.addToWeek')}</button>
-                        <button onClick={() => toggleFavorite(id)}>{favoriteIds.has(id) ? t('fav.saved') : t('fav.save')}</button>
-                      </span>
-                    )
-                  })}
-                </div>
               )}
             </div>
           ))}

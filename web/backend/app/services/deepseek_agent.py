@@ -9,6 +9,7 @@ research fallback (not yet ported - local recipe DB + guideline library only
 for this first web version).
 """
 import json
+import re
 from typing import Any
 
 import httpx
@@ -18,6 +19,17 @@ from . import guideline_service, planner_repository, recipe_repository
 
 MAX_TOOL_ROUNDS = 10
 MAX_CONTEXT_MESSAGES = 60
+
+_ESCAPED_RECIPE_LINK = re.compile(r"`(\[[^\[\]]*\]\(recipe:\d+\))`")
+
+
+def _unescape_recipe_links(content: str) -> str:
+    """The model is told to emit `[操作](recipe:<id>)` as a real markdown
+    link, but sometimes wraps it in backticks anyway (rendering it as
+    literal code instead of a clickable action). Strip those backticks so
+    the link still works even when the model doesn't follow the prompt
+    exactly."""
+    return _ESCAPED_RECIPE_LINK.sub(lambda m: m.group(1), content)
 
 
 def _system_prompt(memory: dict) -> str:
@@ -33,6 +45,9 @@ def _system_prompt(memory: dict) -> str:
 7. 用户表达稳定偏好、过敏/忌口、家庭人数或常用时间预算时，调用 remember_preference。不得保存密码、令牌、密钥等秘密。用户要求遗忘某项时调用 forget_preference。
 8. 用户要求生成一周菜单并保存时，先通过 search_recipes/get_recipe_details 挑选出足够的 SAFE 或 SAFE_WITH_MODIFICATION 食谱，再调用 save_weekly_menu 一次性写入，entries 里的 recipe_id 必须是本次对话里工具真实返回过的 id。
 9. 如果精确结果不足，要说明放宽了什么条件，不要假装完全匹配。用用户当前使用的语言回答，默认简洁中文。
+10. 每次在正文（标题、表格、列表等）里提到一道具体菜谱时，紧跟在菜名后面插入一个 markdown 链接：[操作](recipe:<id>)，<id> 必须是本轮工具真实返回过的 recipe_id。这必须是真正生效的 markdown 链接语法，直接输出（不要加反引号、不要放进代码块、不要转义方括号或圆括号，也不要用全角符号），渲染后应该变成一个可点击的链接而不是一段文字。这是唯一的操作入口——不要在回答末尾另外汇总一份"以下是推荐菜谱"之类的列表，标记只在第一次提到该菜谱时插入一次，不要重复。
+   正确示例：## 早餐：Frukostfralla（早餐面包） [操作](recipe:8887)
+   错误示例（禁止）：## 早餐：Frukostfralla（早餐面包） `[操作](recipe:8887)`
 
 长期偏好记忆：
 {json.dumps(memory, ensure_ascii=False)}
@@ -344,6 +359,7 @@ def ask(session_id: str, user_text: str) -> dict[str, Any]:
         content = (message.get("content") or "").strip()
         if not content:
             return {"ok": False, "error": "DeepSeek 没有生成可显示的回答。"}
+        content = _unescape_recipe_links(content)
         history.append({"role": "assistant", "content": content, "recipe_ids": turn.turn_recipe_ids})
         planner_repository.save_assistant_state(session_id, history, memory)
         return {
