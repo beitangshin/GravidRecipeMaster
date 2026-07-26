@@ -27,15 +27,17 @@ GUIDELINE_DB_PATH = os.environ.get(
     "GUIDELINE_DB_PATH", str(BASE_DIR / "data" / "guidelines" / "guidelines.sqlite")
 )
 
-# If RECIPE_DB_PATH doesn't exist on startup, download it from a private
-# Cloudflare R2 bucket instead of baking it into the Docker image - keeps
-# the ~200MB sqlite file out of git. All five must be set together; leave
-# unset for local dev, where the file already exists on disk.
+# If RECIPE_DB_PATH/GUIDELINE_DB_PATH don't exist on startup, download them
+# from a private Cloudflare R2 bucket instead of baking them into the Docker
+# image - keeps these sqlite files out of git entirely. The account/bucket
+# credentials are shared; each file has its own object key. Leave unset for
+# local dev, where the files already exist on disk.
 R2_ACCOUNT_ID = os.environ.get("R2_ACCOUNT_ID", "")
 R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID", "")
 R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY", "")
 R2_BUCKET = os.environ.get("R2_BUCKET", "")
 R2_RECIPE_DB_KEY = os.environ.get("R2_RECIPE_DB_KEY", "")
+R2_GUIDELINE_DB_KEY = os.environ.get("R2_GUIDELINE_DB_KEY", "")
 
 # Writable per-session app data (favorites, planner, shopping list, search
 # history) - never contains anything from other users, one row set keyed by

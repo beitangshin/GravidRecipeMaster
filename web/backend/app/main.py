@@ -21,33 +21,37 @@ app.add_middleware(
 )
 
 
-def _fetch_recipe_db_if_missing() -> None:
-    """Download the read-only recipe database on first boot if it's not
-    already on disk, from a private Cloudflare R2 bucket (S3-compatible API,
-    authenticated with an R2 API token) - lets the Docker image ship without
-    the ~200MB sqlite file baked in."""
-    path = Path(config.RECIPE_DB_PATH)
-    if path.is_file():
-        return
-    if not (config.R2_ACCOUNT_ID and config.R2_ACCESS_KEY_ID and config.R2_SECRET_ACCESS_KEY
-            and config.R2_BUCKET and config.R2_RECIPE_DB_KEY):
-        return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_suffix(path.suffix + ".download")
-    client = boto3.client(
+def _r2_client():
+    return boto3.client(
         "s3",
         endpoint_url=f"https://{config.R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
         aws_access_key_id=config.R2_ACCESS_KEY_ID,
         aws_secret_access_key=config.R2_SECRET_ACCESS_KEY,
         region_name="auto",
     )
-    client.download_file(config.R2_BUCKET, config.R2_RECIPE_DB_KEY, str(tmp_path))
+
+
+def _fetch_db_if_missing(db_path: str, r2_key: str) -> None:
+    """Download a read-only sqlite database on first boot if it's not
+    already on disk, from a private Cloudflare R2 bucket (S3-compatible API,
+    authenticated with an R2 API token) - lets the Docker image ship without
+    these files baked in (they're not tracked in git either)."""
+    path = Path(db_path)
+    if path.is_file():
+        return
+    if not (config.R2_ACCOUNT_ID and config.R2_ACCESS_KEY_ID and config.R2_SECRET_ACCESS_KEY
+            and config.R2_BUCKET and r2_key):
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_suffix(path.suffix + ".download")
+    _r2_client().download_file(config.R2_BUCKET, r2_key, str(tmp_path))
     tmp_path.replace(path)
 
 
 @app.on_event("startup")
 def on_startup() -> None:
-    _fetch_recipe_db_if_missing()
+    _fetch_db_if_missing(config.RECIPE_DB_PATH, config.R2_RECIPE_DB_KEY)
+    _fetch_db_if_missing(config.GUIDELINE_DB_PATH, config.R2_GUIDELINE_DB_KEY)
     planner_repository.ensure_schema()
 
 

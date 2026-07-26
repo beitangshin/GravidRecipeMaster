@@ -22,11 +22,11 @@ RUN pip install --no-cache-dir -r web/backend/requirements.txt
 COPY web/backend/ web/backend/
 COPY --from=frontend-build /app/web/frontend/dist web/frontend/dist
 
-# Read-only source data the backend queries at runtime. The recipe database
-# (~200MB) is NOT baked into the image - app/main.py downloads it from a
-# private Cloudflare R2 bucket on first boot instead (R2_* env vars), so it
-# never has to live in git.
-COPY data/guidelines/guidelines.sqlite data/guidelines/guidelines.sqlite
+# Read-only source data (recipe DB + guideline library) is NOT baked into
+# the image - app/main.py downloads both from a private Cloudflare R2
+# bucket on first boot instead (R2_* env vars), so neither has to live in
+# git. (The guideline DB was never actually committed anyway - this used
+# to be a plain COPY of a gitignored file, which fails on a fresh clone.)
 
 ENV PYTHONUNBUFFERED=1
 WORKDIR /app/web/backend

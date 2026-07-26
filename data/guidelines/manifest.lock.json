@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-07-22T14:22:40+00:00",
+  "generated_at": "2026-07-26T16:05:26+00:00",
   "database": "data/guidelines/guidelines.sqlite",
-  "document_count": 18,
-  "chunk_count": 1990,
-  "failed_count": 0,
+  "document_count": 17,
+  "chunk_count": 1947,
+  "failed_count": 1,
   "documents": [
     {
       "id": "se_livs_food_avoid",
@@ -13,13 +13,13 @@
       "source_url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/mat-att-undvika/",
       "final_url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/mat-att-undvika/",
       "raw_path": "data/guidelines/raw/se_livs_food_avoid.html",
-      "sha256": "579033278f0be21b17f43ad37793449892e8aaf7f1f5b888889bd9599a4695f8",
+      "sha256": "421f6ecec1644c244a25cc470035a87935302495f35a9a4121e7547b23dd5d7e",
       "byte_size": 588100,
       "page_count": 0,
       "content_chars": 29512,
       "chunk_count": 22,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-08-21T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-08-25T16:05:26+00:00",
       "evidence_status": "current_official"
     },
     {
@@ -29,13 +29,13 @@
       "source_url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/hur-far-jag-tillrackligt-med-naring",
       "final_url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/gravida/hur-far-jag-tillrackligt-med-naring",
       "raw_path": "data/guidelines/raw/se_livs_pregnancy_nutrition.html",
-      "sha256": "19b1144f3c30319a3d912d288740b73cbd10e201a225ab6829c37a7f30b15b71",
+      "sha256": "0883bfc0bd3b900e5fbccd700de8970f9395a291eb5dd85ac887e52f359e6a34",
       "byte_size": 560884,
       "page_count": 0,
       "content_chars": 10231,
       "chunk_count": 8,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-08-21T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-08-25T16:05:26+00:00",
       "evidence_status": "current_official"
     },
     {
@@ -45,13 +45,13 @@
       "source_url": "https://www.livsmedelsverket.se/livsmedel-och-innehall/bakterier-virus-parasiter-och-mogelsvampar1/bakterier/listeria-monocytogenes",
       "final_url": "https://www.livsmedelsverket.se/livsmedel-och-innehall/bakterier-virus-parasiter-och-mogelsvampar1/bakterier/listeria-monocytogenes",
       "raw_path": "data/guidelines/raw/se_livs_listeria.html",
-      "sha256": "52f494ea88371eb8f1ea7e3e0e6d382860479f76f0cc0252f3a258a7435ef728",
+      "sha256": "e1eaca8b3f911077c78e28a907420831ee739ebaf738dc9f5a530fc23228e5ef",
       "byte_size": 576738,
       "page_count": 0,
       "content_chars": 13299,
       "chunk_count": 9,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-08-21T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-08-25T16:05:26+00:00",
       "evidence_status": "current_official"
     },
     {
@@ -66,8 +66,8 @@
       "page_count": 7,
       "content_chars": 10843,
       "chunk_count": 12,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-10-20T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-10-24T16:05:26+00:00",
       "evidence_status": "supplementary_official"
     },
     {
@@ -82,8 +82,8 @@
       "page_count": 374,
       "content_chars": 703180,
       "chunk_count": 627,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2027-01-18T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2027-01-22T16:05:26+00:00",
       "evidence_status": "current_official"
     },
     {
@@ -98,8 +98,8 @@
       "page_count": 61,
       "content_chars": 115265,
       "chunk_count": 110,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-10-20T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-10-24T16:05:26+00:00",
       "evidence_status": "current_official"
     },
     {
@@ -114,8 +114,8 @@
       "page_count": 0,
       "content_chars": 10629,
       "chunk_count": 7,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-08-21T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-08-25T16:05:26+00:00",
       "evidence_status": "current_official"
     },
     {
@@ -130,8 +130,8 @@
       "page_count": 0,
       "content_chars": 4518,
       "chunk_count": 3,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-08-21T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-08-25T16:05:26+00:00",
       "evidence_status": "current_official"
     },
     {
@@ -146,8 +146,8 @@
       "page_count": 172,
       "content_chars": 563824,
       "chunk_count": 441,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2027-01-18T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2027-01-22T16:05:26+00:00",
       "evidence_status": "supplementary_official"
     },
     {
@@ -157,13 +157,13 @@
       "source_url": "https://www.acog.org/womens-health/faqs/healthy-eating-during-pregnancy",
       "final_url": "https://www.acog.org/womens-health/faqs/healthy-eating-during-pregnancy",
       "raw_path": "data/guidelines/raw/acog_healthy_eating_2026.html",
-      "sha256": "35e10d7db3a6c57a4169a0634aa5e529c1e1a6ec6d6c39289bed2a676064a92a",
-      "byte_size": 154177,
+      "sha256": "888fff3e22fa194fd9011d68a36475a823e6f67f7fc9f2aafd1a8506a95196f3",
+      "byte_size": 154196,
       "page_count": 0,
       "content_chars": 15756,
       "chunk_count": 11,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-08-21T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-08-25T16:05:26+00:00",
       "evidence_status": "current_professional"
     },
     {
@@ -178,25 +178,9 @@
       "page_count": 0,
       "content_chars": 5542,
       "chunk_count": 4,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-08-21T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-08-25T16:05:26+00:00",
       "evidence_status": "current_official"
-    },
-    {
-      "id": "fda_food_safety_booklet",
-      "title": "Food Safety for Pregnant Women, Their Unborn Babies, and Children Under Five",
-      "organization": "US Food and Drug Administration",
-      "source_url": "https://www.fda.gov/downloads/Food/FoodborneIllnessContaminants/UCM312787.pdf",
-      "final_url": "https://www.fda.gov/downloads/Food/FoodborneIllnessContaminants/UCM312787.pdf",
-      "raw_path": "data/guidelines/raw/fda_food_safety_booklet.pdf",
-      "sha256": "96f83449029ddb2600444f7d2838598116cd1f77677d9f0de89c39f8de7a71ff",
-      "byte_size": 2143289,
-      "page_count": 24,
-      "content_chars": 46874,
-      "chunk_count": 43,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-10-20T14:22:40+00:00",
-      "evidence_status": "supplementary_official"
     },
     {
       "id": "canada_safe_food_2025",
@@ -210,8 +194,8 @@
       "page_count": 9,
       "content_chars": 16039,
       "chunk_count": 15,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-10-20T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-10-24T16:05:26+00:00",
       "evidence_status": "current_official"
     },
     {
@@ -226,8 +210,8 @@
       "page_count": 88,
       "content_chars": 58299,
       "chunk_count": 74,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-10-20T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-10-24T16:05:26+00:00",
       "evidence_status": "supplementary_official"
     },
     {
@@ -237,13 +221,13 @@
       "source_url": "https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values",
       "final_url": "https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values",
       "raw_path": "data/guidelines/raw/eu_efsa_drv_2024.html",
-      "sha256": "38db98e7ed3797d723a35e20e273cc2362e61755ca5329da4ae48f0aa86a0b64",
-      "byte_size": 127572,
+      "sha256": "bf1f4fc77b253a88037d8f4fd70528b3fa2d4a3510b3a53d17b6bafb4a4c86c7",
+      "byte_size": 127568,
       "page_count": 0,
       "content_chars": 18840,
       "chunk_count": 14,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-10-20T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-10-24T16:05:26+00:00",
       "evidence_status": "current_official"
     },
     {
@@ -258,8 +242,8 @@
       "page_count": 6,
       "content_chars": 2479,
       "chunk_count": 5,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2027-01-18T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2027-01-22T16:05:26+00:00",
       "evidence_status": "current_official"
     },
     {
@@ -274,8 +258,8 @@
       "page_count": 0,
       "content_chars": 793,
       "chunk_count": 1,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2026-10-20T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2026-10-24T16:05:26+00:00",
       "evidence_status": "supplementary_official"
     },
     {
@@ -290,10 +274,15 @@
       "page_count": 226,
       "content_chars": 759063,
       "chunk_count": 584,
-      "retrieved_at": "2026-07-22T14:22:40+00:00",
-      "refresh_after": "2027-01-18T14:22:40+00:00",
+      "retrieved_at": "2026-07-26T16:05:26+00:00",
+      "refresh_after": "2027-01-22T16:05:26+00:00",
       "evidence_status": "supplementary_official"
     }
   ],
-  "failures": []
+  "failures": [
+    {
+      "id": "fda_food_safety_booklet",
+      "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1077)>"
+    }
+  ]
 }

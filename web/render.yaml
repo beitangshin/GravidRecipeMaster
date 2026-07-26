@@ -9,14 +9,12 @@
 # filesystem across redeploys/restarts. Without these three set, it falls
 # back to local sqlite, which DOES get wiped on every redeploy/restart.
 #
-# The recipe database can be downloaded on first boot from a private
-# Cloudflare R2 bucket instead of being baked into the Docker image or
-# tracked in git (see app/main.py's _fetch_recipe_db_if_missing). Fill in
-# R2_ACCOUNT_ID/R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY/R2_BUCKET/
-# R2_RECIPE_DB_KEY once the bucket + a read-only API token exist, and
-# remove the `COPY data/pregnancy_recipe_database.sqlite` line from
-# web/Dockerfile - until then the file ships baked into the image as a
-# working fallback (see web/Dockerfile's comment).
+# The recipe database and guideline library both download on first boot
+# from a private Cloudflare R2 bucket instead of being baked into the
+# Docker image or tracked in git (see app/main.py's _fetch_db_if_missing).
+# Fill in R2_ACCOUNT_ID/R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY/R2_BUCKET/
+# R2_RECIPE_DB_KEY/R2_GUIDELINE_DB_KEY once the bucket + a read-only API
+# token exist and both files are uploaded to it.
 services:
   - type: web
     name: gravidrecipemaster-web
@@ -42,6 +40,8 @@ services:
       - key: R2_BUCKET
         sync: false
       - key: R2_RECIPE_DB_KEY
+        sync: false
+      - key: R2_GUIDELINE_DB_KEY
         sync: false
       - key: D1_ACCOUNT_ID
         sync: false
