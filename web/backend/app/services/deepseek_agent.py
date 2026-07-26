@@ -307,7 +307,8 @@ def ask(session_id: str, user_text: str) -> dict[str, Any]:
                 },
                 timeout=60.0,
             )
-            response.raise_for_status()
+            if response.status_code >= 400:
+                return {"ok": False, "error": f"DeepSeek 请求失败（{response.status_code}）：{response.text[:500]}"}
             payload = response.json()
         except Exception as exc:
             return {"ok": False, "error": f"DeepSeek 请求失败：{exc}"}
