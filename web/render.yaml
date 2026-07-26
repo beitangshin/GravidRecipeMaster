@@ -30,7 +30,7 @@ services:
       - key: OPEN_CLAUDE_AGENT_DEEPSEEK_BASE_URL
         value: https://api.deepseek.com
       - key: OPEN_CLAUDE_AGENT_DEEPSEEK_MODEL
-        value: deepseek-v4-flash
+        value: deepseek-v4-pro
       - key: CORS_ORIGINS
         value: ""
       - key: R2_ACCOUNT_ID
