@@ -58,7 +58,7 @@ DEEPSEEK_API_KEY = os.environ.get("OPEN_CLAUDE_AGENT_DEEPSEEK_API_KEY", "")
 DEEPSEEK_BASE_URL = os.environ.get(
     "OPEN_CLAUDE_AGENT_DEEPSEEK_BASE_URL", "https://api.deepseek.com"
 )
-DEEPSEEK_MODEL = os.environ.get("OPEN_CLAUDE_AGENT_DEEPSEEK_MODEL", "deepseek-chat")
+DEEPSEEK_MODEL = os.environ.get("OPEN_CLAUDE_AGENT_DEEPSEEK_MODEL", "deepseek-v4-flash")
 
 # Comma-separated list of allowed browser origins for CORS.
 CORS_ORIGINS = [
