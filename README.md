@@ -1,6 +1,17 @@
 # Gravid Recipe Master
 
-A resumable Swedish pregnancy-aware recipe data pipeline with a Godot 4 meal-planner front end. The household profile defaults to two adults in Solna, lactose-free dairy, warm fully cooked meals, and practical high-protein/high-iron choices.
+A local-first recipe curation and meal-planning prototype for pregnancy-aware cooking. It combines a resumable Python data pipeline, a SQLite-backed safety and search layer, and a Godot 4 desktop interface for recipe exploration, meal planning, and shopping-list generation.
+
+The project is designed to keep evidence, safety classification, and user-facing recommendations separate: imports are reviewable, safety states are explicit, and the UI reads from local data rather than a hosted service.
+
+## What it demonstrates
+
+- resumable ingestion, normalization, validation, and export workflows
+- SQLite-backed recipe search with multilingual ingredient aliases
+- explicit safety states and evidence-oriented guideline retrieval
+- persistent weekly planning, serving-aware aggregation, and shopping lists
+- a Godot desktop client that queries the local database directly
+- an optional tool-using assistant constrained to allowlisted local actions
 
 The database contains 23,399 ICA recipes, 254,755 original ingredient lines and
 126,006 locally stored ordered cooking instructions. It also contains 113
@@ -15,6 +26,15 @@ The home dashboard loads eight random-looking `SAFE` recipes from local SQLite.
 The selection is seeded by the calendar date, so it stays stable during one day,
 changes automatically the next day, advances every seven seconds and also supports
 manual previous/next navigation.
+
+## Architecture
+
+```text
+recipe and guideline sources
+        -> Python ingestion, validation, and safety rules
+        -> local SQLite database and reviewable exports
+        -> Godot search, planner, shopping list, and assistant UI
+```
 
 ## Quick start
 
@@ -61,6 +81,10 @@ pretending every condition matched.
 
 To run the Godot UI, import/open the repository-root `project.godot` in Godot 4.5+
 and press F6 or F5. The configured main scene is `godot/scenes/Main.tscn`.
+
+## Local data and privacy
+
+The database, cached source material, reports, generated exports, and `.env` configuration are local working artifacts. They may contain personal preferences or third-party material and should not be added to commits unless they have been deliberately reviewed for public release. Use `.env.example` only as a configuration template; provide API keys through the environment or an ignored local `.env` file.
 
 ## DeepSeek recipe assistant
 
