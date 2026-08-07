@@ -163,21 +163,17 @@ export const translations: Dict = {
   'help.faq3Body': { zh: '官方孕期营养指南数据库还没有生成，AI 只能依赖菜谱数据库回答。', en: 'The official pregnancy nutrition guideline database hasn\'t been built yet, so the AI can only answer using the recipe database.', sv: 'Den officiella databasen för graviditetsnäringsråd har inte byggts än, så AI:n kan bara svara med hjälp av receptdatabasen.' },
 
   // Account
-  'account.loginRegister': { zh: '登录 / 注册', en: 'Log in / Sign up', sv: 'Logga in / Registrera' },
   'account.login': { zh: '登录', en: 'Log in', sv: 'Logga in' },
-  'account.register': { zh: '注册', en: 'Sign up', sv: 'Registrera' },
   'account.logout': { zh: '退出登录', en: 'Log out', sv: 'Logga ut' },
   'account.username': { zh: '用户名', en: 'Username', sv: 'Användarnamn' },
   'account.password': { zh: '密码', en: 'Password', sv: 'Lösenord' },
   'account.genericError': { zh: '操作失败', en: 'Something went wrong', sv: 'Något gick fel' },
-  'account.usernameTaken': { zh: '用户名已被使用', en: 'Username is already taken', sv: 'Användarnamnet är upptaget' },
   'account.badCredentials': { zh: '用户名或密码不正确', en: 'Incorrect username or password', sv: 'Fel användarnamn eller lösenord' },
   'account.missingFields': { zh: '用户名和密码不能为空', en: 'Username and password are required', sv: 'Användarnamn och lösenord krävs' },
-  'account.usernameLength': { zh: '用户名长度需在3-32个字符之间', en: 'Username must be 3-32 characters', sv: 'Användarnamnet måste vara 3-32 tecken' },
-  'account.passwordLength': { zh: '密码至少需要6个字符', en: 'Password must be at least 6 characters', sv: 'Lösenordet måste vara minst 6 tecken' },
+  'account.rateLimited': { zh: '尝试次数过多，请稍后再试', en: 'Too many attempts - please try again later', sv: 'För många försök – försök igen senare' },
   'account.networkError': { zh: '网络错误，请稍后重试', en: 'Network error - please try again', sv: 'Nätverksfel – försök igen' },
   'account.submitting': { zh: '提交中…', en: 'Submitting…', sv: 'Skickar…' },
-  'account.loginRequired': { zh: '这个功能需要先登录账号（右上角"登录/注册"）。', en: 'This feature requires logging in first (top-right "Log in / Sign up").', sv: 'Den här funktionen kräver inloggning (uppe till höger, "Logga in / Registrera").' },
+  'account.loginRequired': { zh: '这个功能需要先登录账号（右上角"登录"）。账号由管理员创建，如需账号请联系管理员。', en: 'This feature requires logging in first (top-right "Log in"). Accounts are created by the admin - contact them if you need one.', sv: 'Den här funktionen kräver inloggning (uppe till höger, "Logga in"). Konton skapas av administratören – kontakta dem om du behöver ett.' },
 
   // AddToPlanModal
   'modal.addToWeek': { zh: '加入本周计划', en: 'Add to weekly plan', sv: 'Lägg till i veckoplan' },

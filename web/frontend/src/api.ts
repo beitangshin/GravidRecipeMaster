@@ -111,15 +111,62 @@ export const api = {
       body: JSON.stringify({ message }),
     }),
 
+  /** Stream assistant thinking process + answer via SSE.
+   *  `onEvent` is called for each event type: progress, thinking, tool_call,
+   *  tool_result, answer, error. Returns when the stream ends. */
+  askStreaming: async (
+    message: string,
+    onEvent: (event: Record<string, unknown>) => void,
+    signal?: AbortSignal,
+  ): Promise<void> => {
+    const response = await fetch(`${BASE}/api/assistant/ask-stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
+      credentials: 'include',
+      signal,
+    })
+    if (response.status === 401) throw new AuthRequiredError()
+    if (!response.ok) {
+      let message = `请求失败（${response.status}）`
+      try {
+        const body = await response.json()
+        message = body.detail || body.error || message
+      } catch {
+        // non-JSON error body, fall back to the generic message above
+      }
+      onEvent({ type: 'error', content: message })
+      return
+    }
+
+    const reader = response.body!.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+
+      const lines = buffer.split('\n')
+      buffer = lines.pop() || ''
+
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          try {
+            const event = JSON.parse(line.slice(6))
+            onEvent(event)
+          } catch {
+            // skip malformed events
+          }
+        }
+      }
+    }
+  },
+
   newConversation: () => request(`/api/assistant/new-conversation`, { method: 'POST' }),
 
   me: () => request<{ logged_in: boolean; username?: string }>(`/api/auth/me`),
-
-  register: (username: string, password: string) =>
-    request<{ ok: boolean; username?: string; error?: string }>(`/api/auth/register`, {
-      method: 'POST',
-      body: JSON.stringify({ username, password }),
-    }),
 
   login: (username: string, password: string) =>
     request<{ ok: boolean; username?: string; error?: string }>(`/api/auth/login`, {

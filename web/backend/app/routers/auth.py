@@ -4,10 +4,16 @@ from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 
 from .. import config
+from ..rate_limit import check_rate_limit
 from ..services import planner_repository
 from ..session import get_or_create_session_id, set_session_cookie
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+# Registration is intentionally not exposed over the API - accounts are
+# created by the admin from the backend (see web/backend/create_user.py),
+# so a leaked/guessed username can't be used to mint new accounts and the
+# user base stays limited to people the admin vouched for.
 
 
 class CredentialsBody(BaseModel):
@@ -15,22 +21,21 @@ class CredentialsBody(BaseModel):
     password: str
 
 
-@router.post("/register")
-def register(body: CredentialsBody, response: Response):
-    result = planner_repository.create_user(body.username, body.password)
-    if not result["ok"]:
-        response.status_code = 409
-        return result
-    session_id = planner_repository.create_user_session(result["user_id"])
-    set_session_cookie(response, session_id)
-    return {"ok": True, "username": result["username"]}
-
-
 @router.post("/login")
-def login(body: CredentialsBody, response: Response):
+def login(body: CredentialsBody, request: Request, response: Response):
+    username_key = body.username.strip().lower()
+    # Keyed by username (not IP) so brute-forcing a specific account is
+    # throttled even when the real client IP isn't reliably known (e.g.
+    # behind a proxy that isn't in uvicorn's trusted_hosts list).
+    check_rate_limit(f"login:{username_key}", limit=8, window_seconds=15 * 60)
+    if request.client:
+        check_rate_limit(f"login-ip:{request.client.host}", limit=30, window_seconds=15 * 60)
     user = planner_repository.verify_user(body.username, body.password)
     if user is None:
-        response.status_code = 401
+        # 400, not 401: the frontend's request() helper treats any 401 as
+        # "not logged in" (AuthRequiredError) and discards the body, which
+        # would swallow this exact message.
+        response.status_code = 400
         return {"ok": False, "error": "用户名或密码不正确"}
     session_id = planner_repository.create_user_session(user["user_id"])
     set_session_cookie(response, session_id)

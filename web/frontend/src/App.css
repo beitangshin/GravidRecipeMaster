@@ -67,12 +67,6 @@ body { margin: 0; background: var(--bg); color: var(--ink); }
   display: flex; flex-direction: column; gap: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
-.account-tabs { display: flex; gap: 4px; }
-.account-tabs button {
-  flex: 1; padding: 6px; border: 1px solid var(--border); background: var(--bg);
-  border-radius: 6px; font-size: 13px; cursor: pointer;
-}
-.account-tabs button.active { background: var(--brand); color: white; border-color: var(--brand); }
 .account-popover input {
   padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
 }
@@ -137,6 +131,99 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .chat-message.user { align-self: flex-end; background: #fdece7; padding: 10px 16px; border-radius: 14px; max-width: 80%; }
 .chat-message.assistant { background: #eef4ee; padding: 14px 16px; border-radius: 14px; }
 
+/* ── AI thinking-process timeline ────────────────────────────── */
+.thinking-steps {
+  background: #f3f5f0;
+  border: 1px solid #dce3d6;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow: hidden;
+  margin: 4px 0;
+}
+.thinking-steps.collapsed { background: none; border-color: transparent; margin: 0; }
+
+.thinking-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: #6a7a5a;
+  user-select: none;
+}
+.thinking-steps.expanded .thinking-toggle { border-bottom: 1px solid #dce3d6; }
+.thinking-toggle:hover { background: #eef2ea; }
+.thinking-icon { font-size: 11px; width: 14px; text-align: center; }
+.thinking-label { font-weight: 500; }
+.thinking-round,
+.thinking-calls { font-weight: 400; color: #8a9a7a; }
+
+.thinking-steps-list {
+  padding: 6px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.thinking-step {
+  padding: 2px 0;
+}
+.step-text { display: inline; }
+
+.step-progress {
+  font-weight: 600;
+  color: #6a7a5a;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  padding: 4px 0 2px;
+  display: block;
+}
+
+.step-thinking {
+  color: #5a6a5a;
+  font-style: italic;
+}
+.step-thinking::before,
+.step-thinking::after { content: '“'; }
+.step-thinking::after { content: '”'; }
+
+.step-tool-call {
+  color: #4a5a4a;
+}
+.step-args {
+  color: #8a9a8a;
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
+  font-size: 12px;
+}
+
+.step-tool-result {
+  color: #3a7a3a;
+  font-size: 12px;
+  padding-left: 4px;
+}
+
+/* Tool-call lines get a small left border accent */
+.type-tool_call {
+  border-left: 2px solid #c4d4b8;
+  padding-left: 8px;
+}
+.type-tool_result {
+  border-left: 2px solid #a4c4a0;
+  padding-left: 8px;
+  margin-bottom: 2px;
+}
+.type-thinking {
+  border-left: 2px solid #d4dcc8;
+  padding-left: 8px;
+}
+
 .markdown-body { line-height: 1.65; overflow-wrap: anywhere; }
 .markdown-body > *:first-child { margin-top: 0; }
 .markdown-body > *:last-child { margin-bottom: 0; }
@@ -194,4 +281,7 @@ a { color: var(--brand); }
   .recipe-row { flex-direction: column; align-items: flex-start; gap: 10px; }
   .recipe-row .actions { width: 100%; justify-content: space-between; }
   .chat-message.user { max-width: 95%; }
+  .thinking-steps { font-size: 12px; }
+  .thinking-steps-list { max-height: 160px; }
+  .step-args { font-size: 11px; }
 }

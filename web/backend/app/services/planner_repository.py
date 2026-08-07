@@ -6,6 +6,7 @@ import datetime
 import math
 import secrets
 import sqlite3
+import time
 from typing import Any
 
 from .. import db, security
@@ -417,7 +418,21 @@ def create_user_session(user_id: int) -> str:
     return session_id
 
 
+# resolve_owner_id() calls get_user_for_session() on nearly every request
+# (search, favorites-status, history, ...). Against Cloudflare D1 each call
+# is a real HTTP round trip (~500ms), so a single page interaction that
+# fires 2-3 requests was paying that cost 2-3 times over. This mapping only
+# changes on login/logout, so a short TTL cache removes the redundant
+# round trips without touching the ownership model.
+_SESSION_USER_CACHE: dict[str, tuple[float, dict[str, Any] | None]] = {}
+_SESSION_USER_CACHE_TTL_SECONDS = 30
+
+
 def get_user_for_session(session_id: str) -> dict[str, Any] | None:
+    now = time.monotonic()
+    cached = _SESSION_USER_CACHE.get(session_id)
+    if cached is not None and now - cached[0] < _SESSION_USER_CACHE_TTL_SECONDS:
+        return cached[1]
     with db.planner_db() as conn:
         row = conn.execute(
             """
@@ -427,9 +442,12 @@ def get_user_for_session(session_id: str) -> dict[str, Any] | None:
             """,
             [session_id],
         ).fetchone()
-    return dict(row) if row is not None else None
+    result = dict(row) if row is not None else None
+    _SESSION_USER_CACHE[session_id] = (now, result)
+    return result
 
 
 def delete_user_session(session_id: str) -> None:
+    _SESSION_USER_CACHE.pop(session_id, None)
     with db.planner_db() as conn:
         conn.execute("DELETE FROM user_sessions WHERE session_id = ?", [session_id])

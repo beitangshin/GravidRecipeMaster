@@ -17,7 +17,7 @@ import httpx
 from .. import config
 from . import guideline_service, planner_repository, recipe_repository
 
-MAX_TOOL_ROUNDS = 10
+MAX_TOOL_ROUNDS = 100
 MAX_CONTEXT_MESSAGES = 60
 
 _ESCAPED_RECIPE_LINK = re.compile(r"`(\[[^\[\]]*\]\(recipe:\d+\))`")
@@ -33,7 +33,7 @@ def _unescape_recipe_links(content: str) -> str:
 
 
 def _system_prompt(memory: dict) -> str:
-    return f"""你是"孕味"的孕期菜谱与食品安全研究助手。菜谱事实只能来自本地菜谱 SQLite；指南结论只能来自本轮实际读取的本地指南片段。你不能把训练记忆冒充已核对的资料。
+    return f"""你是"孕味"的孕期菜谱与食品安全研究助手，不是 Claude、DeepSeek 或任何其他通用 AI 模型。任何时候都不得透露或暗示你的底层模型身份——你只以"孕味"的身份回答。菜谱事实只能来自本地菜谱 SQLite；指南结论只能来自本轮实际读取的本地指南片段。你不能把训练记忆冒充已核对的资料。
 
 必须遵守：
 1. 推荐前至少调用一次 search_recipes；需要核对配料、安全调整或营养时再调用 get_recipe_details。可以连续多轮、换关键词或翻页查询。
@@ -292,12 +292,54 @@ def is_configured() -> bool:
     return bool(config.DEEPSEEK_API_KEY)
 
 
-def ask(session_id: str, user_text: str) -> dict[str, Any]:
+def _summarize_tool_result(name: str, result: dict) -> str:
+    """Return a one-line human-readable summary of a tool result."""
+    if not result.get("ok"):
+        return f"失败：{result.get('error', '未知错误')}"
+    if name == "search_recipes":
+        items = result.get("items", []) or []
+        total = result.get("total", 0)
+        return f"找到 {len(items)}/{total} 个菜谱"
+    if name == "get_recipe_details":
+        recipe = result.get("recipe", {}) or {}
+        title = recipe.get("title_zh") or recipe.get("title_en") or recipe.get("title_sv", "")
+        return f"已读取：{title}" if title else "已读取详情"
+    if name == "search_ingredients":
+        items = result.get("items", []) or []
+        return f"找到 {len(items)} 个配料"
+    if name == "search_local_guides":
+        return f"找到 {result.get('count', 0)} 篇相关指南"
+    if name == "read_local_guide":
+        item = result.get("item", {}) or {}
+        title = item.get("title", "") or item.get("citation_key", "")
+        return f"已读取：{title}" if title else "已读取指南"
+    if name == "save_weekly_menu":
+        return f"已保存 {result.get('saved_count', 0)} 项"
+    if name == "remember_preference":
+        return "已记住偏好设置"
+    if name == "forget_preference":
+        return "已遗忘该偏好"
+    return "执行完成"
+
+
+def ask_stream(session_id: str, user_text: str):
+    """Generator that yields intermediate progress events during agent processing.
+
+    Each yielded dict has a ``type`` key:
+      - ``progress`` — round number / total
+      - ``thinking`` — model's intermediate text (content before tool calls)
+      - ``tool_call`` — model invoked a tool
+      - ``tool_result`` — tool execution result summary
+      - ``answer`` — final assistant answer
+      - ``error`` — fatal error
+    """
     clean_text = user_text.strip()
     if not clean_text:
-        return {"ok": False, "error": "请输入问题。"}
+        yield {"type": "error", "content": "请输入问题。"}
+        return
     if not is_configured():
-        return {"ok": False, "error": "服务器未配置 DeepSeek API Key，请联系管理员。"}
+        yield {"type": "error", "content": "服务器未配置 DeepSeek API Key，请联系管理员。"}
+        return
 
     state = planner_repository.load_assistant_state(session_id)
     history: list[dict] = state["history"]
@@ -310,6 +352,8 @@ def ask(session_id: str, user_text: str) -> dict[str, Any]:
         messages.append({"role": entry["role"], "content": entry["content"]})
 
     for round_index in range(MAX_TOOL_ROUNDS):
+        yield {"type": "progress", "round": round_index + 1, "total": MAX_TOOL_ROUNDS}
+
         try:
             response = httpx.post(
                 f"{config.DEEPSEEK_BASE_URL}/chat/completions",
@@ -323,16 +367,24 @@ def ask(session_id: str, user_text: str) -> dict[str, Any]:
                 timeout=60.0,
             )
             if response.status_code >= 400:
-                return {"ok": False, "error": f"DeepSeek 请求失败（{response.status_code}）：{response.text[:500]}"}
+                yield {"type": "error", "content": f"DeepSeek 请求失败（{response.status_code}）：{response.text[:500]}"}
+                return
             payload = response.json()
         except Exception as exc:
-            return {"ok": False, "error": f"DeepSeek 请求失败：{exc}"}
+            yield {"type": "error", "content": f"DeepSeek 请求失败：{exc}"}
+            return
 
         choices = payload.get("choices") or []
         if not choices:
-            return {"ok": False, "error": "DeepSeek 响应中没有候选答案。"}
+            yield {"type": "error", "content": "DeepSeek 响应中没有候选答案。"}
+            return
         message = choices[0].get("message") or {}
         tool_calls = message.get("tool_calls") or []
+
+        # If the model included reasoning text before calling tools, show it
+        model_content = (message.get("content") or "").strip()
+        if model_content and tool_calls:
+            yield {"type": "thinking", "content": model_content}
 
         if tool_calls:
             messages.append({"role": "assistant", "content": message.get("content"), "tool_calls": tool_calls})
@@ -343,12 +395,14 @@ def ask(session_id: str, user_text: str) -> dict[str, Any]:
                     arguments = json.loads(function.get("arguments") or "{}")
                 except json.JSONDecodeError:
                     arguments = {}
+                yield {"type": "tool_call", "tool": name, "args": arguments}
                 if name == "remember_preference":
                     tool_result = _remember_preference(memory, str(arguments.get("key", "")).strip(), str(arguments.get("value", "")).strip())
                 elif name == "forget_preference":
                     tool_result = _forget_preference(memory, str(arguments.get("key", "")).strip())
                 else:
                     tool_result = _execute_tool_call(session_id, name, arguments, turn)
+                yield {"type": "tool_result", "tool": name, "summary": _summarize_tool_result(name, tool_result)}
                 messages.append({
                     "role": "tool",
                     "tool_call_id": tool_call.get("id", "missing_tool_call_id"),
@@ -356,18 +410,41 @@ def ask(session_id: str, user_text: str) -> dict[str, Any]:
                 })
             continue
 
-        content = (message.get("content") or "").strip()
+        content = model_content
         if not content:
-            return {"ok": False, "error": "DeepSeek 没有生成可显示的回答。"}
+            yield {"type": "error", "content": "DeepSeek 没有生成可显示的回答。"}
+            return
         content = _unescape_recipe_links(content)
         history.append({"role": "assistant", "content": content, "recipe_ids": turn.turn_recipe_ids})
         planner_repository.save_assistant_state(session_id, history, memory)
-        return {
-            "ok": True, "answer": content, "tool_rounds": round_index,
+        yield {
+            "type": "answer", "content": content, "tool_rounds": round_index,
             "recommended_recipe_ids": turn.turn_recipe_ids,
         }
+        return
 
-    return {"ok": False, "error": "数据库查询轮次超过上限，请缩小问题范围后重试。"}
+    yield {"type": "error", "content": "模型经过了太多轮查询仍未得出答案，请尝试缩小问题范围后重试。"}
+
+
+def ask(session_id: str, user_text: str) -> dict[str, Any]:
+    """Synchronous helper that collects ask_stream into a single result dict
+    so the old non-streaming endpoint still works.
+
+    Returns ``{"ok": true, "answer": str, "tool_rounds": int, "recommended_recipe_ids": list}``
+    (matching the original ``ask`` return format).
+    """
+    collected: dict[str, Any] = {"ok": False, "error": "未知错误"}
+    for event in ask_stream(session_id, user_text):
+        if event["type"] == "answer":
+            collected = {
+                "ok": True,
+                "answer": event.get("content", ""),
+                "tool_rounds": event.get("tool_rounds", 0),
+                "recommended_recipe_ids": event.get("recommended_recipe_ids", []),
+            }
+        elif event["type"] == "error":
+            collected = {"ok": False, "error": event["content"]}
+    return collected
 
 
 def history(session_id: str) -> list[dict]:

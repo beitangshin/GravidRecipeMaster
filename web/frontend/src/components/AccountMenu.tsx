@@ -3,18 +3,15 @@ import { api } from '../api'
 import { useLanguage } from '../i18n/LanguageContext'
 
 const KNOWN_ERRORS: Record<string, string> = {
-  '用户名已被使用': 'account.usernameTaken',
   '用户名或密码不正确': 'account.badCredentials',
   '用户名和密码不能为空': 'account.missingFields',
-  '用户名长度需在3-32个字符之间': 'account.usernameLength',
-  '密码至少需要6个字符': 'account.passwordLength',
+  '请求过于频繁，请稍后再试': 'account.rateLimited',
 }
 
 export default function AccountMenu() {
   const { t } = useLanguage()
   const [username, setUsername] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
-  const [mode, setMode] = useState<'login' | 'register'>('login')
   const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -23,26 +20,15 @@ export default function AccountMenu() {
     api.me().then((res) => setUsername(res.logged_in ? res.username ?? null : null)).catch(() => {})
   }, [])
 
-  function localValidationError(): string | null {
-    const name = form.username.trim()
-    if (!name || !form.password) return t('account.missingFields')
-    if (mode === 'register') {
-      if (name.length < 3 || name.length > 32) return t('account.usernameLength')
-      if (form.password.length < 6) return t('account.passwordLength')
-    }
-    return null
-  }
-
   async function submit() {
-    const localError = localValidationError()
-    if (localError) {
-      setError(localError)
+    if (!form.username.trim() || !form.password) {
+      setError(t('account.missingFields'))
       return
     }
     setError('')
     setSubmitting(true)
     try {
-      const result = mode === 'login' ? await api.login(form.username, form.password) : await api.register(form.username, form.password)
+      const result = await api.login(form.username, form.password)
       if (!result.ok) {
         const key = result.error ? KNOWN_ERRORS[result.error] : undefined
         setError(key ? t(key) : t('account.genericError'))
@@ -74,13 +60,9 @@ export default function AccountMenu() {
 
   return (
     <div className="account-menu">
-      <button className="account-btn" onClick={() => setOpen((v) => !v)}>{t('account.loginRegister')}</button>
+      <button className="account-btn" onClick={() => setOpen((v) => !v)}>{t('account.login')}</button>
       {open && (
         <div className="account-popover">
-          <div className="account-tabs">
-            <button className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError('') }}>{t('account.login')}</button>
-            <button className={mode === 'register' ? 'active' : ''} onClick={() => { setMode('register'); setError('') }}>{t('account.register')}</button>
-          </div>
           <input
             placeholder={t('account.username')}
             value={form.username}
@@ -96,7 +78,7 @@ export default function AccountMenu() {
           />
           {error && <div className="account-error">{error}</div>}
           <button className="account-submit" onClick={submit} disabled={submitting}>
-            {submitting ? t('account.submitting') : mode === 'login' ? t('account.login') : t('account.register')}
+            {submitting ? t('account.submitting') : t('account.login')}
           </button>
         </div>
       )}
